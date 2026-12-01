@@ -1,3 +1,10 @@
+# [2.9.0](https://github.com/PHNTMbandit/ixia-ui-react/compare/v2.8.0...v2.9.0) (2026-12-01)
+
+
+### Features
+
+* update colour palette documentation and improve button group component ([e5218cc](https://github.com/PHNTMbandit/ixia-ui-react/commit/e5218ccd71f0f85b15c71e9433f820e8ddf33189))
+
 # [2.8.0](https://github.com/PHNTMbandit/ixia-ui-react/compare/v2.7.0...v2.8.0) (2026-11-26)
 
 
