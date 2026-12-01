@@ -2,6 +2,13 @@ export const DOCUMENTATION_ONLY_FAMILIES = {
   Map: 'Map canvases depend on live Google Maps/DeckGL rendering and providers. Documentation only; no flattened map Assets are generated.',
 }
 
+// The semantic role a family's text and icon color comes from. Tokens whose light and dark values
+// are identical (neutral/default and neutral/on/container) cannot be told apart by value, so a
+// family that documents its foreground role says which one it uses.
+export const FOREGROUND_ROLES = {
+  'Icon Container': 'on/container',
+}
+
 export function selectStories(entries, families) {
   // Only component stories become examples; token stories duplicate the foundation pages.
   const stories = Object.values(entries).filter(
@@ -41,7 +48,7 @@ const NATURAL = [
 ]
 
 // Orders variant values the way designers read them (small < medium < large) instead of the
-// Alphabetical order used in source.
+// alphabetical order used in source.
 export function orderValues(values) {
   const rank = (value) => {
     const index = NATURAL.findIndex((known) => value.toLowerCase().endsWith(known.toLowerCase()))
@@ -72,7 +79,7 @@ export function partAxes(spec, extracted) {
 }
 
 // Story controls that change a component's appearance become Figma variant properties, in this
-// Priority order; behavior controls (mode, type, defaultValue...) stay out of the library.
+// priority order; behavior controls (mode, type, defaultValue...) stay out of the library.
 export const VISUAL_ARGS = ['variant', 'tone', 'size', 'shape', 'orientation', 'style', 'weight']
 
 export function storyAxes(argTypes, args, limit = 200) {
@@ -101,7 +108,7 @@ export function storyAxes(argTypes, args, limit = 200) {
 }
 
 // Drops axes whose values render identically (the story ignores that control), keeping only the
-// Variants with the default value.
+// variants with the default value.
 export function pruneAxes(axes, defaults, variants) {
   const kept = { ...axes }
   let current = variants
@@ -219,6 +226,28 @@ export function safeAssetPath(pathname) {
     return null
   }
   return decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '')
+}
+
+// A machine that stalls for a moment makes Playwright time out, and a navigation that never
+// settled lands in the middle of the next one. Loading the same page again works, so only these
+// failures are retried; a story that throws or fails its checks fails every time.
+const TRANSIENT_LOAD_ERRORS =
+  /is interrupted by another navigation|net::ERR_ABORTED|Execution context was destroyed/
+
+export const isTransientLoadError = (error) =>
+  error?.name === 'TimeoutError' || TRANSIENT_LOAD_ERRORS.test(error?.message ?? '')
+
+export async function retryTransient(run, { attempts = 3, onRetry } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await run()
+    } catch (error) {
+      if (attempt >= attempts || !isTransientLoadError(error)) {
+        throw error
+      }
+      onRetry?.(error, attempt)
+    }
+  }
 }
 
 export function retainedCaptures(previous, stories, viewport) {

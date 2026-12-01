@@ -2,8 +2,8 @@ import { componentName, iconName, looseKey, propName, titleCase, valueName } fro
 import type { Color, Layer, PartComponent, Parts, Sizing, TokenRef } from './schema'
 
 // Builds composable Figma components from tools/figma/parts.mjs output: Auto Layout frames,
-// Variables bound to semantic tokens, and component properties that follow the library rules:
-// Icons are BOOLEAN + INSTANCE_SWAP, text is TEXT, and content regions are native SLOTs.
+// variables bound to semantic tokens, and component properties that follow the library rules:
+// Icons are BOOLEAN plus INSTANCE_SWAP or SLOT, text is TEXT, and content regions are SLOTs.
 export interface BuildContext {
   createLayer(layer: Layer, parent: BaseNode & ChildrenMixin): Promise<SceneNode>
   styleFrame(frame: FrameNode | ComponentNode, layer: Layer): void
@@ -14,6 +14,7 @@ export interface BuildContext {
   notices: Set<string>
   // Reports progress and yields to Figma, so long imports stay responsive.
   progress(message: string, value?: number): Promise<void>
+  iconSlots: boolean
   icons: Map<string, ComponentNode>
   iconKeys: Map<string, string>
   sets: Map<string, PartNode>
@@ -60,6 +61,7 @@ interface Binding {
   value?: string | boolean
   // Captured icon size, reapplied after binding because swapping can reset an instance's size.
   size?: { width: number; height: number }
+  iconSlot?: boolean
 }
 type Container = BaseNode & ChildrenMixin
 
@@ -119,7 +121,7 @@ export async function buildIcons(
     component.resize(24, 24)
     component.fills = []
     component.clipsContent = false
-    component.description = `${titleCase(icon.name)} icon. Use it through the icon swap properties of any component.`
+    component.description = `${titleCase(icon.name)} icon. Use it in the icon properties of any component.`
     const svg = figma.createNodeFromSvg(
       icon.layer.svg || '<svg xmlns="http://www.w3.org/2000/svg"/>',
     )
@@ -147,6 +149,36 @@ export async function buildIcons(
   }
 }
 
+const nearColor = (paint: RGB, color: Color) =>
+  Math.abs(paint.r - color.r) < 0.012 &&
+  Math.abs(paint.g - color.g) < 0.012 &&
+  Math.abs(paint.b - color.b) < 0.012
+
+// An icon outside the registry stays a vector, but the paints that carry its color are bound to
+// the color token like a registered icon's glyph, so they follow the Light/Dark mode. Paints of
+// another color (the rest of a multi-color logo) keep their raw value.
+function bindIconColor(ctx: BuildContext, root: SceneNode, layer: Layer) {
+  const color = layer.color,
+    variable = color && layer.colorToken ? ctx.variables.get(layer.colorToken.name) : undefined
+  if (!color || !variable) {
+    return
+  }
+  const isIconColor = (paint: Paint) => paint.type === 'SOLID' && nearColor(paint.color, color),
+    nodes = [root, ...('findAll' in root ? root.findAll((node) => 'fills' in node) : [])]
+  for (const node of nodes) {
+    for (const field of ['fills', 'strokes'] as const) {
+      const paints = field in node ? (node as GeometryMixin)[field] : undefined
+      if (Array.isArray(paints) && paints.some(isIconColor)) {
+        ;(node as GeometryMixin)[field] = paints.map((paint: Paint) =>
+          isIconColor(paint)
+            ? figma.variables.setBoundVariableForPaint(paint as SolidPaint, 'color', variable)
+            : paint,
+        )
+      }
+    }
+  }
+}
+
 function iconNode(ctx: BuildContext, layer: Layer, parent: Container): SceneNode {
   const name = layer.svgKey ? ctx.iconKeys.get(layer.svgKey) : undefined,
     icon = name ? ctx.icons.get(name) : undefined
@@ -154,7 +186,8 @@ function iconNode(ctx: BuildContext, layer: Layer, parent: Container): SceneNode
     const vector = figma.createNodeFromSvg(layer.svg || '<svg xmlns="http://www.w3.org/2000/svg"/>')
     parent.appendChild(vector)
     vector.resize(layer.width, layer.height)
-    if (layer.figma?.swap) {
+    bindIconColor(ctx, vector, layer)
+    if (layer.figma?.swap && !ctx.iconSlots) {
       ctx.notices.add(
         `The ${layer.figma.swap} icon is not in the icon registry, so it stays a vector without a swap property.`,
       )
@@ -227,7 +260,7 @@ function cssPadding(frame: FrameNode | ComponentNode, layer: Layer, padding: num
   return padding.map((value, index) => value - border[index])
 }
 // Positioned layers follow the edges they were attached to in CSS, so they stay in place when
-// The component is resized (an indicator spanning the tab stretches with it).
+// the component is resized (an indicator spanning the tab stretches with it).
 function constraintFor(start: number, size: number, total: number): ConstraintType {
   const end = total - start - size
   if (Math.abs(start) <= 1.5 && Math.abs(end) <= 1.5) {
@@ -338,7 +371,20 @@ async function buildNode(
   if (annotations.part) {
     node = await partInstance(ctx, layer, parent)
   } else if (layer.kind === 'svg') {
-    node = iconNode(ctx, layer, parent)
+    if (annotations.swap && ctx.iconSlots) {
+      const frame = figma.createFrame()
+      parent.appendChild(frame)
+      frame.name = propName(annotations.swap)
+      frame.resize(layer.width, layer.height)
+      frame.fills = []
+      frame.clipsContent = false
+      const icon = iconNode(ctx, layer, frame)
+      icon.x = 0
+      icon.y = 0
+      node = frame
+    } else {
+      node = iconNode(ctx, layer, parent)
+    }
   } else if (layer.kind === 'text') {
     node = await ctx.createLayer(layer, parent)
     if (node.type === 'TEXT' && layer.fillToken) {
@@ -360,7 +406,11 @@ async function buildNode(
   }
   if (annotations.slot) {
     node.name = propName(annotations.slot)
-  } else if (node.type === 'FRAME' && !annotations.part) {
+  } else if (
+    node.type === 'FRAME' &&
+    !annotations.part &&
+    !(ctx.iconSlots && layer.kind === 'svg' && annotations.swap)
+  ) {
     node.name = layer.name
   }
   if ('opacity' in node) {
@@ -388,6 +438,9 @@ async function buildNode(
         value: main.id,
       })
     }
+  }
+  if (annotations.swap && ctx.iconSlots && layer.kind === 'svg' && node.type === 'FRAME') {
+    bindings.push({ code: annotations.swap, iconSlot: true, kind: 'SLOT', node })
   }
   if (annotations.slot && node.type === 'FRAME') {
     bindings.push({ code: annotations.slot, kind: 'SLOT', node })
@@ -447,10 +500,22 @@ function collectOverrides(ctx: BuildContext, layer: Layer, result: Overrides, ro
       const [name, value] = annotations.show.split('=')
       result.props[name] = value !== 'false'
     }
-    if (annotations.swap && layer.svgKey) {
-      const icon = ctx.icons.get(ctx.iconKeys.get(layer.svgKey) || '')
-      if (icon) {
-        result.props[annotations.swap] = icon.id
+    if (annotations.swap) {
+      if (ctx.iconSlots && layer.kind === 'svg') {
+        const figma = { ...annotations }
+        delete figma.swap
+        delete figma.show
+        result.slots.set(annotations.swap, {
+          ...layer,
+          children: [{ ...layer, figma, x: 0, y: 0 }],
+        })
+        return
+      }
+      if (layer.svgKey) {
+        const icon = ctx.icons.get(ctx.iconKeys.get(layer.svgKey) || '')
+        if (icon) {
+          result.props[annotations.swap] = icon.id
+        }
       }
     }
     if (annotations.slot) {
@@ -478,30 +543,288 @@ async function partInstance(ctx: BuildContext, layer: Layer, parent: Container) 
   return instance
 }
 
-const isSlot = (node: SceneNode) =>
-  (node.type as string) === 'SLOT' ||
-  Boolean((node.componentPropertyReferences as Record<string, string> | null)?.slotContentId)
+// Figma can list a sublayer of an instance that no longer exists, and nearly every read of it
+// throws ("The node (instance sublayer or table cell) with id … does not exist"). Searches skip
+// such nodes instead of failing, which a `findOne` callback cannot.
+function attempt<T>(read: () => T): T | undefined {
+  try {
+    return read()
+  } catch {
+    return undefined
+  }
+}
+
+const childrenOf = (node: BaseNode) =>
+    (attempt(() => ('children' in node ? node.children : [])) || []) as readonly SceneNode[],
+  isSlot = (node: SceneNode) =>
+    attempt(
+      () =>
+        (node.type as string) === 'SLOT' ||
+        Boolean((node.componentPropertyReferences as Record<string, string> | null)?.slotContentId),
+    ) === true
 
 // Instances nested in a component or instance outside its slots, in layer order. Their own
-// Nested instances belong to them and are not included.
+// nested instances belong to them and are not included.
 function nestedInstances(root: BaseNode & ChildrenMixin, skip = new Set<SceneNode>()) {
   const found: InstanceNode[] = [],
     visit = (node: SceneNode) => {
-      if (skip.has(node) || isSlot(node)) {
+      if (skip.has(node) || isSlot(node) || typeof attempt(() => node.name) !== 'string') {
         return
       }
-      if (node.type === 'INSTANCE') {
-        found.push(node)
-      } else if ('children' in node) {
-        node.children.forEach(visit)
+      if (attempt(() => node.type) === 'INSTANCE') {
+        found.push(node as InstanceNode)
+      } else {
+        childrenOf(node).forEach(visit)
       }
     }
-  root.children.forEach(visit)
+  childrenOf(root).forEach(visit)
   return found
 }
 
+type SlotContainer = SceneNode & ChildrenMixin
+
+// The first node in layer order below `root` that `matches`, searching inside the nodes `inside`
+// accepts.
+function search(
+  root: BaseNode,
+  matches: (node: SceneNode) => boolean,
+  inside: (node: SceneNode) => boolean,
+): SceneNode | undefined {
+  for (const node of childrenOf(root)) {
+    if (attempt(() => matches(node))) {
+      return node
+    }
+    const found = attempt(() => inside(node)) ? search(node, matches, inside) : undefined
+    if (found) {
+      return found
+    }
+  }
+  return undefined
+}
+
+// Figma can replace the nodes inside an instance when one of them changes, and a node found
+// earlier then no longer exists ("in remove: The node … does not exist"). The slot and its
+// children are therefore looked up again for every step instead of being kept.
+function findSlot(instance: InstanceNode, name: string, component: string) {
+  const wanted = propName(name),
+    named = (node: SceneNode) => node.name === wanted && isSlot(node),
+    // A slot of the instance itself wins over one of the same name inside a nested instance.
+    slot =
+      search(instance, named, (node) => node.type !== 'INSTANCE' && !isSlot(node)) ||
+      search(instance, named, () => true)
+  if (!slot) {
+    throw new Error(`${componentName(component)} is missing its ${wanted} slot.`)
+  }
+  return slot as SlotContainer
+}
+
+function removeFirstChildren(slot: () => SlotContainer, count: number) {
+  for (let removed = 0; removed < count; removed++) {
+    const before = slot().children.length
+    if (!before) {
+      return
+    }
+    slot().children[0].remove()
+    if (slot().children.length >= before) {
+      throw new Error('A child of the slot could not be removed.')
+    }
+  }
+}
+
+function settleSlotChild(ctx: BuildContext, node: SceneNode, layer: Layer, slot: SlotContainer) {
+  place(node, layer, slot)
+  if (!layer.figma?.part) {
+    bindFixedSize(ctx, node, layer, 'layoutMode' in slot && slot.layoutMode !== 'NONE')
+  }
+}
+
+const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+// Builds the content outside the instance, where it is built like everything else in the import
+// (nested slots are filled before the part is inside another instance), and moves it into the
+// slot as the last step. Moving it first and removing the default content afterwards is the
+// alternative order, because either one can be the step Figma refuses.
+async function fillStaged(
+  ctx: BuildContext,
+  slot: () => SlotContainer,
+  layers: Layer[],
+  contentFirst: boolean,
+) {
+  const staging = figma.createFrame(),
+    built: { layer: Layer; node: SceneNode }[] = []
+  staging.name = 'Slot content (temporary)'
+  try {
+    for (const layer of layers) {
+      const node = await buildNode(ctx, layer, staging, [])
+      if (node) {
+        built.push({ layer, node })
+      }
+    }
+    const existing = slot().children.length,
+      counts = [existing]
+    if (!contentFirst) {
+      removeFirstChildren(slot, existing)
+      counts.push(slot().children.length)
+    }
+    for (const { node } of built) {
+      slot().appendChild(node)
+    }
+    counts.push(slot().children.length)
+    if (contentFirst) {
+      removeFirstChildren(slot, existing)
+      counts.push(slot().children.length)
+    }
+    const count = counts[counts.length - 1]
+    if (count !== built.length) {
+      throw new Error(
+        `The slot holds ${count} children instead of ${built.length} (counts ${counts.join(' → ')}).`,
+      )
+    }
+    built.forEach(({ layer }, index) => {
+      settleSlotChild(ctx, slot().children[index], layer, slot())
+    })
+  } finally {
+    staging.remove()
+  }
+}
+
+// The default content already is what the layers describe when it has the same parts in the same
+// order. It can then stay, and only be given their values.
+function patchable(slot: () => SlotContainer, layers: Layer[]) {
+  const { children } = slot()
+  return (
+    layers.length > 0 &&
+    children.length === layers.length &&
+    layers.every(({ figma: annotations }, index) => {
+      const part = annotations?.part
+      return (
+        Boolean(part) &&
+        children[index].type === 'INSTANCE' &&
+        children[index].name === componentName(part || '')
+      )
+    })
+  )
+}
+
+// Removes and adds nothing, so it does not depend on what Figma accepts in a slot.
+async function fillPatched(ctx: BuildContext, slot: () => SlotContainer, layers: Layer[]) {
+  for (const [index, layer] of layers.entries()) {
+    const child = slot().children[index],
+      part = layer.figma?.part || ''
+    if (child.type !== 'INSTANCE') {
+      throw new Error(`The slot has no ${componentName(part)} at position ${index + 1}.`)
+    }
+    await applyOverrides(ctx, child, layer, part)
+  }
+  layers.forEach((layer, index) => {
+    settleSlotChild(ctx, slot().children[index], layer, slot())
+  })
+}
+
+async function fillInPlace(ctx: BuildContext, slot: () => SlotContainer, layers: Layer[]) {
+  removeFirstChildren(slot, slot().children.length)
+  const built: Layer[] = []
+  for (const layer of layers) {
+    if (await buildNode(ctx, layer, slot(), [])) {
+      built.push(layer)
+    }
+  }
+  const count = slot().children.length
+  if (count !== built.length) {
+    throw new Error(`The slot holds ${count} children instead of ${built.length}.`)
+  }
+  built.forEach((layer, index) => {
+    settleSlotChild(ctx, slot().children[index], layer, slot())
+  })
+}
+
+// Node ids differ for every instance; without them the same failure is reported once.
+const reason = (error: unknown) => String(error).replace(/"I?\d[\d:;]*"/g, '"…"')
+
+function resetContent(slot: () => SlotContainer) {
+  const target = slot() as unknown as Partial<SlotNode>
+  if (typeof target.resetSlot !== 'function') {
+    throw new TypeError('The slot cannot be reset.')
+  }
+  target.resetSlot()
+}
+
+// Puts the default content back after a failed attempt, so the next one starts from the same
+// state instead of from what the failure left behind, and lets Figma finish what it was doing.
+// Returns what came of it, for the report.
+async function restore(slot: () => SlotContainer) {
+  let outcome: string
+  try {
+    resetContent(slot)
+    outcome = `then reset: holds ${attempt(() => slot().children.length) ?? 'an unknown number of'}`
+  } catch (error) {
+    outcome = `not reset: ${reason(error)}`
+  }
+  await nextTurn()
+  return ` [${outcome}]`
+}
+
+// Replaces a slot's default content with the captured one. Figma does not always accept the
+// obvious way of doing it (the nodes of an instance's slot can be replaced under the plugin's
+// feet), so the fill is retried in other ways, each from the slot's default content. As a last
+// resort the slot keeps it, which is reported, rather than stopping the whole import.
+async function fillSlot(
+  ctx: BuildContext,
+  instance: InstanceNode,
+  name: string,
+  slotLayer: Layer,
+  component: string,
+) {
+  const layers = slotLayer.children || [],
+    label = `${componentName(component)} ${propName(name)}`,
+    slot = () => findSlot(instance, name, component),
+    failures: string[] = [],
+    ways: { how: string; fits?: () => boolean; fill: () => Promise<void> }[] = [
+      { how: 'built outside the instance', fill: () => fillStaged(ctx, slot, layers, false) },
+      {
+        how: 'patched in place',
+        fill: () => fillPatched(ctx, slot, layers),
+        fits: () => patchable(slot, layers),
+      },
+      {
+        how: 'added before removing the default content',
+        fill: () => fillStaged(ctx, slot, layers, true),
+      },
+      { how: 'built inside the slot', fill: () => fillInPlace(ctx, slot, layers) },
+    ]
+  let changed = false
+  for (const { how, fits, fill } of ways) {
+    if (changed) {
+      failures[failures.length - 1] += await restore(slot)
+      changed = false
+    }
+    try {
+      if (fits && !fits()) {
+        continue
+      }
+      await fill()
+      return
+    } catch (error) {
+      failures.push(`${how}: ${reason(error)}`)
+      changed = true
+    }
+  }
+  if (changed) {
+    await nextTurn()
+  }
+  try {
+    resetContent(slot)
+  } catch (error) {
+    failures.push(`reset: ${reason(error)}`)
+    throw new Error(`Could not fill the ${label} slot: ${failures.join('; ')}`, { cause: error })
+  }
+  ctx.notices.add(
+    `Could not fill the ${label} slot, so it keeps its default content (${failures.join('; ')}).`,
+  )
+}
+
 // Applies a captured fixture to an instance: its variant, text, boolean and swap values, its slot
-// Contents, and recursively the values of its nested parts (each Paste item keeps its own keys).
+// contents, and recursively the values of its nested parts (each Paste item keeps its own keys).
 async function applyOverrides(
   ctx: BuildContext,
   instance: InstanceNode,
@@ -536,48 +859,27 @@ async function applyOverrides(
     }
   }
   for (const [name, slotLayer] of overrides.slots) {
-    const slot = instance.findOne((node) => isSlot(node) && node.name === propName(name)) as
-      | (SceneNode & ChildrenMixin)
-      | null
-    if (!slot) {
-      throw new Error(`${componentName(component)} is missing its ${propName(name)} slot.`)
-    }
-    try {
-      // Copy first: the loop removes children.
-      // oxlint-disable-next-line unicorn/no-useless-spread
-      for (const child of [...slot.children]) {
-        child.remove()
-      }
-      for (const child of slotLayer.children || []) {
-        const node = await buildNode(ctx, child, slot, [])
-        if (node) {
-          place(node, child, slot)
-          if (!child.figma?.part) {
-            bindFixedSize(ctx, node, child, 'layoutMode' in slot && slot.layoutMode !== 'NONE')
-          }
-        }
-      }
-    } catch (error) {
-      throw new Error(
-        `Could not fill the ${componentName(component)} ${propName(name)} slot: ${String(error)}`,
-        { cause: error },
-      )
-    }
+    await fillSlot(ctx, instance, name, slotLayer, component)
   }
-  const nested = nestedInstances(instance)
+  // Each nested part is the next unused one of its name, looked up when its turn comes: changing
+  // one part can replace the nodes of the others, and a node found before that no longer exists.
+  const taken = new Map<string, number>()
   for (const nestedLayer of overrides.nested) {
     const part = nestedLayer.figma?.part || '',
-      index = nested.findIndex((node) => node.name === componentName(part))
-    if (index !== -1) {
-      await applyOverrides(ctx, nested.splice(index, 1)[0], nestedLayer, part)
+      name = componentName(part),
+      seen = taken.get(name) || 0,
+      target = nestedInstances(instance).filter((node) => node.name === name)[seen]
+    taken.set(name, seen + 1)
+    if (target) {
+      await applyOverrides(ctx, target, nestedLayer, part)
     }
   }
 }
 
 // Nested parts outside slots (a Dialog's close button, a Menu item's shortcut keys) are exposed,
-// So their own properties appear on the parent instance. Slot contents are already directly
-// Editable, and icons are covered by their instance swap property. Runs before properties are
-// Bound, so slots are skipped by their bindings.
+// so their own properties appear on the parent instance. Slot contents are already directly
+// editable, and icons are covered by their swap or slot property. Runs before properties are
+// bound, so slots are skipped by their bindings.
 function exposeNested(ctx: BuildContext, component: ComponentNode, bindings: Binding[]) {
   const skip = new Set(
     bindings
@@ -734,13 +1036,13 @@ function addProperties(
 ) {
   const regionNotes = new Set<string>()
   // A slot's descendants are already editable. Figma rejects directly nested slots and
-  // Property references added to slot sublayers; nested component instances keep their own.
+  // property references added to slot sublayers; nested component instances keep their own.
   bindings = bindings.map((list) => {
     const slots = new Set(
       list.filter((binding) => binding.kind === 'SLOT').map((binding) => binding.node.id),
     )
     return list.filter((binding) => {
-      let { parent } = binding.node,
+      let parent = binding.node.parent,
         containingSlot: string | undefined
       while (parent) {
         if (slots.has(parent.id)) {
@@ -748,9 +1050,7 @@ function addProperties(
         }
         parent = parent.parent
       }
-      if (containingSlot === undefined) {
-        return true
-      }
+      if (containingSlot === undefined) return true
       if (binding.kind === 'SLOT') {
         const note = `${propName(binding.code)} is an editable frame inside the ${containingSlot} slot, not a nested slot property. Inner preferred-component and child-count restrictions cannot be enforced.`
         regionNotes.add(note)
@@ -759,15 +1059,19 @@ function addProperties(
       return false
     })
   })
-  if (regionNotes.size) {
-    set.description += `\n\n${[...regionNotes].join('\n')}`
-  }
-  const definitions = new Map<string, { kind: PropertyKind; value?: string | boolean }>()
+  if (regionNotes.size) set.description += `\n\n${[...regionNotes].join('\n')}`
+  const definitions = new Map<
+    string,
+    { kind: PropertyKind; value?: string | boolean; iconSlot?: boolean }
+  >()
   for (const list of bindings) {
     for (const binding of list) {
-      if (!definitions.has(binding.code)) {
-        definitions.set(binding.code, { kind: binding.kind, value: binding.value })
-      }
+      if (!definitions.has(binding.code))
+        definitions.set(binding.code, {
+          iconSlot: binding.iconSlot,
+          kind: binding.kind,
+          value: binding.value,
+        })
     }
   }
   const ids = new Map<string, string>(),
@@ -783,7 +1087,7 @@ function addProperties(
     ordered = [...definitions].sort(
       (a, b) => KIND_ORDER.indexOf(a[1].kind) - KIND_ORDER.indexOf(b[1].kind),
     )
-  for (const [code, { kind, value }] of ordered) {
+  for (const [code, { kind, value, iconSlot }] of ordered) {
     const name = propName(code),
       spec = part.slots[code],
       options =
@@ -791,12 +1095,16 @@ function addProperties(
           ? { preferredValues: preferredValues(ctx, ['Icon']) }
           : kind === 'SLOT'
             ? {
-                description: spec?.description || '',
-                preferredValues: preferredValues(ctx, spec?.preferred),
+                description: iconSlot
+                  ? 'Replace the default icon with a vector or component.'
+                  : spec?.description || '',
+                preferredValues: preferredValues(ctx, iconSlot ? ['Icon'] : spec?.preferred),
                 slotSettings: {
-                  allowPreferredValuesOnly: Boolean(spec?.only && spec.preferred?.length),
-                  maxChildren: spec?.max ?? null,
-                  minChildren: spec?.min ?? null,
+                  allowPreferredValuesOnly: iconSlot
+                    ? false
+                    : Boolean(spec?.only && spec.preferred?.length),
+                  maxChildren: iconSlot ? 1 : (spec?.max ?? null),
+                  minChildren: iconSlot ? 0 : (spec?.min ?? null),
                 },
               }
             : undefined,
@@ -934,7 +1242,7 @@ export async function buildPart(ctx: BuildContext, part: PartComponent, parent: 
     heights = rows.map(() => 24),
     cellOf = (props: Record<string, string>) => {
       const column = columnValues.indexOf(props[columnAxis])
-      if (column === -1) {
+      if (column < 0) {
         throw new Error(
           `${name}: variant "${variantKey(props)}" has a ${columnAxis} value that is not one of ${columnValues.join(', ')}.`,
         )

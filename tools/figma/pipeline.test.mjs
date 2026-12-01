@@ -6,6 +6,7 @@ import { test } from 'node:test'
 
 import { bindTokens, tokenMatcher } from './bind.mjs'
 import { extractCva } from './cva.mjs'
+import { isTransientLoadError, retryTransient } from './export-utils.mjs'
 import { inferLayout, rootSizing } from './layout.mjs'
 
 const color = (r, g, b, a = 1) => ({ a, b, g, r })
@@ -126,6 +127,43 @@ await test('binds colors to the semantic token that matches both themes', () => 
   assert.deepEqual(light.fillToken, { name: 'color/brand/default' })
   assert.equal(light.strokeToken, undefined)
   assert.deepEqual(light.children[0].fillToken, { name: 'color/neutral/default' })
+})
+
+await test('prefers the family foreground role among tokens that match equally well', () => {
+  const same = { dark: color(0.5, 0.5, 0.5), light: color(0.5, 0.5, 0.5) },
+    half = { dark: color(0.5, 0.5, 0.5, 0.5), light: color(0.5, 0.5, 0.5, 0.5) },
+    match = tokenMatcher([
+      { name: 'color/neutral/default', type: 'COLOR', values: same },
+      { name: 'color/neutral/on/container', type: 'COLOR', values: same },
+      { name: 'color/accent/on/container', type: 'COLOR', values: same },
+      { name: 'color/neutral/subtle', type: 'COLOR', values: half },
+    ]),
+    gray = color(0.5, 0.5, 0.5)
+  // Identical values cannot tell the tokens apart, so the shorter name wins unless a role is named.
+  assert.equal(match(gray, gray, 'neutral').name, 'color/neutral/default')
+  assert.equal(match(gray, gray, 'neutral', 'on/container').name, 'color/neutral/on/container')
+  assert.equal(match(gray, gray, 'accent', 'on/container').name, 'color/accent/on/container')
+  // The role never outranks the tone hint, an exact opacity, or the colors themselves.
+  const unhinted = tokenMatcher([
+    { name: 'color/neutral/default', type: 'COLOR', values: same },
+    { name: 'color/accent/on/container', type: 'COLOR', values: same },
+  ])
+  assert.equal(unhinted(gray, gray, 'neutral', 'on/container').name, 'color/neutral/default')
+  assert.deepEqual(
+    match(color(0.5, 0.5, 0.5, 0.5), color(0.5, 0.5, 0.5, 0.5), 'neutral', 'on/container'),
+    { name: 'color/neutral/subtle' },
+  )
+  assert.equal(
+    match(color(0.9, 0.1, 0.1), color(0.9, 0.1, 0.1), 'neutral', 'on/container'),
+    undefined,
+  )
+
+  // Only the glyph color follows the role; backgrounds and borders keep the plain ranking.
+  const icon = { children: [], color: gray, fill: gray, kind: 'svg', stroke: gray }
+  assert.equal(bindTokens(icon, structuredClone(icon), match, 'neutral', 'on/container'), 0)
+  assert.deepEqual(icon.colorToken, { name: 'color/neutral/on/container' })
+  assert.deepEqual(icon.fillToken, { name: 'color/neutral/default' })
+  assert.deepEqual(icon.strokeToken, { name: 'color/neutral/default' })
 })
 
 const box = (name, x, y, width, height, extra = {}) => ({
@@ -447,7 +485,7 @@ await test('auto margins become a filling child so trailing content stays at the
   assert.equal(decorated.children[0].sizing.h, 'FIXED')
 
   // A fixed margin (mt-6) in a hugging column also leaves its last child flush with the end, but
-  // Is not an auto margin.
+  // is not an auto margin.
   const column = flexCss({ alignItems: 'stretch', direction: 'column', padding: [24, 24, 24, 24] })
   const nav = rootSizing(
     box('nav', 0, 0, 300, 372, {
@@ -459,4 +497,114 @@ await test('auto margins become a filling child so trailing content stays at the
     }),
   )
   assert.notEqual(nav.children[0].sizing.v, 'FILL')
+})
+
+const timeout = () =>
+  Object.assign(new Error('page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigating'), {
+    name: 'TimeoutError',
+  })
+
+await test('recognizes the Storybook load failures that a second attempt recovers from', () => {
+  for (const error of [
+    timeout(),
+    new Error(
+      'page.goto: Navigation to "http://127.0.0.1:1/iframe.html?id=text-area" is interrupted by another navigation to "http://127.0.0.1:1/iframe.html?id=table"',
+    ),
+    new Error(
+      'page.evaluate: Execution context was destroyed, most likely because of a navigation.',
+    ),
+    new Error('page.goto: net::ERR_ABORTED at http://127.0.0.1:1/iframe.html'),
+  ]) {
+    assert.equal(isTransientLoadError(error), true, error.message)
+  }
+  // A story that throws, a theme that never applies and a closed browser fail on every attempt.
+  for (const error of [
+    new Error('Cannot read properties of undefined'),
+    new Error('Minified React error #31'),
+    new Error('Target page, context or browser has been closed'),
+    undefined,
+    null,
+  ]) {
+    assert.equal(isTransientLoadError(error), false, String(error))
+  }
+})
+
+await test('retries a stalled load, but only transient failures and only a few times', async () => {
+  const retries = []
+  let calls = 0
+  const loaded = await retryTransient(
+    async () => {
+      calls++
+      if (calls < 3) {
+        throw timeout()
+      }
+      return 'loaded'
+    },
+    { onRetry: (error, attempt) => retries.push([error.name, attempt]) },
+  )
+  assert.equal(loaded, 'loaded')
+  assert.equal(calls, 3)
+  assert.deepEqual(retries, [
+    ['TimeoutError', 1],
+    ['TimeoutError', 2],
+  ])
+
+  // A load that works the first time is not repeated and reports nothing.
+  calls = 0
+  retries.length = 0
+  await retryTransient(async () => calls++, { onRetry: () => retries.push('retried') })
+  assert.equal(calls, 1)
+  assert.deepEqual(retries, [])
+
+  // A page that keeps stalling fails with the last error once the attempts are used up.
+  calls = 0
+  await assert.rejects(
+    retryTransient(async () => {
+      calls++
+      throw timeout()
+    }),
+    { name: 'TimeoutError' },
+  )
+  assert.equal(calls, 3)
+  calls = 0
+  await assert.rejects(
+    retryTransient(
+      async () => {
+        calls++
+        throw timeout()
+      },
+      { attempts: 2 },
+    ),
+    { name: 'TimeoutError' },
+  )
+  assert.equal(calls, 2)
+
+  // A broken story would fail identically every time, so it is reported straight away.
+  calls = 0
+  retries.length = 0
+  await assert.rejects(
+    retryTransient(
+      async () => {
+        calls++
+        throw new Error('Story threw')
+      },
+      { onRetry: () => retries.push('retried') },
+    ),
+    /Story threw/,
+  )
+  assert.equal(calls, 1)
+  assert.deepEqual(retries, [])
+
+  // Interrupted navigations are retried like timeouts, and a different failure ends the retries.
+  calls = 0
+  await assert.rejects(
+    retryTransient(async () => {
+      calls++
+      throw calls === 1
+        ? new Error('Navigation to "a" is interrupted by another navigation to "b"')
+        : new Error('Story threw')
+    }),
+    /Story threw/,
+  )
+  assert.equal(calls, 2)
 })

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 
+import { Field } from '../../../src/components/field'
 import { Form, useAppForm } from '../../../src/components/form'
 import { Input } from '../../../src/components/input'
 import { Label } from '../../../src/components/label'
@@ -48,27 +49,27 @@ function Email() {
   )
 }
 
-export const SetHeading: Story = {
+export const Legend: Story = {
   parameters: {
     figma: {
       ...base,
-      component: 'Form/Set Heading',
+      component: 'Field/Legend',
       order: 450,
       cva: {
-        file: 'src/components/form/form.types.ts',
-        name: 'formSetHeadingVariants',
+        file: 'src/components/field/field.types.ts',
+        name: 'fieldLegendVariants',
         axes: ['size'],
       },
-      description: 'Form section heading text.',
+      description: 'Legend text announced for a Field/Set.',
       properties: { heading: 'children' },
     } satisfies FigmaSpec,
   },
   render: () => (
     <Matrix
       render={(combo, index) => (
-        <Form.SetHeading {...target(index)} size={combo.size as 'medium'} {...text('heading')}>
+        <Field.Legend {...target(index)} size={combo.size as 'medium'} {...text('heading')}>
           Account details
-        </Form.SetHeading>
+        </Field.Legend>
       )}
     />
   ),
@@ -173,13 +174,13 @@ export const Set: Story = {
   parameters: {
     figma: {
       ...base,
-      component: 'Form/Set',
+      component: 'Field/Set',
       order: 455,
-      description: 'Native fieldset that groups related fields under a Form/Set Heading legend.',
+      description: 'Native fieldset that groups related fields under a Field/Legend.',
       slots: {
         sections: {
-          description: 'Heading followed by the grouped fields.',
-          preferred: ['Form/Set Heading', 'Field', 'Input', 'Input Group'],
+          description: 'Legend followed by the grouped fields.',
+          preferred: ['Field/Legend', 'Field', 'Input', 'Input Group'],
         },
       },
     } satisfies FigmaSpec,
@@ -187,20 +188,20 @@ export const Set: Story = {
   render: () => (
     <Matrix
       render={(_combo, index) => (
-        <Form.Set {...target(index)} style={{ width: 360 }}>
+        <Field.Set {...target(index)} style={{ width: 360 }}>
           <div style={{ display: 'contents' }} {...slot('sections')}>
-            <Form.SetHeading {...part('Form/Set Heading', { size: 'medium' })} {...text('heading')}>
+            <Field.Legend {...part('Field/Legend', { size: 'medium' })} {...text('heading')}>
               Account details
-            </Form.SetHeading>
+            </Field.Legend>
             <Email />
           </div>
-        </Form.Set>
+        </Field.Set>
       )}
     />
   ),
 }
 
-function Actions() {
+function ActionButtons() {
   return (
     <>
       <div className="flex w-full" {...part('Form/Reset', button({}, true))}>
@@ -217,11 +218,11 @@ function Actions() {
   )
 }
 
-export const Footer: Story = {
+export const Actions: Story = {
   parameters: {
     figma: {
       ...base,
-      component: 'Form/Footer',
+      component: 'Form/Actions',
       order: 456,
       axes: { orientation: ['horizontal', 'vertical'] },
       description: 'Form action row or column.',
@@ -237,15 +238,15 @@ export const Footer: Story = {
     <Matrix
       render={(combo, index) => (
         <Context>
-          <Form.Footer
+          <Form.Actions
             {...target(index)}
             orientation={combo.orientation as 'horizontal'}
             style={{ width: 360 }}
           >
             <div style={{ display: 'contents' }} {...slot('actions')}>
-              <Actions />
+              <ActionButtons />
             </div>
-          </Form.Footer>
+          </Form.Actions>
         </Context>
       )}
     />
@@ -260,15 +261,15 @@ export const Root: Story = {
       order: 457,
       states: ['Default', 'Invalid'],
       description:
-        'Native form with composable sections, validation summary and footer. AppForm and hooks supply behavior, not additional assets.',
+        'Native form with composable sections, validation summary and actions. AppForm and hooks supply behavior, not additional assets.',
       slots: {
         sections: {
           description: 'Ordered form sections.',
-          preferred: ['Form/Set', 'Form/Errors', 'Form/Footer'],
+          preferred: ['Field/Set', 'Form/Errors', 'Form/Actions'],
         },
       },
       usage:
-        '<form.AppForm><Form onSubmit={handleSubmit}><Form.Set>…</Form.Set><Form.Errors>Review your information</Form.Errors><Form.Footer><Form.Reset>Reset</Form.Reset><Form.Submit>Save changes</Form.Submit></Form.Footer></Form></form.AppForm>',
+        '<Form onSubmit={handleSubmit}><form.AppForm><form.Set><form.Legend>Account details</form.Legend>…</form.Set><form.Errors>Review your information</form.Errors><form.Actions><form.Reset>Reset</form.Reset><form.Submit>Save changes</form.Submit></form.Actions></form.AppForm></Form>',
     } satisfies FigmaSpec,
   },
   render: () => (
@@ -282,27 +283,24 @@ export const Root: Story = {
             onSubmit={(event) => event.preventDefault()}
           >
             <div style={{ display: 'contents' }} {...slot('sections')}>
-              <Form.Set {...part('Form/Set', {})}>
+              <Field.Set {...part('Field/Set', {})}>
                 <div style={{ display: 'contents' }} {...slot('sections')}>
-                  <Form.SetHeading
-                    {...part('Form/Set Heading', { size: 'medium' })}
-                    {...text('heading')}
-                  >
+                  <Field.Legend {...part('Field/Legend', { size: 'medium' })} {...text('heading')}>
                     Account details
-                  </Form.SetHeading>
+                  </Field.Legend>
                   <Email />
                 </div>
-              </Form.Set>
+              </Field.Set>
               {combo.State === 'Invalid' && (
                 <Form.Errors {...part('Form/Errors', {})} {...show('showErrors')}>
                   <span {...text('title')}>Review your information</span>
                 </Form.Errors>
               )}
-              <Form.Footer {...part('Form/Footer', { orientation: 'horizontal' })}>
+              <Form.Actions {...part('Form/Actions', { orientation: 'horizontal' })}>
                 <div style={{ display: 'contents' }} {...slot('actions')}>
-                  <Actions />
+                  <ActionButtons />
                 </div>
-              </Form.Footer>
+              </Form.Actions>
             </div>
           </Form>
         </Context>

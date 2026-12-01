@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 // Turns src/styles/input.css into Figma variable collections and text styles that follow the
 // Primitives → Semantics structure (with Utopia fluid min/max modes) and writes them into
-// Generated/library.json. Runs on every plugin build, so token changes need no re-capture.
+// generated/library.json. Runs on every plugin build, so token changes need no re-capture.
 // Semantic variables alias primitives where possible; mixed colors are resolved during export.
 
 const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning'],
@@ -103,32 +103,32 @@ function parseColor(value) {
 }
 
 // Color-mix in OKLab, matching what the browser renders for color-mix(in oklab, …).
-const toLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4),
+const toLinear = (value) => (value <= 0.040_45 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4),
   toGamma = (value) =>
-    value <= 0.0031308 ? value * 12.92 : 1.055 * Math.max(value, 0) ** (1 / 2.4) - 0.055
+    value <= 0.003_130_8 ? value * 12.92 : 1.055 * Math.max(value, 0) ** (1 / 2.4) - 0.055
 
 function toOklab({ r, g, b }) {
   const [lr, lg, lb] = [r, g, b].map(toLinear),
-    l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb),
-    m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb),
-    s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
+    l = Math.cbrt(0.412_221_470_8 * lr + 0.536_332_536_3 * lg + 0.051_445_992_9 * lb),
+    m = Math.cbrt(0.211_903_498_2 * lr + 0.680_699_545_1 * lg + 0.107_396_956_6 * lb),
+    s = Math.cbrt(0.088_302_461_9 * lr + 0.281_718_837_6 * lg + 0.629_978_700_5 * lb)
   return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s,
+    1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
+    0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
   ]
 }
 
 const clamp = (value) => Math.min(1, Math.max(0, toGamma(value)))
 
 function fromOklab([L, A, B]) {
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3,
-    m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3,
-    s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+  const l = (L + 0.396_337_777_4 * A + 0.215_803_757_3 * B) ** 3,
+    m = (L - 0.105_561_345_8 * A - 0.063_854_172_8 * B) ** 3,
+    s = (L - 0.089_484_177_5 * A - 1.291_485_548 * B) ** 3
   return {
-    b: clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-    g: clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    r: clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    b: clamp(-0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701 * s),
+    g: clamp(-1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s),
+    r: clamp(4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s),
   }
 }
 
@@ -243,7 +243,7 @@ export function buildVariables(css) {
         }
         if (semantic.includes(target)) {
           return {
-            alias: `${COLLECTIONS.colors}::${semanticName(target.slice('ixia-'.length))}`,
+            alias: `${COLLECTIONS.colors}::${semanticName(target.slice(7))}`,
             semantic: target,
           }
         }
@@ -293,7 +293,7 @@ export function buildVariables(css) {
     if (!light || !dark) {
       throw new Error(`Cannot resolve --${name}: ${value}`)
     }
-    const suffix = name.slice('ixia-'.length),
+    const suffix = name.slice(7),
       figmaName = semanticName(suffix)
     colors.variables.push({
       codeSyntax: `var(--color-${suffix})`,

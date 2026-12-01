@@ -5,7 +5,7 @@ import path from 'node:path'
 
 import { chromium } from 'playwright'
 
-import { safeAssetPath } from './export-utils.mjs'
+import { retryTransient, safeAssetPath } from './export-utils.mjs'
 
 const mime = {
   '.css': 'text/css',
@@ -72,7 +72,18 @@ export async function openStorybook({ staticRoot, viewport, styles = '' }) {
     return url.href
   }
 
+  // Navigating again replaces a navigation that never settled, and keeps the origin, so the
+  // session storage a caller prepared before loading the story is still there.
+  const retrying = (label, run) =>
+    retryTransient(run, {
+      onRetry: (error) => console.warn(`Retrying ${label}: ${error.message.split('\n')[0]}`),
+    })
+
   async function load(id, theme, args = {}) {
+    await retrying(`${id} (${theme})`, () => loadOnce(id, theme, args))
+  }
+
+  async function loadOnce(id, theme, args) {
     browserErrors.length = 0
     await page.goto(
       storyUrl(id, {
@@ -81,7 +92,7 @@ export async function openStorybook({ staticRoot, viewport, styles = '' }) {
           .join(';'),
         globals: `theme:${theme}`,
       }),
-      { timeout: 60_000, waitUntil: 'load' },
+      { timeout: 60000, waitUntil: 'load' },
     )
     await page.waitForFunction(
       () =>
@@ -120,10 +131,12 @@ export async function openStorybook({ staticRoot, viewport, styles = '' }) {
 
   // Reads story parameters through Storybook's preview store without rendering each story.
   async function readStories(ids, pick) {
-    await page.goto(storyUrl(ids[0]), { timeout: 60_000, waitUntil: 'load' })
-    // oxlint-disable-next-line no-underscore-dangle -- Storybook's global preview API.
-    await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.storyStoreValue, undefined, {
-      timeout: 20_000,
+    await retrying('the Storybook preview', async () => {
+      await page.goto(storyUrl(ids[0]), { timeout: 60000, waitUntil: 'load' })
+      // oxlint-disable-next-line no-underscore-dangle -- Storybook's global preview API.
+      await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.storyStoreValue, undefined, {
+        timeout: 20_000,
+      })
     })
     return page.evaluate(
       async ({ storyIds, picker }) => {

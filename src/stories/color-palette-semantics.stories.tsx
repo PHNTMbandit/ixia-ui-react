@@ -60,9 +60,13 @@ const CUSTOM_THEME: CSSProperties & Record<`--${string}`, string> = {
   '--color-brand-container-high': 'var(--ixia-brand-container-high)',
   '--color-brand-on-container': 'var(--ixia-brand-on-container)',
   '--ixia-border': 'light-dark(var(--white-400), var(--black-200))',
+  '--ixia-border-strong': 'light-dark(var(--white-700), var(--black-100))',
   '--ixia-neutral-border': 'var(--ixia-border)',
+  '--ixia-neutral-border-strong': 'var(--ixia-border-strong)',
   '--color-border': 'var(--ixia-border)',
+  '--color-border-strong': 'var(--ixia-border-strong)',
   '--color-neutral-border': 'var(--color-border)',
+  '--color-neutral-border-strong': 'var(--color-border-strong)',
 }
 
 export const Tokens: Story = {
@@ -232,6 +236,16 @@ export const InteractionStates: Story = {
         try {
           swatch.style.backgroundColor = mode === 'light' ? 'var(--white-400)' : 'var(--black-600)'
           expect(resting.backgroundColor).toBe(getComputedStyle(swatch).backgroundColor)
+          for (const prefix of ['ixia', 'color']) {
+            for (const strength of ['', '-strong']) {
+              swatch.style.borderColor = `var(--${prefix}-neutral-border${strength})`
+              const neutralBorder = getComputedStyle(swatch).borderColor
+              swatch.style.borderColor = `var(--${prefix}-border${strength})`
+              expect(neutralBorder, `${brand}/${mode}/${prefix}/border${strength}`).toBe(
+                getComputedStyle(swatch).borderColor,
+              )
+            }
+          }
         } finally {
           swatch.remove()
         }
@@ -370,6 +384,12 @@ export const CustomTheme: Story = {
         swatch.style.borderColor = mode === 'light' ? 'var(--white-400)' : 'var(--black-200)'
         expect(border.borderTopColor).toBe(getComputedStyle(swatch).borderTopColor)
         expect(outline.borderTopColor).toBe(border.borderTopColor)
+        swatch.style.borderColor = 'var(--color-neutral-border-strong)'
+        const neutralStrong = getComputedStyle(swatch).borderColor
+        swatch.style.borderColor = 'var(--color-border-strong)'
+        expect(neutralStrong).toBe(getComputedStyle(swatch).borderColor)
+        swatch.style.borderColor = mode === 'light' ? 'var(--white-700)' : 'var(--black-100)'
+        expect(neutralStrong).toBe(getComputedStyle(swatch).borderColor)
         if (browser) {
           for (const variant of ['outline', 'ghost']) {
             const button = canvas.getByTestId(`${mode}-brand-${variant}`)

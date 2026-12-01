@@ -16,10 +16,10 @@ import { rootSizing } from './layout.mjs'
 import { openStorybook } from './storybook.mjs'
 
 // Captures every Storybook story in both themes and keeps one light layer tree whose colors are
-// Bound to semantic tokens, so the Figma examples follow the Light/Dark variable mode.
+// bound to semantic tokens, so the Figma examples follow the Light/Dark variable mode.
 
 const root = fileURLToPath(new URL('../..', import.meta.url)),
-  output = fileURLToPath(new URL('generated/', import.meta.url)),
+  output = path.join(root, 'tools', 'figma', 'generated'),
   staticRoot = path.join(root, 'storybook-static'),
   { values } = parseArgs({
     options: {
@@ -129,7 +129,7 @@ try {
         layer.image = (
           await page
             .locator(`[data-ixia-export-image="${layer.imageKey}"]`)
-            .screenshot({ animations: 'disabled', timeout: 10_000 })
+            .screenshot({ animations: 'disabled', timeout: 10000 })
         ).toString('base64')
         delete layer.imageKey
       }

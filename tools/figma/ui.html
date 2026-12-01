@@ -152,15 +152,38 @@
 
   <body>
     <header>
-      <img class="logo" src="%ixia_ICON%" alt="" width="22" height="32" />
+      <img class="logo" src="%IXIA_ICON%" alt="" width="22" height="32" />
       <div>
-        <h1>ixia UI Sync</h1>
+        <h1>Ixia UI Sync</h1>
         <p class="muted" id="summary">Loading component data…</p>
       </div>
     </header>
-    <button id="import" disabled>Generate</button>
+    <label for="mode">Output</label>
+    <select id="mode" aria-describedby="mode-hint">
+      <option value="presentation" selected>Static presentation (recommended)</option>
+      <option value="library">Full component library</option>
+    </select>
+    <p class="hint" id="mode-hint">
+      Up to three editable previews per family, in light and dark. No slots or prototype
+      interactions.
+    </p>
+    <label for="icon-mode">Icon editing</label>
+    <select id="icon-mode" aria-describedby="icon-mode-hint" disabled>
+      <option value="swap" selected>Component swaps</option>
+      <option value="slot">Editable icon slots</option>
+    </select>
+    <p class="hint" id="icon-mode-hint">
+      Available in Full component library. Icon slots accept vectors from the Phosphor plugin;
+      component swaps keep the existing icon picker.
+    </p>
+    <p class="hint">Fresh install: Generate deletes all existing pages. Use a copy of your file.</p>
+    <div class="actions"><button id="import" disabled>Generate</button></div>
     <progress id="progress" max="1" hidden></progress>
-    <p id="status" role="status">Waiting for data…</p>
+    <p id="status" role="status" tabindex="-1">Waiting for data…</p>
+    <p class="hint" id="busy" hidden>
+      Keep this window open until the import finishes. Closing it stops the import; finished pages
+      are kept.
+    </p>
     <p class="hint">
       Data: <span id="source">bundled</span> ·
       <button id="load" class="link" type="button">Load library.json…</button>
@@ -176,19 +199,38 @@
       const report = document.getElementById('report')
       const bar = document.getElementById('progress')
       const file = document.getElementById('file')
+      const mode = document.getElementById('mode')
+      const iconMode = document.getElementById('icon-mode')
+      mode.onchange = () => {
+        document.getElementById('mode-hint').textContent =
+          mode.value === 'presentation'
+            ? 'Up to three editable previews per family, in light and dark. No slots or prototype interactions.'
+            : 'All component variants, native slots, prototype interactions and every captured example. Much larger output.'
+        iconMode.disabled = button.disabled || mode.value !== 'library'
+      }
       function setStatus(text, tone) {
         status.textContent = text
         status.dataset.tone = tone || ''
       }
       function setBusy(busy) {
         button.disabled = busy
+        mode.disabled = busy
+        iconMode.disabled = busy || mode.value !== 'library'
+        document.getElementById('load').disabled = busy
+        file.disabled = busy
         bar.hidden = !busy
+        document.getElementById('busy').hidden = !busy
         if (busy) bar.removeAttribute('value')
       }
       function send() {
-        setBusy(true)
         setStatus('Starting…')
-        parent.postMessage({ pluginMessage: { type: 'import' } }, '*')
+        status.focus()
+        setBusy(true)
+        report.value = ''
+        parent.postMessage(
+          { pluginMessage: { type: 'import', mode: mode.value, iconMode: iconMode.value } },
+          '*',
+        )
       }
       button.onclick = send
       document.getElementById('load').onclick = () => file.click()
@@ -209,14 +251,14 @@
         if (!message) return
         if (message.type === 'ready') {
           document.getElementById('summary').textContent =
-            `v${message.version} · ${message.components.length} components · ${message.samples} examples · captured ${new Date(message.generatedAt).toLocaleString()}`
+            `v${message.version} · ${message.components.length} families · ${message.samples} captured examples · plugin built ${new Date(message.build).toLocaleString()}`
           document.getElementById('source').textContent =
             message.source === 'file' ? 'loaded file' : 'bundled with the plugin'
           setBusy(false)
           setStatus(
             message.source === 'file'
               ? 'Library loaded. Generate to rebuild the library.'
-              : 'Ready to generate the full library.',
+              : 'Ready. Choose an output mode, then Generate.',
           )
         } else if (message.type === 'progress') {
           setStatus(message.message)
@@ -225,13 +267,22 @@
           setBusy(false)
           setStatus(message.message, message.type)
         }
-        if (message.warnings || message.failures) {
+        if (message.build || message.warnings || message.failures || message.problems) {
           report.value = JSON.stringify(
-            { warnings: message.warnings, failedCaptures: message.failures },
+            {
+              build: message.build,
+              iconMode: message.iconMode,
+              mode: message.mode,
+              pages: message.pages,
+              previews: message.previews,
+              problems: message.problems,
+              warnings: message.warnings,
+              failedCaptures: message.failures,
+            },
             null,
             2,
           )
-          if (message.type !== 'ready' && message.warnings?.length)
+          if (message.type !== 'ready' && (message.problems?.length || message.warnings?.length))
             document.getElementById('details').open = true
         }
       }

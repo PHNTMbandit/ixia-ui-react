@@ -85,7 +85,7 @@ export interface PartComponent {
   // Generated from a Storybook Playground story rather than a hand-written fixture.
   auto?: boolean
   // Sub-components of a compound family (Item, Link…) that an auto part flattens into one
-  // Component; they need a fixture before designers can compose them.
+  // component; they need a fixture before designers can compose them.
   flattened?: string[]
   group: string
   order: number

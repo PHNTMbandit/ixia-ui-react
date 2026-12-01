@@ -118,6 +118,80 @@ test('records auto margins, which resolved styles report as pixels', async () =>
   assert.equal(fixed.css.autoMargin, undefined)
 })
 
+test('binds Figma text properties through text-only wrappers without flattening them', async () => {
+  await page.setContent(`
+    <div id="storybook-root">
+      <kbd data-figma-target="key" data-figma-text="label"><span data-slot="text"><span>Ctrl</span></span></kbd>
+      <button data-figma-target="button" data-figma-text="label"><svg width="16" height="16"><path d="M0 0h16v16H0z"/></svg><span data-slot="text" data-figma-show="showLabel=true">Copy</span></button>
+    </div>
+  `)
+  const result = await page.evaluate(captureDocument, {
+      figma: true,
+      targets: '[data-figma-target]',
+      theme: 'light',
+      tokenNames: [],
+    }),
+    [key, button] = result.parts.map((part) => part.layer),
+    wrapper = key.children[0]
+  assert.equal(wrapper.kind, 'frame')
+  assert.equal(wrapper.name, 'text')
+  assert.equal(wrapper.children[0].kind, 'frame')
+  assert.equal(wrapper.children[0].children[0].text, 'Ctrl')
+  assert.deepEqual(wrapper.children[0].children[0].figma, { text: 'label' })
+  assert.equal(button.children[0].kind, 'svg')
+  assert.equal(button.children[0].figma, undefined)
+  assert.deepEqual(button.children[1].figma, { show: 'showLabel=true' })
+  assert.deepEqual(button.children[1].children[0].figma, { text: 'label' })
+
+  const plain = await page.evaluate(captureDocument, { theme: 'light', tokenNames: [] })
+  assert.equal(plain.layer.children[0].children[0].children[0].children[0].figma, undefined)
+})
+
+test('keeps direct text precedence and skips mixed or multiple-child wrappers', async () => {
+  await page.setContent(`
+    <div id="storybook-root">
+      <div data-figma-target="direct" data-figma-text="label"><span>Wrapped first</span>Direct label<span>Wrapped last</span></div>
+      <div data-figma-target="wrapped" data-figma-text="label"><span><span>First</span><span>Second</span></span><span data-slot="text">Owned label</span></div>
+      <div data-figma-target="mixed" data-figma-text="label"><span><svg width="16" height="16"><path d="M0 0h16v16H0z"/></svg><span>Mixed content</span></span></div>
+    </div>
+  `)
+  const result = await page.evaluate(captureDocument, {
+      figma: true,
+      targets: '[data-figma-target]',
+      theme: 'light',
+      tokenNames: [],
+    }),
+    [direct, wrapped, mixed] = result.parts.map((part) => part.layer)
+  assert.deepEqual(direct.children[1].figma, { text: 'label' })
+  assert.equal(direct.children[0].children[0].figma, undefined)
+  assert.equal(direct.children[2].children[0].figma, undefined)
+  assert.ok(wrapped.children[0].children.every((child) => !child.children[0].figma))
+  assert.deepEqual(wrapped.children[1].children[0].figma, { text: 'label' })
+  assert.equal(mixed.children[0].children[1].children[0].figma, undefined)
+})
+
+for (const [boundary, annotations, expectedText] of [
+  ['part', 'data-figma-part="Kbd"', undefined],
+  ['slot', 'data-figma-slot="content"', undefined],
+  ['text property', 'data-figma-text="description"', 'description'],
+  ['target', 'data-figma-target="nested"', undefined],
+]) {
+  test(`does not propagate Figma text properties across a nested ${boundary} boundary`, async () => {
+    await page.setContent(`
+      <div id="storybook-root"><div data-figma-target="owner" data-figma-text="label"><span ${annotations}><span data-slot="text">Owned by child</span></span></div></div>
+    `)
+    const result = await page.evaluate(captureDocument, {
+        figma: true,
+        targets: '[data-figma-target="owner"]',
+        theme: 'light',
+        tokenNames: [],
+      }),
+      text = result.parts[0].layer.children[0].children[0].children[0]
+    assert.equal(text.kind, 'text')
+    assert.equal(text.figma?.text, expectedText)
+  })
+}
+
 test('fails explicitly when the story root is empty', async () => {
   await page.setContent('<div id="storybook-root"></div>')
   await assert.rejects(

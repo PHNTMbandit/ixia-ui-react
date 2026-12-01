@@ -10,7 +10,8 @@ import {
 } from './components'
 import type { PartNode, BuildContext } from './components'
 import { componentName, propName, valueName } from './naming'
-import { orderParts } from './order'
+import { layerParts, orderParts, partDependencies } from './order'
+import { presentationSamples, PRESENTATION_LIMIT } from './presentation'
 import type {
   CollectionSpec,
   Color,
@@ -27,28 +28,32 @@ import type {
 // Base64 gzipped library.json; Figma rejects plugin code over 15 MB, and the raw JSON is larger.
 // The JSON is ASCII-only (non-ASCII is \u-escaped), so bytes map to characters without a UTF-8
 // Decoder, which the plugin sandbox may lack.
-declare const ixia_LIBRARY: string
-declare const ixia_UI: string
-declare const ixia_PACKAGE: { name: string; version: string }
+declare const IXIA_LIBRARY: string
+declare const IXIA_UI: string
+declare const IXIA_PACKAGE: { name: string; version: string }
+declare const IXIA_BUILD: string
+
+type ImportMode = 'presentation' | 'library'
+type IconMode = 'swap' | 'slot'
 
 function unpackLibrary(packed: string): Library {
   const bytes = gunzipSync(figma.base64Decode(packed)),
     chunks: string[] = []
-  for (let index = 0; index < bytes.length; index += 0x80_00) {
-    chunks.push(String.fromCharCode(...bytes.subarray(index, index + 0x80_00)))
+  for (let index = 0; index < bytes.length; index += 0x8000) {
+    chunks.push(String.fromCharCode(...bytes.subarray(index, index + 0x8000)))
   }
   return JSON.parse(chunks.join(''))
 }
 
-const PREFIX = 'ixia UI',
+const PREFIX = 'Ixia UI',
   ROOT_PREFIX = `${PREFIX} · `,
   THEMES: Theme[] = ['light', 'dark'],
   groupOf = (family: string) => family.split('/')[0],
   pageName = (group: string) => `↳ ${group}`,
-  bundled = unpackLibrary(ixia_LIBRARY)
+  bundled = unpackLibrary(IXIA_LIBRARY)
 
 // The library can be replaced at runtime with "Load library.json…", so syncing new captures does
-// Not require rebuilding or republishing the plugin.
+// not require rebuilding or republishing the plugin.
 let library = bundled,
   docs = library.docs || {},
   parts = library.parts?.components || [],
@@ -70,25 +75,27 @@ function announce(source: string) {
   figma.ui.postMessage(
     {
       components: groups,
+      build: IXIA_BUILD,
       failures: library.failures,
       generatedAt: library.generatedAt,
       samples: library.samples.length,
       source,
       type: 'ready',
-      version: ixia_PACKAGE.version,
+      version: IXIA_PACKAGE.version,
       warnings: library.warnings,
     },
     { origin: '*' },
   )
 }
 
-figma.showUI(ixia_UI, { height: 720, themeColors: true, width: 420 })
+figma.showUI(IXIA_UI, { height: 720, themeColors: true, width: 420 })
 announce('bundled')
 
 const notices = new Set<string>(),
   fontLoads = new Map<string, Promise<void>>()
 let fonts: FontName[] = [],
   importing = false,
+  builtExamples = 0,
   styleSpecs: { spec: TextStyleSpec; style: TextStyle }[] = [],
   variableState: VariableState | undefined
 
@@ -403,7 +410,7 @@ async function finishDoc(doc: Doc) {
   footer.layoutSizingHorizontal = 'FILL'
   await addText(
     footer,
-    `Generated from ${ixia_PACKAGE.name} v${ixia_PACKAGE.version} on ${new Date(library.generatedAt).toLocaleDateString('en', { dateStyle: 'long' })}. Components are rendered from the React source via Storybook. Change the code and regenerate instead of editing components by hand.`,
+    `Generated from ${IXIA_PACKAGE.name} v${IXIA_PACKAGE.version} on ${new Date(library.generatedAt).toLocaleDateString('en', { dateStyle: 'long' })}. Components are rendered from the React source via Storybook. Change the code and regenerate instead of editing components by hand.`,
     { color: subtle, size: 13, width: 960 },
   )
   doc.root.resize(Math.max(1600, doc.contentWidth + 240), Math.max(doc.root.height, 1))
@@ -827,7 +834,7 @@ async function applyTextStyle(text: TextNode, layer: Layer) {
   }
 }
 
-async function coverPage(page: PageNode, stats: [string, string][]) {
+async function coverPage(page: PageNode, stats: [string, string][], mode: ImportMode) {
   page.backgrounds = [solid(ink)]
   const cover = figma.createFrame()
   page.appendChild(cover)
@@ -878,7 +885,9 @@ async function coverPage(page: PageNode, stats: [string, string][]) {
   })
   await addText(
     content,
-    'Component library generated directly from the production React code, so design and code stay in sync.',
+    mode === 'presentation'
+      ? 'Static design presentation with representative, editable visuals captured from the production React components.'
+      : 'Component library generated directly from the production React code, so design and code stay in sync.',
     { color: white, lineHeight: 44, opacity: 0.72, size: 30, width: 1000 },
   )
   const statRow = stack(cover, 'Stats', 'HORIZONTAL', { gap: 96 })
@@ -897,7 +906,7 @@ async function coverPage(page: PageNode, stats: [string, string][]) {
   }
   const footer = await addText(
     cover,
-    `v${ixia_PACKAGE.version}  ·  ${new Date(library.generatedAt).toLocaleDateString('en', { dateStyle: 'long' })}  ·  Light & dark themes`,
+    `v${IXIA_PACKAGE.version}  ·  ${new Date(library.generatedAt).toLocaleDateString('en', { dateStyle: 'long' })}  ·  Light & dark themes`,
     { color: white, opacity: 0.45, size: 16 },
   )
   footer.x = 160
@@ -913,12 +922,17 @@ async function coverPage(page: PageNode, stats: [string, string][]) {
   return cover
 }
 
-async function gettingStarted(page: PageNode, stats: [string, string][]) {
+async function gettingStarted(
+  page: PageNode,
+  stats: [string, string][],
+  mode: ImportMode,
+  iconMode: IconMode,
+) {
   const doc = await docPage(
       page,
       'Getting started',
       'Overview',
-      'How to use the ixia UI Figma library, what it contains, and how it stays in sync with the code.',
+      'How to use the Ixia UI Figma library, what it contains, and how it stays in sync with the code.',
       stats.map(([value, label]) => `${value} ${label.toLowerCase()}`),
     ),
     frame = await docSection(doc, 'Using this library', ''),
@@ -938,30 +952,54 @@ async function gettingStarted(page: PageNode, stats: [string, string][]) {
         : []),
     ],
     cards: [string, string][] = [
-      [
-        'Insert components',
-        `Open the Assets panel and search "${PREFIX}". Pick variants (tone, variant, size, state) in the properties panel. Never detach: every label, icon and content region is a property.`,
-      ],
-      [
-        'Icons, text and slots',
-        'Icons are a show/hide toggle plus an instance swap limited to the icon set. Labels are text properties. Content regions (accordion content, dialog body, actions) are slots: select the slot in an instance and drop in any layers or components.',
-      ],
+      ...(mode === 'presentation'
+        ? ([
+            [
+              'Static presentation',
+              `Each component page shows up to ${PRESENTATION_LIMIT} representative visuals in light and dark. Copy the editable frames into a design; text, vectors and token bindings are preserved. Images and canvas captures remain bitmaps.`,
+            ],
+            [
+              'Visuals, not React behavior',
+              'Previews have no native slots, variant properties or prototype interactions. Open overlays are captured states, not working controls. Choose Full component library in the plugin if you need composable components.',
+            ],
+          ] satisfies [string, string][])
+        : ([
+            [
+              'Insert components',
+              `Open the Assets panel and search "${PREFIX}". Pick variants (tone, variant, size, state) in the properties panel. Never detach: every label, icon and content region is a property.`,
+            ],
+            [
+              'Icons, text and slots',
+              iconMode === 'slot'
+                ? 'Icons have a show/hide toggle and an editable slot. Replace the default icon with a vector from the Phosphor plugin or another layer. Set the inserted icon size and color as needed. Labels are text properties; content regions are slots.'
+                : 'Icons are a show/hide toggle plus an instance swap with the icon set as preferred values. Labels are text properties. Content regions (accordion content, dialog body, actions) are slots: select the slot in an instance and drop in any layers or components.',
+            ],
+          ] satisfies [string, string][])),
       [
         'Light and dark themes',
-        `Colors are bound to variables in the "${PREFIX}" collection. Switch a frame between the Light and Dark modes (Appearance → variable mode) instead of picking different components.`,
+        'Colors are bound to variables in the "Semantics: Colours" collection. Switch a frame between the Light and Dark modes (Appearance → variable mode) instead of picking different components.',
       ],
-      [
-        'Interactive states',
-        'Buttons, toggles, tabs and accordion items have hover, pressed and open states wired as interactive components. Press Present (▶) to try them in any prototype.',
-      ],
+      ...(mode === 'library'
+        ? ([
+            [
+              'Interactive states',
+              'Buttons, toggles, tabs and accordion items have hover, pressed and open states wired as interactive components. Press Present (▶) to try them in any prototype.',
+            ],
+          ] satisfies [string, string][])
+        : []),
       [
         'Code is the source of truth',
-        `Everything here is generated from ${ixia_PACKAGE.name} via Storybook. Change the React code and regenerate rather than editing components by hand.`,
+        `Everything here is generated from ${IXIA_PACKAGE.name} via Storybook. Change the React code and regenerate rather than editing components by hand.`,
       ],
-      ['Known gaps', gaps.join(' ')],
+      [
+        'Known gaps',
+        mode === 'presentation'
+          ? 'This is a representative selection, not every story or state. Map uses a labelled offline schematic when the captures only contain an API-key prompt. See the import report for capture and rendering limitations.'
+          : gaps.join(' '),
+      ],
       [
         'Updating the library',
-        'Run "vp run figma" in the repository, then run the ixia UI plugin again. Every run removes all existing pages and rebuilds the library. Variables and text styles are updated by name.',
+        'Run "vp run figma" in the repository, then run the Ixia UI plugin again. Every run removes all existing pages and rebuilds the library. Variables and text styles are updated by name.',
       ],
     ]
   for (const [index, [title, body]] of cards.entries()) {
@@ -1011,7 +1049,7 @@ async function colorsPage(page: PageNode, state: VariableState, themes: Theme[])
       page,
       'Colors',
       'Foundations',
-      `Semantic colour variables live in "${semantic.name}" with ${semantic.modes.join(' and ')} modes, and alias the palette in "${primitives.name}". Each swatch shows both modes and is bound to its variable: set a frame's "${semantic.name}" mode to switch appearance.`,
+      `Semantic colour variables live in "${semantic.name}" with ${semantic.modes.join(' and ')} modes, and alias "${primitives.name}" where possible. Mixed colours are resolved during generation. Each swatch is bound to its variable: set a frame's "${semantic.name}" mode to switch appearance.`,
       [
         `${semantic.variables.length} semantic colours`,
         `${primitives.variables.length} primitives`,
@@ -1346,6 +1384,7 @@ async function exampleSections(
   ctx: BuildContext,
   modes: Modes,
   themes: Theme[],
+  presentation = false,
 ) {
   for (const family of familiesOf(group, samples)) {
     const familySamples = samples.filter((sample) => sample.family === family),
@@ -1353,7 +1392,9 @@ async function exampleSections(
       frame = await docSection(
         doc,
         name,
-        `Storybook stories for reference, in ${themes.map((theme) => `${theme} mode`).join(' and ')}. Use the components above in designs; examples are not published as components.`,
+        presentation
+          ? 'Representative static visuals in light and dark. Copy these editable frames into a design; slots and prototype interactions are intentionally omitted.'
+          : `Storybook stories for reference, in ${themes.map((theme) => `${theme} mode`).join(' and ')}. Use the components above in designs; examples are not published as components.`,
         [`${familySamples.length} example${familySamples.length === 1 ? '' : 's'}`],
       )
     await ctx.progress(`Building ${family} examples`)
@@ -1383,11 +1424,11 @@ async function exampleSections(
           panel.appendChild(copy)
         } else {
           built = await buildLayer(ctx, sample.layer, panel)
-          if (built) {
-            built.name = sample.name
-          }
+          if (!built) throw new Error(`The ${sample.name} preview produced no visual layers.`)
+          built.name = sample.name
         }
       }
+      builtExamples++
       doc.contentWidth = Math.max(doc.contentWidth, row.width)
       if (index % 5 === 4) {
         await ctx.progress(`${family}: ${index + 1}/${familySamples.length} examples`)
@@ -1418,12 +1459,13 @@ function spacingLookup(state: VariableState) {
     value > 0 ? sizes.find((size) => Math.abs(size.value - value) < 0.05)?.variable : undefined
 }
 
-function buildContext(state: VariableState): BuildContext {
+function buildContext(state: VariableState, iconMode: IconMode): BuildContext {
   return {
     canvases: new Map(),
     createLayer,
     defaults: new Map(),
     iconKeys: new Map(),
+    iconSlots: iconMode === 'slot',
     icons: new Map(),
     label: (parent, text, options) => addText(parent, text, options),
     notices,
@@ -1444,13 +1486,17 @@ async function iconsPage(page: PageNode, ctx: BuildContext) {
       page,
       'Icons',
       'Foundations',
-      'The icon registry used by every component. Icon properties in the library are instance swaps limited to this set, so designers can only pick real icons that exist in code.',
+      ctx.iconSlots
+        ? 'The default icon registry. Icon slots also accept vectors from the Phosphor plugin or other layers.'
+        : 'The default icon registry. Icon instance swaps suggest these components.',
       [`${icons.length} icons`, '24 × 24', 'Phosphor (regular)'],
     ),
     frame = await docSection(
       doc,
       'Icon set',
-      'Each icon is a component with a single Glyph layer bound to the on-surface color. Swap icons in any component with its icon properties, then change the Glyph fill if needed.',
+      ctx.iconSlots
+        ? 'Each default icon has a Glyph bound to the on-surface color. Replace it in an icon slot with a vector or component, and set the replacement size and color as needed.'
+        : 'Each icon is a component with a single Glyph layer bound to the on-surface color. Swap icons in any component with its icon properties, then change the Glyph fill if needed.',
     ),
     grid = stack(frame, 'Icons', 'HORIZONTAL', { gap: 16, width: 1360, wrap: true }),
     cards = new Map<string, FrameNode>()
@@ -1562,8 +1608,12 @@ async function partsPage(
   ctx: BuildContext,
   modes: Modes,
   themes: Theme[],
+  presentation = false,
 ) {
-  const components = parts.filter((part) => part.group === group),
+  // Components that failed to build are left out here and listed in the page's problem note.
+  const components = presentation
+      ? []
+      : parts.filter((part) => part.group === group && ctx.sets.has(part.component)),
     variants = components.reduce((sum, part) => sum + part.variants.length, 0),
     doc = await docPage(
       page,
@@ -1579,14 +1629,14 @@ async function partsPage(
           : []),
         ...(samples.length ? [`${samples.length} example${samples.length === 1 ? '' : 's'}`] : []),
         'Light + Dark modes',
-        'Auto Layout',
+        presentation ? 'Static presentation' : 'Auto Layout',
       ],
     )
   if (components.length) {
     await componentSections(doc, components, ctx, modes, themes)
   }
   if (samples.length) {
-    await exampleSections(doc, group, samples, ctx, modes, themes)
+    await exampleSections(doc, group, samples, ctx, modes, themes, presentation)
   }
   await finishDoc(doc)
   return doc.root
@@ -1687,6 +1737,51 @@ async function componentSections(
 }
 
 // ---------------------------------------------------------------------------
+// Import staging and problems
+
+const STAGED = 'Staged components',
+  PROBLEMS = 'Import problems'
+
+// Holds a group's components on its own page until the page documents them. It is transparent and
+// hugs its content, so an interrupted import shows the staged components instead of an empty box.
+function stagingFrame(page: PageNode) {
+  return stack(page, STAGED, 'VERTICAL', { gap: 64 })
+}
+
+// Marks a page the import could not finish above whatever was built, so it is never mistaken for
+// a complete page. The import report lists the same problems.
+async function problemNote(page: PageNode, problems: string[]) {
+  const content = page.children.slice()
+  page.backgrounds = [solid(pageBackground)]
+  const note = stack(page, PROBLEMS, 'VERTICAL', {
+    fill: hex('#FFF1EE'),
+    gap: 12,
+    padding: 48,
+    radius: 16,
+    stroke: hex('#F3B7AC'),
+    width: 1600,
+  })
+  await addText(note, 'This page is incomplete', {
+    color: hex('#B42318'),
+    role: 'heading',
+    size: 32,
+    weight: 700,
+  })
+  for (const problem of problems) {
+    await addText(note, problem, { lineHeight: 26, size: 17, width: 1504 })
+  }
+  await addText(note, 'Fix the problems, then run Generate again for a fresh install.', {
+    color: muted,
+    size: 15,
+    width: 1504,
+  })
+  note.x = content.length ? Math.min(...content.map((node) => node.x)) : 0
+  note.y = (content.length ? Math.min(...content.map((node) => node.y)) : 0) - note.height - 80
+}
+
+const describe = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+// ---------------------------------------------------------------------------
 // Removing output from previous runs
 
 const FOUNDATION_PAGES = [pageName('Colors'), pageName('Typography'), pageName('Spacing & radius')]
@@ -1695,7 +1790,7 @@ const FOUNDATION_PAGES = [pageName('Colors'), pageName('Typography'), pageName('
 async function removeLegacyAssets() {
   for (const collection of await figma.variables.getLocalVariableCollectionsAsync()) {
     if (
-      /^ixia UI \/ \d{4}-/.test(collection.name) ||
+      /^Ixia UI \/ \d{4}-/.test(collection.name) ||
       collection.name === PREFIX ||
       THEMES.some((theme) => collection.name === `${ROOT_PREFIX}${humanize(theme)}`)
     ) {
@@ -1709,7 +1804,7 @@ async function removeLegacyAssets() {
   }
 }
 
-// Lets Figma repaint, deliver progress and persist edits between steps of a long import.
+// Lets Figma repaint and deliver progress between steps of a long import.
 function yieldToFigma() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0))
 }
@@ -1734,7 +1829,7 @@ function isLibrary(value: unknown): value is Library {
 function loadLibrary(next: unknown) {
   if (!isLibrary(next)) {
     figma.ui.postMessage(
-      { message: 'That file is not a ixia UI library.json (version 3).', type: 'error' },
+      { message: 'That file is not an Ixia UI library.json (version 3).', type: 'error' },
       { origin: '*' },
     )
     return
@@ -1746,6 +1841,8 @@ function loadLibrary(next: unknown) {
 interface ImportMessage {
   type: string
   library?: unknown
+  mode?: ImportMode
+  iconMode?: IconMode
 }
 
 // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Figma exposes onmessage, not addEventListener.
@@ -1760,13 +1857,45 @@ figma.ui.onmessage = async (message: ImportMessage) => {
   if (message.type !== 'import') {
     return
   }
+  if (message.mode !== undefined && message.mode !== 'presentation' && message.mode !== 'library') {
+    figma.ui.postMessage(
+      { type: 'error', message: 'Choose a supported import mode.' },
+      { origin: '*' },
+    )
+    return
+  }
+  if (
+    message.iconMode !== undefined &&
+    message.iconMode !== 'swap' &&
+    message.iconMode !== 'slot'
+  ) {
+    figma.ui.postMessage(
+      { type: 'error', message: 'Choose a supported icon editing mode.' },
+      { origin: '*' },
+    )
+    return
+  }
   const themes = THEMES,
-    { samples } = library
+    { samples } = library,
+    // Preserve messages from older plugin UIs; the current UI defaults to presentation.
+    mode = message.mode || 'library',
+    presentation = mode === 'presentation',
+    iconMode = presentation ? 'swap' : message.iconMode || 'swap'
   importing = true
   notices.clear()
   fontLoads.clear()
+  builtExamples = 0
   try {
-    const orderedParts = orderParts(parts)
+    const previews = new Map(
+        groups.map((group) => {
+          if (!presentation)
+            return [group, samples.filter((sample) => groupOf(sample.family) === group)] as const
+          const selected = presentationSamples(library, group)
+          selected.warnings.forEach((warning) => notices.add(warning))
+          return [group, selected.samples] as const
+        }),
+      ),
+      orderedParts = presentation ? [] : orderParts(parts)
     fonts = (await figma.listAvailableFontsAsync()).map((font) => font.fontName)
     progress('Updating variables and text styles')
     const state = await upsertVariables()
@@ -1775,22 +1904,27 @@ figma.ui.onmessage = async (message: ImportMessage) => {
     const allVariants = parts.reduce((sum, part) => sum + part.variants.length, 0),
       stats: [string, string][] = [
         [String(groups.length), 'Components'],
-        [String(allVariants), 'Variants'],
+        presentation
+          ? [
+              String([...previews.values()].reduce((sum, entries) => sum + entries.length, 0)),
+              'Static previews',
+            ]
+          : [String(allVariants), 'Variants'],
         [String(state.count), 'Variables'],
         [String(styleSpecs.length), 'Text styles'],
       ],
-      ctx = buildContext(state),
-      { modes } = state,
+      ctx = buildContext(state, iconMode),
+      modes = state.modes,
       plan: {
         name: string
-        // Component pages, built after every component exists so nested instances resolve.
+        // Component pages, each built right after the components it documents and uses.
         group?: string
         order?: number
         build?: (page: PageNode) => Promise<SceneNode>
       }[] = []
     plan.push(
-      { build: (page) => coverPage(page, stats), name: 'Cover' },
-      { build: (page) => gettingStarted(page, stats), name: 'Getting started' },
+      { build: (page) => coverPage(page, stats, mode), name: 'Cover' },
+      { build: (page) => gettingStarted(page, stats, mode, iconMode), name: 'Getting started' },
       { name: '---' },
       { name: 'FOUNDATIONS' },
       { build: (page) => colorsPage(page, state, themes), name: FOUNDATION_PAGES[0] },
@@ -1802,10 +1936,10 @@ figma.ui.onmessage = async (message: ImportMessage) => {
     }
     plan.push({ name: '---' }, { name: 'COMPONENTS' })
     for (const group of groups) {
-      const groupSamples = samples.filter((sample) => groupOf(sample.family) === group),
+      const groupSamples = previews.get(group) || [],
         groupParts = parts.filter((part) => part.group === group)
       plan.push({
-        build: (page) => partsPage(page, group, groupSamples, ctx, modes, themes),
+        build: (page) => partsPage(page, group, groupSamples, ctx, modes, themes, presentation),
         group,
         name: pageName(group),
         order: groupParts.length ? Math.min(...groupParts.map((part) => part.order)) : undefined,
@@ -1824,85 +1958,220 @@ figma.ui.onmessage = async (message: ImportMessage) => {
       }
     }
     // Fresh install: the previous library is removed before building, so the file never holds
-    // Two copies of it, which can exceed Figma's memory limit.
+    // two copies of it, which can exceed Figma's memory limit. Opening the new cover is the only page
+    // switch, because the current page cannot be removed.
     await figma.setCurrentPageAsync(pages[0])
     for (const page of replaced) {
       page.remove()
     }
     await removeLegacyAssets()
-    const rank = (item: (typeof plan)[number]) => item.order ?? Number.MAX_SAFE_INTEGER,
+    type Pending = (typeof pending)[number]
+    const rank = (item: Pending['item']) => item.order ?? Number.MAX_SAFE_INTEGER,
+      pageTitle = (item: Pending['item']) => item.name.replace('↳ ', ''),
       // Foundations and icons need no components, and components use the icons, so they come first.
       foundations = pending.filter(({ item }) => !item.group),
       componentPages = pending
         .filter(({ item }) => item.group)
         // oxlint-disable-next-line unicorn/no-array-sort -- the plugin targets ES2020, which has no toSorted.
         .sort((a, b) => rank(a.item) - rank(b.item)),
+      pageOf = new Map(componentPages.map(({ item, page }) => [item.group, page])),
+      partNamed = new Map(parts.map((part) => [part.component, part])),
+      staging = new Map<string, FrameNode>(),
+      // Components that could not be built; their dependents are skipped rather than half-built.
+      failed = new Set<string>(),
+      problems: string[] = [],
+      pageProblems = new Map<PageNode, string[]>(),
       total = pending.length + orderedParts.length,
       nodes = new Map<PageNode, SceneNode>()
-    let step = 0
-    const buildPage = async ({ item, page }: (typeof pending)[number]) => {
-      await ctx.progress(`Building ${item.name.replace('↳ ', '')}`, step++ / total)
-      await figma.setCurrentPageAsync(page)
-      if (item.build) {
-        nodes.set(page, await item.build(page))
+    let step = 0,
+      position = 0
+    const report = (page: PageNode, problem: string) => {
+      problems.push(problem)
+      pageProblems.set(page, [...(pageProblems.get(page) || []), problem])
+    }
+    // Builds the named components and everything they instantiate, dependencies first, staging each
+    // on its own group's page. Nothing switches pages: nodes can be built on any page, and every
+    // switch is a host round trip that renders the page.
+    const buildParts = async (names: Iterable<string>) => {
+      const needed = new Set<string>(),
+        need = (name: string) => {
+          const part = partNamed.get(name)
+          if (!part || needed.has(name)) return
+          needed.add(name)
+          for (const dependency of partDependencies(part)) need(dependency)
+        }
+      for (const name of names) need(name)
+      for (const part of orderedParts) {
+        if (
+          !needed.has(part.component) ||
+          ctx.sets.has(part.component) ||
+          failed.has(part.component)
+        ) {
+          continue
+        }
+        const name = componentName(part.component),
+          page = pageOf.get(part.group),
+          blocker = [...partDependencies(part)].find((dependency) => failed.has(dependency))
+        if (!page) throw new Error(`No page for ${part.component}`)
+        if (blocker) {
+          step++
+          failed.add(part.component)
+          report(page, `${name} was skipped because ${componentName(blocker)} could not be built.`)
+          continue
+        }
+        await ctx.progress(`Building ${name}`, step++ / total)
+        let holder = staging.get(part.group)
+        const kept = holder?.children.length || 0
+        try {
+          if (!holder) {
+            holder = stagingFrame(page)
+            staging.set(part.group, holder)
+          }
+          ctx.canvases.set(part.component, (await buildPart(ctx, part, holder)).canvas)
+        } catch (error) {
+          for (const node of holder?.children.slice(kept) || []) node.remove()
+          ctx.sets.delete(part.component)
+          ctx.defaults.delete(part.component)
+          ctx.canvases.delete(part.component)
+          failed.add(part.component)
+          report(page, `${name} could not be built: ${describe(error)}`)
+        }
+      }
+    }
+    // A failing page keeps what it built and is marked, and the import moves on to the next page.
+    const buildPage = async ({ item, page }: Pending) => {
+      await ctx.progress(
+        `Building ${pageTitle(item)} (page ${++position} of ${pending.length})`,
+        step++ / total,
+      )
+      try {
+        if (item.build) nodes.set(page, await item.build(page))
+      } catch (error) {
+        report(page, `The ${pageTitle(item)} page stopped: ${describe(error)}`)
+      }
+      const holder = staging.get(item.group || '')
+      if (holder && !holder.removed) {
+        if (holder.children.length) {
+          // Components the page could not document stay beside it rather than underneath.
+          const others = page.children.filter((node) => node !== holder)
+          holder.x = Math.max(0, ...others.map((node) => node.x + node.width)) + 200
+        } else {
+          holder.remove()
+        }
+      }
+      const list = pageProblems.get(page)
+      if (list) {
+        try {
+          await problemNote(page, list)
+        } catch {
+          // The import report still lists the problems.
+        }
       }
     }
     for (const entry of foundations) {
       await buildPage(entry)
     }
-    const staging = new Map<string, FrameNode>()
-    for (const part of orderedParts) {
-      const page = componentPages.find(({ item }) => item.group === part.group)?.page
-      if (!page) {
-        throw new Error(`No page for ${part.component}`)
-      }
-      await figma.setCurrentPageAsync(page)
-      let holder = staging.get(part.group)
-      if (!holder) {
-        holder = figma.createFrame()
-        holder.name = 'Building components'
-        page.appendChild(holder)
-        staging.set(part.group, holder)
-      }
-      await ctx.progress(`Building ${componentName(part.component)}`, step++ / total)
-      const { canvas } = await buildPart(ctx, part, holder)
-      ctx.canvases.set(part.component, canvas)
-    }
+    // Each component page is built right after its components, so an interrupted import leaves every
+    // finished page complete and stages components on later pages only when an earlier page uses them.
     for (const entry of componentPages) {
+      if (!presentation) {
+        const group = entry.item.group || '',
+          uses = new Set(parts.filter((part) => part.group === group).map((part) => part.component))
+        for (const sample of samples) {
+          if (groupOf(sample.family) === group) layerParts(sample.layer, uses)
+        }
+        await buildParts(uses)
+      }
       await buildPage(entry)
-      staging.get(entry.item.group || '')?.remove()
     }
-    const missing = pending.filter(({ page }) => !nodes.get(page) || nodes.get(page)?.removed)
-    if (missing.length) {
-      throw new Error(
-        `${missing.map(({ item }) => item.name).join(', ')} ${missing.length === 1 ? 'was' : 'were'} not built`,
-      )
+    await ctx.progress('Verifying generated pages', 1)
+    const verified: {
+      page: string
+      root?: string
+      width?: number
+      height?: number
+      complete: boolean
+    }[] = []
+    for (const { item, page } of pending) {
+      let complete = false
+      const node = nodes.get(page)
+      try {
+        await page.loadAsync()
+        complete = Boolean(
+          node &&
+          !node.removed &&
+          page.children.some((child) => child.id === node.id) &&
+          node.visible &&
+          node.width >= 1600 &&
+          node.height > 0 &&
+          'children' in node &&
+          node.children.length &&
+          page.flowStartingPoints.some((point) => point.nodeId === node.id),
+        )
+        if (!complete) throw new Error('The finished documentation frame is missing or empty.')
+      } catch (error) {
+        if (!pageProblems.has(page)) {
+          report(page, `${pageTitle(item)} failed final verification: ${describe(error)}`)
+          try {
+            await problemNote(page, pageProblems.get(page) || [])
+          } catch (noteError) {
+            notices.add(
+              `${pageTitle(item)} could not show its problem note: ${describe(noteError)}`,
+            )
+          }
+        }
+      }
+      verified.push({
+        page: pageTitle(item),
+        ...(node && !node.removed ? { root: node.id, width: node.width, height: node.height } : {}),
+        complete: complete && !pageProblems.has(page),
+      })
     }
-    await figma.setCurrentPageAsync(pages[0])
     const cover = nodes.get(pages[0])
-    if (cover) {
+    if (cover && !cover.removed && figma.currentPage === pages[0]) {
       figma.viewport.scrollAndZoomIntoView([cover])
     }
+    const completed = verified.filter((page) => page.complete).length,
+      count = problems.length,
+      plural = count === 1 ? '' : 's'
     figma.ui.postMessage(
       {
+        build: IXIA_BUILD,
         failures: library.failures,
-        message: `Updated ${state.count} variables and ${styleSpecs.length} text styles. Built ${groups.length} component pages with ${parts.length} components (${allVariants} variants) and ${samples.length} examples, foundations and cover.${replaced.length ? ` Removed ${replaced.length} existing page${replaced.length === 1 ? '' : 's'}.` : ''}`,
-        type: 'done',
+        iconMode,
+        mode,
+        pages: verified,
+        previews: builtExamples,
+        message: count
+          ? `Import finished with ${count} problem${plural}; verified ${completed}/${pending.length} pages. ${problems[0]}${count > 1 ? ` (${count - 1} more in the import report)` : ''}`
+          : `Verified ${completed}/${pending.length} pages. Updated ${state.count} variables and ${styleSpecs.length} text styles. ${presentation ? `Built ${builtExamples} static previews across ${componentPages.length} component pages.` : `Built ${ctx.sets.size} components (${allVariants} variants) and ${builtExamples} examples.`}${replaced.length ? ` Removed ${replaced.length} existing page${replaced.length === 1 ? '' : 's'}.` : ''}`,
+        ...(count ? { problems } : {}),
+        type: count ? 'error' : 'done',
         warnings: [...library.warnings, ...notices],
       },
       { origin: '*' },
     )
-    figma.notify('ixia UI Sync finished. Review the import report before publishing.')
+    if (count) {
+      figma.notify(
+        `Ixia UI import finished with ${count} problem${plural}. See the import report.`,
+        { error: true },
+      )
+    } else {
+      figma.notify('Ixia UI Sync finished. Review the import report before publishing.')
+    }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     figma.ui.postMessage(
       {
+        build: IXIA_BUILD,
+        iconMode,
+        mode,
         message: `Import stopped: ${detail}. Partial results were kept for inspection; run Generate again for a fresh install.`,
         type: 'error',
       },
       { origin: '*' },
     )
-    figma.notify(`ixia UI import failed: ${detail}`, { error: true })
+    figma.notify(`Ixia UI import failed: ${detail}`, { error: true })
   } finally {
     importing = false
   }

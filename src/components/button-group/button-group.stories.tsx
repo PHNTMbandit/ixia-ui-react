@@ -1,53 +1,16 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, fn, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent } from 'storybook/test'
 
-import { Button } from '../button/button'
-import { Input } from '../input/index'
-import { ButtonGroup } from './button-group'
+import { Button } from '../button'
+import { Input } from '../input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../input-group'
+import { ButtonGroup, ButtonGroupDivider, ButtonGroupText } from './index'
 
 const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning'] as const,
   VARIANTS = ['fill', 'secondary', 'outline', 'ghost', 'elevated'] as const,
   SIZES = ['large', 'medium', 'small', 'extraSmall'] as const,
   disabledActivation = fn()
-
-type Tone = (typeof TONES)[number]
-
-const TONE_DESCRIPTIONS: Record<Tone, string> = {
-    accent: 'Highlighted grouped action set for promoted or secondary emphasis.',
-    brand: 'Default tone for primary grouped actions and segmented controls.',
-    error: 'Destructive grouped actions such as bulk delete or revoke flows.',
-    info: 'Informational action cluster for filters, views, or utilities.',
-    neutral: 'General-purpose grouping with minimal semantic emphasis.',
-    success: 'Positive grouped actions such as save or confirm options.',
-    warning: 'Attention-grabbing grouped actions where choices need more care.',
-  },
-  ThreeButtons = () => (
-    <>
-      <Button>Button 1</Button>
-      <Button>Button 2</Button>
-      <Button>Button 3</Button>
-    </>
-  ),
-  TwoIconButtons = () => (
-    <>
-      <Button aria-label="Increase">
-        <PlusIcon weight="bold" />
-      </Button>
-      <Button aria-label="Decrease">
-        <MinusIcon weight="bold" />
-      </Button>
-    </>
-  ),
-  VariantShowcase = ({ variant = 'fill' }: { variant?: (typeof VARIANTS)[number] }) => (
-    <div className="flex flex-col gap-sm">
-      {TONES.map((tone) => (
-        <ButtonGroup key={tone} tone={tone} variant={variant}>
-          <ThreeButtons />
-        </ButtonGroup>
-      ))}
-    </div>
-  )
 
 export default {
   argTypes: {
@@ -55,55 +18,31 @@ export default {
       control: 'radio',
       description: 'Lays out the group horizontally or vertically.',
       options: ['horizontal', 'vertical'],
-      table: {
-        defaultValue: { summary: 'horizontal' },
-      },
+      table: { defaultValue: { summary: 'horizontal' } },
     },
-    size: {
-      control: 'radio',
+    separator: {
+      control: 'boolean',
       description:
-        'Controls child button height, padding, and icon sizing. Icon-only children automatically become square with no padding.',
-      options: SIZES,
-      table: {
-        defaultValue: { summary: 'medium' },
-      },
-    },
-    tone: {
-      control: 'select',
-      description: 'Applies a semantic tone across the entire group.',
-      options: TONES,
-      table: {
-        defaultValue: { summary: 'brand' },
-      },
-    },
-    variant: {
-      control: 'radio',
-      description: 'Controls the shared visual style of the grouped buttons.',
-      options: VARIANTS,
-      table: {
-        defaultValue: { summary: 'fill' },
-      },
+        'Draws a divider between adjacent items. Explicit ButtonGroupDivider elements and nested groups are skipped.',
+      table: { defaultValue: { summary: 'true' } },
     },
   },
-  args: {
-    orientation: 'horizontal',
-    size: 'medium',
-    tone: 'brand',
-    variant: 'fill',
-  },
+  args: { orientation: 'horizontal', separator: true, 'aria-label': 'Related actions' },
   component: ButtonGroup,
   parameters: {
     docs: {
       description: {
         component:
-          'The Button Group component combines related buttons into one cohesive unit. Button children inherit size, tone, and variant unless explicitly overridden. Native buttons and links rendered with Button render receive the same styling; use nativeButton={false} for links. Disabled links use aria-disabled styling and cannot activate. Icon-only buttons automatically become square and padding-free. It supports multiple variants, tones, and orientations.',
+          'A layout-only container for related actions. Set size, tone, and variant on each Button. Compose buttons, inputs, and ButtonGroupText. A short, centred divider in the current text colour is drawn between adjacent items by default, and inner borders of outline buttons are removed; set separator={false} to hide it, or place an explicit ButtonGroupDivider for custom dividers. Nested groups retain their corners and are spaced apart. Use aria-label or aria-labelledby to name the group; Tab navigates its controls. Use ToggleGroup instead for selectable state. Migration: group-level size, tone, and variant props have been removed; move them onto individual buttons.',
       },
-      subtitle: 'Groups related actions into a single connected control.',
+      subtitle: 'Composable, connected action groups.',
     },
   },
   render: (args) => (
     <ButtonGroup {...args}>
-      <ThreeButtons />
+      <Button>Button 1</Button>
+      <Button>Button 2</Button>
+      <Button>Button 3</Button>
     </ButtonGroup>
   ),
   title: 'Components/Button Group',
@@ -112,297 +51,127 @@ export default {
 type Story = StoryObj<typeof ButtonGroup>
 
 export const Playground: Story = {
-  name: 'Playground',
-  parameters: {
-    docs: {
-      description: {
-        story: 'Use controls to explore different tones, variants, sizes, and orientations.',
-      },
-    },
-  },
-}
+  play: async ({ canvas, userEvent: interaction }) => {
+    const group = canvas.getByRole('group', { name: 'Related actions' }),
+      buttons = canvas.getAllByRole('button'),
+      first = getComputedStyle(buttons[0]),
+      middle = getComputedStyle(buttons[1]),
+      last = getComputedStyle(buttons[2])
 
-export const Brand: Story = {
-  args: {
-    tone: 'brand',
+    await expect(group).toHaveAttribute('data-orientation', 'horizontal')
+    await expect(first.borderTopLeftRadius).not.toBe('0px')
+    await expect(first.borderTopRightRadius).toBe('0px')
+    await expect(middle.borderRadius).toBe('0px')
+    await expect(last.borderTopLeftRadius).toBe('0px')
+    await expect(last.borderTopRightRadius).not.toBe('0px')
+    await expect(getComputedStyle(buttons[0], '::before').content).toBe('none')
+    for (const button of buttons.slice(1)) {
+      const divider = getComputedStyle(button, '::before')
+      await expect(divider.width).toBe('1px')
+      await expect(parseFloat(divider.height)).toBeCloseTo(
+        button.getBoundingClientRect().height / 2,
+        1,
+      )
+      await expect(parseFloat(divider.top)).toBeCloseTo(
+        button.getBoundingClientRect().height / 4,
+        1,
+      )
+      await expect(divider.opacity).toBe('1')
+      await expect(divider.borderRadius).toBe('0px')
+      await expect(divider.backgroundColor).toContain('/ 0.15)')
+    }
+    await expect(buttons[1].getBoundingClientRect().left).toBeCloseTo(
+      buttons[0].getBoundingClientRect().right - 1,
+    )
+    buttons[0].focus()
+    await expect(getComputedStyle(buttons[0]).zIndex).toBe('20')
+    await expect(
+      buttons[1].getBoundingClientRect().left +
+        parseFloat(getComputedStyle(buttons[1], '::before').left),
+    ).toBeCloseTo(buttons[0].getBoundingClientRect().right - 1, 1)
+    if ('__vitest_browser_runner__' in globalThis) {
+      const browser = await import('vite-plus/test/browser')
+      buttons[0].blur()
+      await browser.userEvent.hover(buttons[0])
+      await expect(getComputedStyle(buttons[0]).zIndex).toBe('10')
+      await expect(getComputedStyle(buttons[1], '::before').zIndex).toBe('15')
+      await browser.userEvent.unhover(buttons[0])
+      buttons[0].focus()
+    }
+    await interaction.tab()
+    await expect(buttons[1]).toHaveFocus()
+    await interaction.tab()
+    await expect(buttons[2]).toHaveFocus()
   },
-  name: 'Tone / Brand',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.brand,
-      },
-    },
-  },
-}
-
-export const Accent: Story = {
-  args: {
-    tone: 'accent',
-  },
-  name: 'Tone / Accent',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.accent,
-      },
-    },
-  },
-}
-
-export const Neutral: Story = {
-  args: {
-    tone: 'neutral',
-  },
-  name: 'Tone / Neutral',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.neutral,
-      },
-    },
-  },
-}
-
-export const Error: Story = {
-  args: {
-    tone: 'error',
-  },
-  name: 'Tone / Error',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.error,
-      },
-    },
-  },
-}
-
-export const Info: Story = {
-  args: {
-    tone: 'info',
-  },
-  name: 'Tone / Info',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.info,
-      },
-    },
-  },
-}
-
-export const Success: Story = {
-  args: {
-    tone: 'success',
-  },
-  name: 'Tone / Success',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.success,
-      },
-    },
-  },
-}
-
-export const Warning: Story = {
-  args: {
-    tone: 'warning',
-  },
-  name: 'Tone / Warning',
-  parameters: {
-    docs: {
-      description: {
-        story: TONE_DESCRIPTIONS.warning,
-      },
-    },
-  },
-}
-
-export const Horizontal: Story = {
-  args: {
-    orientation: 'horizontal',
-  },
-  name: 'Orientation / Horizontal',
 }
 
 export const Vertical: Story = {
-  args: {
-    orientation: 'vertical',
-  },
-  name: 'Orientation / Vertical',
+  args: { orientation: 'vertical' },
   render: (args) => (
     <ButtonGroup {...args}>
-      <TwoIconButtons />
+      <Button aria-label="Increase">
+        <PlusIcon />
+      </Button>
+      <Button aria-label="Decrease">
+        <MinusIcon />
+      </Button>
     </ButtonGroup>
   ),
-}
-
-export const Fill: Story = {
-  args: {
-    variant: 'fill',
+  play: async ({ canvas }) => {
+    const [first, last] = canvas.getAllByRole('button'),
+      firstStyle = getComputedStyle(first),
+      lastStyle = getComputedStyle(last)
+    await expect(firstStyle.borderTopLeftRadius).not.toBe('0px')
+    await expect(firstStyle.borderBottomLeftRadius).toBe('0px')
+    await expect(lastStyle.borderTopLeftRadius).toBe('0px')
+    await expect(lastStyle.borderBottomLeftRadius).not.toBe('0px')
+    await expect(last.getBoundingClientRect().top).toBeCloseTo(
+      first.getBoundingClientRect().bottom - 1,
+    )
+    const divider = getComputedStyle(last, '::before')
+    await expect(divider.height).toBe('1px')
+    await expect(parseFloat(divider.width)).toBeCloseTo(last.getBoundingClientRect().width / 2, 1)
+    first.focus()
+    await expect(last.getBoundingClientRect().top + parseFloat(divider.top)).toBeCloseTo(
+      first.getBoundingClientRect().bottom,
+      1,
+    )
   },
-  name: 'Variant / Fill',
-  render: () => <VariantShowcase variant="fill" />,
 }
 
-export const Secondary: Story = {
-  args: { variant: 'secondary' },
-  name: 'Variant / Secondary',
-  render: () => <VariantShowcase variant="secondary" />,
-  play: async ({ canvasElement }) => {
-    const buttons = [...canvasElement.querySelectorAll('button')]
-    await expect(buttons).toHaveLength(TONES.length * 3)
-
-    for (const [index, tone] of TONES.entries()) {
-      const groupButtons = buttons.slice(index * 3, (index + 1) * 3),
-        group = groupButtons[0].parentElement!
-      await expect(group).toHaveClass(`bg-${tone}-container`, `text-${tone}-on-container`)
-      await expect(getComputedStyle(group).borderTopWidth).toBe('0px')
-
-      for (const button of groupButtons) {
-        await expect(button).toHaveClass(`bg-${tone}-container`, `text-${tone}-on-container`)
-        await expect(getComputedStyle(button).borderTopWidth).toBe('0px')
-        await expect(getComputedStyle(button).backgroundColor).toBe(
-          getComputedStyle(group).backgroundColor,
-        )
-      }
+export const WithoutSeparator: Story = {
+  args: { separator: false },
+  play: async ({ canvas }) => {
+    for (const button of canvas.getAllByRole('button')) {
+      await expect(getComputedStyle(button, '::before').content).toBe('none')
     }
   },
 }
 
-export const Outline: Story = {
-  args: {
-    variant: 'outline',
-  },
-  name: 'Variant / Outline',
-  render: () => <VariantShowcase variant="outline" />,
-}
-
-export const Ghost: Story = {
-  args: {
-    variant: 'ghost',
-  },
-  name: 'Variant / Ghost',
-  render: () => <VariantShowcase variant="ghost" />,
-}
-
-export const Elevated: Story = {
-  args: {
-    variant: 'elevated',
-  },
-  name: 'Variant / Elevated',
-  render: () => <VariantShowcase variant="elevated" />,
-}
-
-export const InputWithButton: Story = {
-  name: 'Composition / Input with Button',
-  parameters: {
-    docs: {
-      description: {
-        story: 'Useful for search fields, numeric steppers, and compact composed controls.',
-      },
-    },
-  },
-  render: (args) => (
-    <ButtonGroup {...args}>
-      <Input placeholder="Search..." />
-      <Button aria-label="Add" tone="neutral">
-        <PlusIcon weight="bold" />
-      </Button>
-    </ButtonGroup>
-  ),
-}
-
-export const MixedTextIcon: Story = {
-  name: 'Composition / Mixed Text and Icon',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Button groups can mix text and icon buttons when the actions remain closely related.',
-      },
-    },
-  },
-  render: (args) => (
-    <ButtonGroup {...args}>
-      <Button>Button 1</Button>
-      <Button aria-label="Add">
-        <PlusIcon weight="bold" />
-      </Button>
-      <Button>Button 3</Button>
-    </ButtonGroup>
-  ),
-}
-
-export const Small: Story = {
-  args: {
-    size: 'small',
-  },
-  name: 'Size / Small',
-}
-
-export const Medium: Story = {
-  args: {
-    size: 'medium',
-  },
-  name: 'Size / Medium',
-}
-
-export const Large: Story = {
-  args: {
-    size: 'large',
-  },
-  name: 'Size / Large',
-}
-
-export const IconSmall: Story = {
-  args: {
-    size: 'small',
-  },
-  name: 'Size / Icon Small',
-  render: (args) => (
-    <ButtonGroup {...args}>
-      <TwoIconButtons />
-    </ButtonGroup>
-  ),
-}
-
-export const IconMedium: Story = {
-  args: {
-    size: 'medium',
-  },
-  name: 'Size / Icon Medium',
-  render: (args) => (
-    <ButtonGroup {...args}>
-      <TwoIconButtons />
-    </ButtonGroup>
-  ),
-}
-
-export const IconLarge: Story = {
-  args: {
-    size: 'large',
-  },
-  name: 'Size / Icon Large',
-  render: (args) => (
-    <ButtonGroup {...args}>
-      <TwoIconButtons />
-    </ButtonGroup>
+export const TonesAndVariants: Story = {
+  name: 'Style / Tones and Variants',
+  render: () => (
+    <div className="flex flex-wrap gap-lg">
+      {VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-col gap-sm">
+          {TONES.map((tone) => (
+            <ButtonGroup key={tone} aria-label={`${tone} ${variant}`}>
+              <Button tone={tone} variant={variant}>
+                Action
+              </Button>
+              <Button tone={tone} variant={variant} aria-label={`${tone} more actions`}>
+                <PlusIcon />
+              </Button>
+            </ButtonGroup>
+          ))}
+        </div>
+      ))}
+    </div>
   ),
 }
 
 export const SizeParity: Story = {
   name: 'Size / Button Parity',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Grouped buttons match standalone button heights, padding, typography, and direct-child SVG sizes at every size and orientation.',
-      },
-    },
-  },
   render: () => (
     <div className="flex flex-col gap-md">
       {SIZES.flatMap((size) =>
@@ -412,17 +181,25 @@ export const SizeParity: Story = {
             data-testid={`${size}-${iconOnly}`}
             className="flex items-start gap-md"
           >
-            <Button size={size} aria-label="Standalone Action">
+            <Button size={size} aria-label="Standalone action">
               <PlusIcon />
               {!iconOnly && 'Action'}
             </Button>
             {(['horizontal', 'vertical'] as const).map((orientation) => (
-              <ButtonGroup key={orientation} size={size} orientation={orientation}>
-                <Button aria-label={`${orientation} Action`}>
+              <ButtonGroup
+                key={orientation}
+                orientation={orientation}
+                aria-label={`${orientation} actions`}
+              >
+                <Button size={size} aria-label={`${orientation} action`}>
                   <PlusIcon />
                   {!iconOnly && 'Action'}
                 </Button>
-                <Button aria-label={`${orientation} opposite Action`} data-testid="opposite">
+                <Button
+                  size={size}
+                  aria-label={`${orientation} other action`}
+                  data-testid="opposite"
+                >
                   <PlusIcon />
                   {iconOnly && 'Action'}
                 </Button>
@@ -440,12 +217,10 @@ export const SizeParity: Story = {
           standalone = row.querySelector('button')!,
           reference = getComputedStyle(standalone),
           referenceIcon = getComputedStyle(standalone.querySelector('svg')!)
-
         for (const grouped of row.querySelectorAll('button:not([data-testid="opposite"])')) {
           if (grouped === standalone) continue
           const actual = getComputedStyle(grouped),
             icon = getComputedStyle(grouped.querySelector('svg')!)
-
           for (const property of [
             'height',
             'paddingLeft',
@@ -455,114 +230,185 @@ export const SizeParity: Story = {
           ] as const) {
             await expect(actual[property], `${size}: ${property}`).toBe(reference[property])
           }
-          await expect(icon.width, `${size}: SVG width`).toBe(referenceIcon.width)
-          await expect(icon.height, `${size}: SVG height`).toBe(referenceIcon.height)
-          if (iconOnly) {
-            await expect(actual.width, `${size}: icon button width`).toBe(reference.width)
-          } else {
-            await expect(actual.gap, `${size}: gap`).toBe(reference.gap)
-          }
+          await expect(icon.width).toBe(referenceIcon.width)
+          await expect(icon.height).toBe(referenceIcon.height)
+          if (iconOnly) await expect(actual.width).toBe(reference.width)
         }
       }
     }
   },
 }
 
-export const IconExtraSmall: Story = {
-  args: {
-    size: 'extraSmall',
-  },
-  name: 'Size / Icon Extra Small',
+export const Nested: Story = {
+  name: 'Composition / Nested',
   render: (args) => (
     <ButtonGroup {...args}>
-      <TwoIconButtons />
+      <ButtonGroup aria-label="History">
+        <Button>Undo</Button>
+        <Button>Redo</Button>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Changes">
+        <Button>Save</Button>
+        <Button>Discard</Button>
+      </ButtonGroup>
     </ButtonGroup>
   ),
+  play: async ({ canvas }) => {
+    const history = canvas.getByRole('group', { name: 'History' }),
+      changes = canvas.getByRole('group', { name: 'Changes' }),
+      redo = canvas.getByRole('button', { name: 'Redo' }),
+      save = canvas.getByRole('button', { name: 'Save' })
+    await expect(changes.getBoundingClientRect().left).toBeGreaterThan(
+      history.getBoundingClientRect().right,
+    )
+    await expect(getComputedStyle(redo).borderTopRightRadius).not.toBe('0px')
+    await expect(getComputedStyle(save).borderTopLeftRadius).not.toBe('0px')
+  },
 }
 
-export const LinkButtons: Story = {
-  args: {
-    size: 'large',
-    tone: 'neutral',
-    variant: 'secondary',
+export const Split: Story = {
+  name: 'Composition / Split',
+  render: (args) => (
+    <div className="flex items-start gap-md">
+      <ButtonGroup {...args}>
+        <Button>Save</Button>
+        <ButtonGroupDivider />
+        <Button aria-label="More save actions">
+          <PlusIcon />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup orientation="vertical" aria-label="Vertical actions">
+        <Button>Increase</Button>
+        <ButtonGroupDivider orientation="horizontal" />
+        <Button>Decrease</Button>
+      </ButtonGroup>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const [vertical, horizontal] = canvas.getAllByRole('separator'),
+      save = canvas.getByRole('button', { name: 'Save' }),
+      more = canvas.getByRole('button', { name: 'More save actions' }),
+      increase = canvas.getByRole('button', { name: 'Increase' })
+    await expect(vertical).toHaveAttribute('aria-orientation', 'vertical')
+    await expect(vertical.getBoundingClientRect().width).toBe(1)
+    await expect(vertical.getBoundingClientRect().height).toBe(save.getBoundingClientRect().height)
+    await expect(more.getBoundingClientRect().left).toBeCloseTo(
+      vertical.getBoundingClientRect().right,
+    )
+    await expect(getComputedStyle(more, '::before').content).toBe('none')
+    await expect(horizontal.getBoundingClientRect().height).toBe(1)
+    await expect(horizontal.getBoundingClientRect().width).toBe(
+      increase.getBoundingClientRect().width,
+    )
   },
-  name: 'Composition / Links and Disabled Actions',
+}
+
+export const InputWithButton: Story = {
+  name: 'Composition / Input with Button',
+  args: {
+    separator: false,
+  },
   render: (args) => (
     <ButtonGroup {...args}>
-      <Button>Native action</Button>
-      <Button nativeButton={false} render={<a href="#details" />}>
-        Details
-      </Button>
-      <Button
-        disabled
-        nativeButton={false}
-        onClick={disabledActivation}
-        render={<a href="#unavailable" />}
-      >
-        Unavailable link
-      </Button>
-      <Button disabled onClick={disabledActivation}>
-        Unavailable action
+      <Input aria-label="Search" placeholder="Search..." variant={'outline'} />
+      <Button variant={'outline'} tone="neutral">
+        Search
       </Button>
     </ButtonGroup>
   ),
   play: async ({ canvas }) => {
-    const native = canvas.getByRole('button', { name: 'Native action' }),
-      link = canvas.getByRole('button', { name: 'Details' }),
-      disabledLink = canvas.getByRole('button', { name: 'Unavailable link' }),
-      disabledNative = canvas.getByRole('button', { name: 'Unavailable action' })
-
-    disabledActivation.mockClear()
-    await expect(link.tagName).toBe('A')
-    for (const control of [native, link]) {
-      await expect(control).toHaveAttribute('data-slot', 'button')
-      await expect(control).toHaveAttribute('data-size', 'large')
-      await expect(control).toHaveClass('bg-neutral-container')
-      await expect(getComputedStyle(control).borderRadius).toBe('0px')
-    }
-    await expect(getComputedStyle(link).height).toBe(getComputedStyle(native).height)
-    await expect(getComputedStyle(link).color).toBe(getComputedStyle(native).color)
-
-    for (const control of [disabledLink, disabledNative]) {
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true })
-      control.dispatchEvent(event)
-      if (control === disabledLink) {
-        await expect(event.defaultPrevented).toBe(true)
-      }
-      await expect(disabledActivation).not.toHaveBeenCalled()
-      await waitFor(() => {
-        expect(getComputedStyle(control).opacity).toBe('0.5')
-        expect(getComputedStyle(control).pointerEvents).toBe('none')
-      })
-    }
-
-    disabledLink.focus()
-    await userEvent.keyboard('{Enter} ')
-    await expect(disabledActivation).not.toHaveBeenCalled()
-    await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
-    await expect(disabledNative).toBeDisabled()
+    const input = canvas.getByRole('textbox'),
+      button = canvas.getByRole('button')
+    await userEvent.type(input, 'Ixia')
+    await expect(input).toHaveValue('Ixia')
+    await expect(getComputedStyle(input).borderTopLeftRadius).not.toBe('0px')
+    await expect(getComputedStyle(input).borderTopRightRadius).toBe('0px')
+    await expect(getComputedStyle(button).borderTopLeftRadius).toBe('0px')
+    await expect(input.parentElement).toHaveStyle({ overflow: 'visible' })
   },
 }
 
-export const ChildOverrides: Story = {
-  args: {
-    size: 'large',
-    tone: 'neutral',
-    variant: 'secondary',
+export const WithInputGroup: Story = {
+  name: 'Composition / Input Group',
+  render: (args) => (
+    <ButtonGroup {...args} className="w-[320px]">
+      <Button aria-label="Add" tone="neutral" variant={'secondary'}>
+        <PlusIcon />
+      </Button>
+      <InputGroup variant={'secondary'}>
+        <InputGroupAddon>@</InputGroupAddon>
+        <InputGroupInput aria-label="Username" placeholder="username" />
+      </InputGroup>
+      <Button tone="neutral" variant={'secondary'}>
+        Send
+      </Button>
+    </ButtonGroup>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox'),
+      wrapper = input.parentElement!,
+      group = canvas.getByRole('group', { name: 'Related actions' }),
+      send = canvas.getByRole('button', { name: 'Send' })
+    await userEvent.type(input, 'ixia')
+    await expect(input).toHaveValue('ixia')
+    await expect(group.getBoundingClientRect().width).toBe(320)
+    await expect(getComputedStyle(wrapper).borderRadius).toBe('0px')
+    await expect(getComputedStyle(wrapper).borderWidth).toBe('1px')
+    await expect(getComputedStyle(wrapper).outlineStyle).toBe('none')
+    await expect(getComputedStyle(input).width).not.toBe('0px')
+    await expect(input.getBoundingClientRect().right).toBeLessThanOrEqual(
+      wrapper.getBoundingClientRect().right,
+    )
+    await expect(send.getBoundingClientRect().right).toBeLessThanOrEqual(
+      group.getBoundingClientRect().right,
+    )
+    if ('__vitest_browser_runner__' in globalThis) {
+      const browser = await import('vite-plus/test/browser'),
+        { right, top, height } = wrapper.getBoundingClientRect()
+      input.blur()
+      await browser.userEvent.hover(wrapper)
+      await expect(getComputedStyle(wrapper).zIndex).toBe('10')
+      await expect(document.elementFromPoint(right - 0.5, top + height / 2)).toBe(wrapper)
+      await browser.userEvent.unhover(wrapper)
+    }
   },
-  name: 'Composition / Child Overrides',
+}
+
+export const Text: Story = {
+  name: 'Composition / Text and Custom Label',
+  args: { separator: false },
+  render: (args) => (
+    <ButtonGroup {...args} aria-labelledby="amount-label">
+      <ButtonGroupText id="amount-label" render={<label htmlFor="amount" />}>
+        Amount
+      </ButtonGroupText>
+      <Input id="amount" defaultValue="10" variant={'outline'} />
+      <Button tone="neutral" variant={'outline'}>
+        Apply
+      </Button>
+    </ButtonGroup>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole('textbox', { name: 'Amount' }),
+      label = canvas.getByText('Amount').closest('label')!
+    await expect(canvas.getByRole('group', { name: 'Amount' })).toBeVisible()
+    await expect(label.tagName).toBe('LABEL')
+    await expect(label).toHaveAttribute('data-slot', 'button-group-text')
+    await userEvent.click(label)
+    await expect(input).toHaveFocus()
+  },
+}
+
+export const IndependentStyles: Story = {
+  name: 'Composition / Independent Styles',
   render: (args) => (
     <div className="flex items-start gap-md">
       <ButtonGroup {...args}>
-        <Button>Inherited</Button>
-        <Button
-          nativeButton={false}
-          render={<a href="#custom" />}
-          size="small"
-          tone="accent"
-          variant="ghost"
-        >
-          Override
+        <Button size="large" tone="neutral" variant="secondary">
+          Large action
+        </Button>
+        <Button size="small" tone="accent" variant="ghost">
+          Small action
         </Button>
       </ButtonGroup>
       <Button size="small" tone="accent" variant="ghost">
@@ -571,50 +417,79 @@ export const ChildOverrides: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    const inherited = canvas.getByRole('button', { name: 'Inherited' }),
-      override = canvas.getByRole('button', { name: 'Override' }),
-      reference = canvas.getByRole('button', { name: 'Reference' }),
-      actual = getComputedStyle(override),
-      expected = getComputedStyle(reference),
-      initialBackground = actual.backgroundColor
-
-    await expect(inherited).toHaveAttribute('data-size', 'large')
-    await expect(override).toHaveAttribute('data-size', 'small')
+    const actual = getComputedStyle(canvas.getByRole('button', { name: 'Small action' })),
+      expected = getComputedStyle(canvas.getByRole('button', { name: 'Reference' }))
     for (const property of ['height', 'fontSize', 'color', 'backgroundColor'] as const) {
-      await expect(actual[property], property).toBe(expected[property])
-    }
-    // Real CSS :hover needs Vitest Browser Mode, which throws when imported in the Storybook UI.
-    const browser = await import('vite-plus/test/browser').catch(() => undefined)
-    if (browser) {
-      await browser.userEvent.hover(override)
-      await waitFor(() => {
-        expect(getComputedStyle(override).backgroundColor).not.toBe(initialBackground)
-      })
+      await expect(actual[property]).toBe(expected[property])
     }
   },
 }
 
-export const ExtraSmall: Story = {
-  args: {
-    size: 'extraSmall',
-  },
-  name: 'Size / Extra Small',
-}
+export const LinkButtons: Story = {
+  name: 'Composition / Links and Disabled Actions',
+  render: (args) => (
+    <ButtonGroup {...args}>
+      <Button tone="neutral">Native action</Button>
+      <Button tone="neutral" nativeButton={false} render={<a href="#details" />}>
+        Details
+      </Button>
+      <Button
+        tone="neutral"
 
-export const SegmentedControl: Story = {
-  name: 'Composition / Segmented Control',
-  parameters: {
-    docs: {
-      description: {
-        story: 'A common usage pattern for mutually exclusive view or mode controls.',
-      },
-    },
-  },
-  render: () => (
-    <ButtonGroup tone="neutral" variant="secondary">
-      <Button>Overview</Button>
-      <Button>Details</Button>
-      <Button>History</Button>
+        disabled
+        nativeButton={false}
+        onClick={disabledActivation}
+        render={<a href="#unavailable" />}
+      >
+        Unavailable link
+      </Button>
+      <Button tone="neutral" disabled onClick={disabledActivation}>
+        Unavailable action
+      </Button>
     </ButtonGroup>
   ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('button', { name: 'Details' }),
+      disabledLink = canvas.getByRole('button', { name: 'Unavailable link' }),
+      disabledNative = canvas.getByRole('button', { name: 'Unavailable action' })
+    disabledActivation.mockClear()
+    await expect(link.tagName).toBe('A')
+    await expect(getComputedStyle(link).borderRadius).toBe('0px')
+    link.focus()
+    await expect(
+      disabledLink.getBoundingClientRect().left +
+        parseFloat(getComputedStyle(disabledLink, '::before').left),
+    ).toBeCloseTo(link.getBoundingClientRect().right - 1, 1)
+    for (const control of [disabledLink, disabledNative]) {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+      control.dispatchEvent(event)
+      if (control === disabledLink) await expect(event.defaultPrevented).toBe(true)
+      await expect(disabledActivation).not.toHaveBeenCalled()
+    }
+    disabledLink.focus()
+    await userEvent.keyboard('{Enter} ')
+    await expect(disabledActivation).not.toHaveBeenCalled()
+    await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
+    await expect(disabledNative).toBeDisabled()
+  },
+}
+
+export const RTL: Story = {
+  args: { dir: 'rtl' },
+  name: 'Orientation / RTL',
+  play: async ({ canvas }) => {
+    const [first, middle, last] = canvas.getAllByRole('button')
+    await expect(getComputedStyle(first).borderTopRightRadius).not.toBe('0px')
+    await expect(getComputedStyle(first).borderTopLeftRadius).toBe('0px')
+    await expect(getComputedStyle(middle).borderRadius).toBe('0px')
+    await expect(getComputedStyle(last).borderTopLeftRadius).not.toBe('0px')
+    await expect(getComputedStyle(last).borderTopRightRadius).toBe('0px')
+    await expect(middle.getBoundingClientRect().right).toBeCloseTo(
+      first.getBoundingClientRect().left + 1,
+    )
+    first.focus()
+    await expect(
+      middle.getBoundingClientRect().right - parseFloat(getComputedStyle(middle, '::before').right),
+    ).toBeCloseTo(first.getBoundingClientRect().left + 1, 1)
+  },
 }

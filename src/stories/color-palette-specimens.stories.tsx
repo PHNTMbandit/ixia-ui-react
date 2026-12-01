@@ -248,7 +248,11 @@ function Specimens({ brand }: { brand: Brand }) {
                   )
                 })}
                 <BorderSample foreground={`${role}-border`} strong={false} />
-                <BorderSample foreground={`${role}-border-strong`} strong required />
+                <BorderSample
+                  foreground={`${role}-border-strong`}
+                  strong
+                  required={role !== 'neutral'}
+                />
               </article>
             ))}
           </div>

@@ -32,19 +32,24 @@ export function GoogleMapZoomControl({
     }
 
   return (
-    <ButtonGroup
-      size="medium"
-      tone="neutral"
-      variant="elevated"
-      className={cn('', className)}
-      ref={ref}
-      {...props}
-    >
+    <ButtonGroup className={cn('', className)} ref={ref} {...props}>
       {children}
-      <Button onClick={handleZoomIn}>
+      <Button
+        aria-label="Zoom in"
+        size="medium"
+        tone="neutral"
+        variant="elevated"
+        onClick={handleZoomIn}
+      >
         <PlusIcon weight="bold" />
       </Button>
-      <Button onClick={handleZoomOut}>
+      <Button
+        aria-label="Zoom out"
+        size="medium"
+        tone="neutral"
+        variant="elevated"
+        onClick={handleZoomOut}
+      >
         <MinusIcon weight="bold" />
       </Button>
     </ButtonGroup>

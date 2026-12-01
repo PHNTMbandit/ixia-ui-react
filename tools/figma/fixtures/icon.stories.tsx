@@ -18,7 +18,7 @@ export const Icons: Story = {
     figma: {
       component: 'Icon',
       description:
-        'Icons from the ixia UI icon registry. Every icon slot in the library is an instance swap restricted to these components.',
+        'Icons from the Ixia UI icon registry. Every icon slot in the library is an instance swap restricted to these components.',
       group: 'Icon',
       icons: true,
       order: 0,
