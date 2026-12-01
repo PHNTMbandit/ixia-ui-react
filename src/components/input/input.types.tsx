@@ -37,7 +37,7 @@ const BYTES_PER_KILOBYTE = 1000,
     secondary: 'bg-neutral-container',
   } as const,
   inputVariants = cva(
-    'group flex w-full items-center text-ellipsis caret-brand-border-strong outline outline-transparent transition-all duration-hover placeholder:text-on-surface-muted focus-within:outline-brand-border-strong not-focus-within:hover:outline-border-strong disabled:cursor-not-allowed aria-invalid:bg-error-container aria-invalid:text-error-on-container aria-invalid:caret-error-border-strong aria-invalid:outline-error-border-strong aria-invalid:focus-within:outline-error-border-strong aria-invalid:not-focus-within:hover:outline-error-border-strong data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50',
+    'group flex w-full items-center border border-transparent text-ellipsis caret-brand-border-strong transition-all duration-hover outline-none placeholder:text-on-surface-muted focus-within:border-brand-border-strong not-focus-within:hover:border-border-strong disabled:cursor-not-allowed aria-invalid:border-error-border-strong aria-invalid:bg-error-container aria-invalid:text-error-on-container aria-invalid:caret-error-border-strong aria-invalid:focus-within:border-error-border-strong aria-invalid:not-focus-within:hover:border-error-border-strong data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50',
     {
       defaultVariants: {
         size: 'medium',
@@ -49,7 +49,11 @@ const BYTES_PER_KILOBYTE = 1000,
           medium: 'h-xl gap-2xs rounded-xl px-sm style-text-prose-0',
           small: 'h-lg gap-3xs rounded-lg pr-3xs pl-xs style-text-prose--1',
         },
-        variant: inputSurfaceVariants,
+        variant: {
+          ...inputSurfaceVariants,
+          ghost: 'bg-transparent',
+          outline: 'border-border bg-transparent',
+        },
       },
     },
   )

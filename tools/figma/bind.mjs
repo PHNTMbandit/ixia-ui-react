@@ -3,12 +3,14 @@ const close = (a, b) =>
 
 // Finds the semantic token whose light *and* dark values reproduce a captured color pair, so the
 // Figma paint can be bound to a variable and follow the Light/Dark mode switch. Alpha-scaled
-// Utilities such as bg-brand/10 match with a paint opacity.
+// utilities such as bg-brand/10 match with a paint opacity. Tokens that reproduce the colors
+// equally well are ranked by exact opacity, then the tone hint, then the role (a name ending in
+// "/on/container"), then the shorter name.
 export function tokenMatcher(tokens) {
   const colors = tokens.filter(
     (token) => token.type === 'COLOR' && token.values.light && token.values.dark,
   )
-  return function match(light, dark, hint) {
+  return function match(light, dark, hint, role) {
     if (!light || !dark || light.a < 0.01) {
       return undefined
     }
@@ -28,7 +30,8 @@ export function tokenMatcher(tokens) {
       }
       const score =
         (Math.abs(lightScale - 1) < 0.02 ? 4 : 0) +
-        (hint && token.name.split('/').includes(hint) ? 2 : 0) -
+        (hint && token.name.split('/').includes(hint) ? 2 : 0) +
+        (role && token.name.endsWith(`/${role}`) ? 1 : 0) -
         token.name.split('/').length * 0.01
       if (!best || score > best.score) {
         best = { score, name: token.name, opacity: lightScale }
@@ -44,7 +47,8 @@ export function tokenMatcher(tokens) {
 }
 
 // Walks the light and dark captures of the same element in parallel and records token names.
-export function bindTokens(light, dark, match, hint) {
+// The role only applies to `color`, the text and icon glyph color; backgrounds and borders ignore it.
+export function bindTokens(light, dark, match, hint, role) {
   if (!light || !dark || light.kind !== dark.kind) {
     return 0
   }
@@ -57,7 +61,7 @@ export function bindTokens(light, dark, match, hint) {
     if (!light[key] || light[key].a < 0.01) {
       continue
     }
-    const token = match(light[key], dark[key], hint)
+    const token = match(light[key], dark[key], hint, key === 'color' ? role : undefined)
     if (token) {
       light[tokenKey] = token
     } else {
@@ -68,7 +72,7 @@ export function bindTokens(light, dark, match, hint) {
     darkChildren = dark.children || []
   if (lightChildren.length === darkChildren.length) {
     lightChildren.forEach((child, index) => {
-      unbound += bindTokens(child, darkChildren[index], match, hint)
+      unbound += bindTokens(child, darkChildren[index], match, hint, role)
     })
   }
   return unbound

@@ -18,7 +18,7 @@ function getContent(children: ToggleProps['children'], state: ToggleState): Reac
   return children
 }
 
-export function Toggle({ size, tone, className, children, ref, ...props }: ToggleProps) {
+export function Toggle({ size, tone, variant, className, children, ref, ...props }: ToggleProps) {
   const toggleGroupContext = useContext(ToggleGroupContext),
     effectiveSize = size ?? toggleGroupContext?.size ?? 'medium'
 
@@ -39,7 +39,7 @@ export function Toggle({ size, tone, className, children, ref, ...props }: Toggl
             {...innerProps}
             data-icon-only={iconOnly}
             className={cn(
-              toggleVariants({ size: effectiveSize, tone }),
+              toggleVariants({ size: effectiveSize, tone, variant }),
               toggleGroupContext?.hasBackground && toggleGroupHoverVariants({ tone }),
               className,
             )}

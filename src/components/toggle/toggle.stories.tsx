@@ -28,10 +28,21 @@ export default {
         type: { summary: 'brand | accent | neutral | error | info | success | warning' },
       },
     },
+    variant: {
+      control: { type: 'select' },
+      description:
+        'Visual style. `ghost` only tints the text when pressed; `fill` gives the pressed toggle a solid background like a fill button.',
+      options: ['ghost', 'fill'],
+      table: {
+        defaultValue: { summary: 'ghost' },
+        type: { summary: 'ghost | fill' },
+      },
+    },
   },
   args: {
     size: 'medium',
     tone: 'brand',
+    variant: 'ghost',
   },
   component: Toggle,
   parameters: {
@@ -95,6 +106,18 @@ export const ToneSuccess: Story = {
 export const ToneWarning: Story = {
   args: {
     tone: 'warning',
+  },
+}
+
+export const VariantGhost: Story = {
+  args: {
+    variant: 'ghost',
+  },
+}
+
+export const VariantFill: Story = {
+  args: {
+    variant: 'fill',
   },
 }
 

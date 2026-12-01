@@ -467,8 +467,8 @@
   --ixia-neutral-container-high: light-dark(var(--white-500), var(--black-300));
   --ixia-neutral-on-container: light-dark(var(--black-800), var(--white-200));
   --ixia-neutral-on-container-muted: light-dark(var(--black-200), var(--white-600));
-  --ixia-neutral-border: light-dark(var(--white-700), var(--black-200));
-  --ixia-neutral-border-strong: light-dark(var(--white-800), var(--white-800));
+  --ixia-neutral-border: var(--ixia-border);
+  --ixia-neutral-border-strong: var(--ixia-border-strong);
   --ixia-neutral-shadow: light-dark(#14110f2e, #00000059);
   --ixia-error-default: light-dark(var(--red-600), var(--red-400));
   --ixia-error-muted: light-dark(var(--red-700), var(--red-300));

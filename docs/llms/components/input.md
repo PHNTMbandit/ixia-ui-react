@@ -2,7 +2,7 @@
 
 > Generated from Ixia public exports and Storybook descriptions. Run `vp run docs:llms` to update.
 
-The Input component is a foundational form control for entering text and selecting colors. Text inputs and the regular color picker support `primary`, `secondary`, `ghost`, and `outline` visual variants. Text inputs also support invalid styling via `aria-invalid` and disabled states.
+The Input component is a foundational form control for entering text and selecting colors. Text inputs and the regular color picker support `primary`, `secondary`, `ghost`, and `outline` visual variants, with borders for their boundaries and focus feedback. Text inputs also support invalid styling via `aria-invalid` and disabled states.
 
 ## Import
 

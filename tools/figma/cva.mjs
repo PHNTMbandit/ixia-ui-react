@@ -13,7 +13,7 @@ const isCva = (declaration) =>
   declaration.initializer.expression.text === 'cva'
 
 // Plain data (strings, templates, objects, references) can be evaluated safely; anything that
-// Calls, constructs or defines functions is runtime behaviour and is never executed.
+// calls, constructs or defines functions is runtime behaviour and is never executed.
 const isPlainData = (node) => {
   let plain = true
   const visit = (child) => {
@@ -72,8 +72,8 @@ async function importedConstants(parsed, file) {
 
 // Reads cva() variant definitions from a *.types.ts file so Figma variant axes match the code.
 // Evaluate only cva declarations and the plain-data constants they may reference, not unrelated
-// Runtime initializers such as dialog handles. Configurations depending on other runtime values
-// Are reported instead of guessed.
+// runtime initializers such as dialog handles. Configurations depending on other runtime values
+// are reported instead of guessed.
 export async function extractCva(file) {
   const parsed = await readParsed(file),
     all = declarationsOf(parsed),

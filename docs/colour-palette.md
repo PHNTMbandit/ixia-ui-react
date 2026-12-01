@@ -442,7 +442,7 @@ All six roles share one step pattern. Only the family changes:
 Container levels use palette steps directly and retain their role's hue.
 Dark orange, red, rose and pink use step 200 for `-on-container-muted` to
 preserve contrast on the 800 highlight. The neutral role continues to use its
-own warm-stone steps.
+own warm-stone steps, except its border tokens alias the general border tokens.
 
 ### `neutral` role
 
@@ -452,35 +452,35 @@ neutral buttons use a near-black/near-white default with a softer hover, similar
 to shadcn's neutral treatment. These mappings apply to every brand theme.
 
 Dark ghost/outline hover uses `black-600`, close to `black-400`, not the
-mid-surface highlight. Neutral outline buttons use `neutral-border`, which
-is stronger than the ordinary `border` token. Neither guarantees
-a 3:1 control boundary; use a separately verified boundary when it is needed.
-`neutral-border-strong` remains available for a stronger neutral outline.
+mid-surface highlight. `neutral-border` aliases `border`, and
+`neutral-border-strong` aliases `border-strong`. Neither guarantees a 3:1
+control boundary; use a separately verified boundary when it is needed.
 In light mode, `neutral-container` and the standard border are both
 `white-400`, so the standard border on that container is not visible.
 
-| Token                               | Light             | Dark          |
-| ----------------------------------- | ----------------- | ------------- |
-| `--ixia-neutral-default`            | `black-800`       | `white-200`   |
-| `--ixia-neutral-muted`              | `black-200`       | `white-400`   |
-| `--ixia-neutral-on-default`         | `white-50`        | `black-900`   |
-| `--ixia-neutral-container`          | `white-400`       | `black-600`   |
-| `--ixia-neutral-container-low`      | `white-300`       | `black-800`   |
-| `--ixia-neutral-container-high`     | `white-500`       | `black-300`   |
-| `--ixia-neutral-on-container`       | `black-800`       | `white-200`   |
-| `--ixia-neutral-on-container-muted` | `black-200`       | `white-600`   |
-| `--ixia-neutral-border`             | `white-700`       | `black-100`   |
-| `--ixia-neutral-border-strong`      | `white-800`       | `white-800`   |
-| `--ixia-neutral-shadow`             | `black-900` @ 18% | `black` @ 35% |
+| Token                               | Light                         | Dark                          |
+| ----------------------------------- | ----------------------------- | ----------------------------- |
+| `--ixia-neutral-default`            | `black-800`                   | `white-200`                   |
+| `--ixia-neutral-muted`              | `black-200`                   | `white-400`                   |
+| `--ixia-neutral-on-default`         | `white-50`                    | `black-900`                   |
+| `--ixia-neutral-container`          | `white-400`                   | `black-600`                   |
+| `--ixia-neutral-container-low`      | `white-300`                   | `black-800`                   |
+| `--ixia-neutral-container-high`     | `white-500`                   | `black-300`                   |
+| `--ixia-neutral-on-container`       | `black-800`                   | `white-200`                   |
+| `--ixia-neutral-on-container-muted` | `black-200`                   | `white-600`                   |
+| `--ixia-neutral-border`             | `border` (`white-400`)        | `border` (`black-400`)        |
+| `--ixia-neutral-border-strong`      | `border-strong` (`white-700`) | `border-strong` (`black-200`) |
+| `--ixia-neutral-shadow`             | `black-900` @ 18%             | `black` @ 35%                 |
 
 ### Secondary buttons
 
 `<Button variant="secondary" tone="neutral">` is a borderless, lower-emphasis
 filled button. At rest it uses `*-container` with `*-on-container` text: exactly
 the corresponding ghost button's hover colours. Its hover uses `*-container-high`.
-All seven tones and `ButtonGroup` support it; `fill` remains the high-emphasis
-option. Replace the removed `soft` button and button-group variant with
-`secondary`; the replacement has no border.
+All seven tones support it; `fill` remains the high-emphasis option. Within a
+`ButtonGroup`, set `variant="secondary"` on each `Button`, not on the layout
+container. Replace the removed `soft` button variant with `secondary`; the
+replacement has no border.
 
 The secondary text pair is tested at Lc 75 and WCAG 4.5:1 in both states across
 all six brands. That supports 16px medium UI text (or 18px regular body text).
@@ -577,15 +577,19 @@ subtree. Other tokens inherit their existing values.
 Rebind the corresponding `--color-*` alias in the same scope for every
 `--ixia-*` token you override: inherited aliases may otherwise have already
 resolved against the outer theme. If overriding a token used by another
-semantic token, rebind that dependent token too. For example, to keep neutral
-outlines matched to a scoped standard border:
+semantic token, rebind that dependent token too. For example, to keep both
+neutral borders matched to scoped standard borders:
 
 ```css
 [data-brand='custom'] {
   --ixia-border: light-dark(var(--white-400), var(--black-200));
+  --ixia-border-strong: light-dark(var(--white-700), var(--black-100));
   --ixia-neutral-border: var(--ixia-border);
+  --ixia-neutral-border-strong: var(--ixia-border-strong);
   --color-border: var(--ixia-border);
+  --color-border-strong: var(--ixia-border-strong);
   --color-neutral-border: var(--color-border);
+  --color-neutral-border-strong: var(--color-border-strong);
 }
 ```
 
@@ -619,8 +623,8 @@ Lc is APCA (text on background; negative means light text on a dark background).
 | `*-on-container`       | `*-container-high`   | 77.3 / 8.94     | 83.0 / 7.48    | Lc 75       | Selected container text        | Yes                        |
 | `*-on-container`       | `*-container-low`    | 91.6 / 10.83    | 92.8 / 13.28   | Lc 75       | Quiet container text           | Yes                        |
 | `*-on-container-muted` | `*-container`        | 71.0 / 5.39     | 65.3 / 7.22    | Lc 60       | Alert description              | Yes                        |
-| `*-border-strong`      | `surface`            | 57.3 / 3.09     | 37.1 / 4.59    | Lc 30 + 3:1 | Control boundary               | Yes (non-text)             |
-| `*-border`             | `*-container`        | 17.6 / 1.39     | 8.0 / 1.58     | Lc 15       | Alert outline                  | Neutral may not be visible |
+| `*-border-strong`      | `surface`            | 37.2 / 1.94     | 10.6 / 1.92    | Lc 30 + 3:1 | Control boundary               | Neutral fails              |
+| `*-border`             | `*-container`        | 0.0 / 1.00      | 0.0 / 1.06     | Lc 15       | Alert outline                  | Neutral may not be visible |
 
 ### Brand (orange) in detail
 
@@ -648,7 +652,7 @@ Lc is APCA (text on background; negative means light text on a dark background).
 | `on-surface-muted`    | `surface-3`          | 74.6 / 4.99     | −60.5 / 6.99   | Lc 60           | Yes; use primary text for small essential labels      |
 | `on-surface-muted`    | `surface-low`        | 68.2 / 4.56     | −65.1 / 10.32  | Lc 60           | Yes; not for small regular body text                  |
 | `on-surface-inverse`  | `surface-inverse`    | −102.9 / 16.02  | 97.3 / 15.22   | Lc 75           | Yes                                                   |
-| `border-strong`       | `surface`            | 37.2 / 1.94     | −12.1 / 2.05   | Lc 30 + 3:1     | Below 3:1; not a sufficient control boundary          |
+| `border-strong`       | `surface`            | 37.2 / 1.94     | −10.6 / 1.92   | Lc 30 + 3:1     | Below 3:1; not a sufficient control boundary          |
 | `border-strong`       | `surface-3`          | 37.2 / 1.94     | −7.7 / 1.56    | Lc 30 + 3:1     | Not a sufficient control boundary on dark `surface-3` |
 | `border`              | `surface`            | 10.7 / 1.22     | 0.0 / 1.29     | Lc 15           | Decorative only; may be difficult to see              |
 | `border`              | `surface-3`          | 10.7 / 1.22     | 0.0 / 1.04     | Lc 15           | Decorative only; below the visibility target          |

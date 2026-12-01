@@ -443,8 +443,8 @@ type VariantStory = StoryObj<{ variant: AutocompleteInputVariant }>
 type GridVariantStory = StoryObj<{ variant?: AutocompleteInputVariant }>
 
 const variantClasses = {
-    ghost: ['bg-transparent', 'outline-transparent'],
-    outline: ['bg-transparent', 'outline-border'],
+    ghost: ['bg-transparent', 'border-transparent'],
+    outline: ['bg-transparent', 'border-border'],
     primary: ['bg-surface', 'shadow-2xs'],
     secondary: ['bg-neutral-container'],
   } satisfies Record<AutocompleteInputVariant, string[]>,

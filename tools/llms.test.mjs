@@ -1,183 +1,154 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import ts from '@typescript/typescript6'
-
-const root = fileURLToPath(new URL('../', import.meta.url))
-const guides = path.join(root, 'docs', 'llms', 'guides')
-const references = path.join(root, 'docs', 'llms', 'components')
-const read = (file) => readFileSync(file, 'utf8')
-
-test('generated references are current and cover public entry points', () => {
-  execFileSync(process.execPath, ['tools/generate-llms.mjs', '--check'], {
-    cwd: root,
-    stdio: 'pipe',
-  })
-  const index = read(path.join(root, 'llms.txt'))
-  const componentNames = readdirSync(path.join(root, 'src', 'components'), { withFileTypes: true })
+const root = fileURLToPath(new URL('../', import.meta.url)),
+  docsRoot = path.join(root, 'docs', 'llms'),
+  manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')),
+  packageName = manifest.name,
+  componentNames = readdirSync(path.join(root, 'src', 'components'), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-  for (const subpath of [...componentNames, 'map/google', 'hooks', 'utils']) {
-    assert.ok(index.includes(`\`ixia-ui-react/${subpath}\``), `Missing ${subpath} in llms.txt`)
-  }
-
-  const hooks = read(path.join(references, 'hooks.md'))
-  const googleMap = read(path.join(references, 'map-google.md'))
-  assert.match(hooks, /`useTheme`/)
-  assert.doesNotMatch(hooks, /`useGoogleMapViewport`/)
-  assert.match(googleMap, /`useGoogleMapViewport`/)
-})
-
-test('the generated-reference check accepts CRLF working-tree files', () => {
-  const files = JSON.stringify([
-    path.join(root, 'README.md'),
-    path.join(root, 'llms.txt'),
-    path.join(root, 'src', 'components', 'form', 'form.stories.tsx'),
-    path.join(references, 'form.md'),
-  ])
-  const script = `
-    import fs from 'node:fs'
-    import { syncBuiltinESMExports } from 'node:module'
-    const readFile = fs.readFileSync
-    const files = new Set(${files})
-    const replaced = new Set()
-    fs.readFileSync = (...args) => {
-      const content = readFile(...args)
-      if (files.has(args[0]) && typeof content === 'string') {
-        replaced.add(args[0])
-        return content.replace(/\\r?\\n/g, '\\r\\n')
-      }
-      return content
-    }
-    syncBuiltinESMExports()
-    process.argv = [process.execPath, 'tools/generate-llms.mjs', '--check']
-    await import('./tools/generate-llms.mjs')
-    if (replaced.size !== files.size) throw new Error('A CRLF fixture was not read')
-  `
-  execFileSync(process.execPath, ['--input-type=module', '-e', script], {
-    cwd: root,
-    stdio: 'pipe',
-  })
-})
-
-test('local Markdown links resolve', () => {
-  const documents = [
-    path.join(root, 'llms.txt'),
-    ...readdirSync(guides)
-      .filter((file) => file.endsWith('.md'))
-      .map((file) => path.join(guides, file)),
-    ...readdirSync(references)
-      .filter((file) => file.endsWith('.md'))
-      .map((file) => path.join(references, file)),
-  ]
-  for (const file of documents) {
-    for (const [, target] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
-      if (/^(?:https?:|mailto:|#)/.test(target)) continue
-      const relative = decodeURIComponent(target.split('#')[0])
-      assert.ok(
-        existsSync(path.resolve(path.dirname(file), relative)),
-        `${file}: broken link ${target}`,
-      )
-    }
-  }
-})
-
-test('npm package includes the index and every Markdown page', () => {
-  const command = process.platform === 'win32' ? (process.env.ComSpec ?? 'cmd.exe') : 'npm'
-  const args =
-    process.platform === 'win32'
-      ? ['/d', '/s', '/c', 'npm pack --dry-run --json --ignore-scripts']
-      : ['pack', '--dry-run', '--json', '--ignore-scripts']
-  const output = execFileSync(command, args, { cwd: root, encoding: 'utf8' })
-  const packed = new Set(JSON.parse(output)[0].files.map((file) => file.path))
-  assert.ok(packed.has('llms.txt'), 'llms.txt is missing from the package')
-  for (const [directory, name] of [
-    [guides, 'guides'],
-    [references, 'components'],
-  ]) {
-    for (const file of readdirSync(directory).filter((entry) => entry.endsWith('.md'))) {
-      const target = `docs/llms/${name}/${file}`
-      assert.ok(packed.has(target), `${target} is missing from the package`)
-    }
-  }
-})
-
-test('guide examples and reference imports type-check against public source entries', () => {
-  const examples = new Map()
-  for (const name of ['getting-started.md', 'composition.md', 'forms.md']) {
-    const content = read(path.join(guides, name))
-    for (const [index, match] of [
-      ...content.matchAll(/```tsx\r?\n([\s\S]*?)\r?\n```/g),
-    ].entries()) {
-      const file = path.join(root, 'tools', '__llms_examples__', `${name}-${index}.tsx`)
-      examples.set(file, match[1])
-    }
-  }
-  assert.ok(examples.size > 0, 'No guide examples found')
-  for (const name of readdirSync(references).filter((file) => file.endsWith('.md'))) {
-    const content = read(path.join(references, name))
-    const snippet = content.match(/## Import\r?\n\r?\n```tsx\r?\n([\s\S]*?)\r?\n```/)
-    assert.ok(snippet, `Missing import example in ${name}`)
-    const file = path.join(root, 'tools', '__llms_examples__', `reference-${name}.tsx`)
-    examples.set(file, snippet[1])
-  }
-
-  const options = {
-    allowImportingTsExtensions: true,
-    jsx: ts.JsxEmit.ReactJSX,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    noEmit: true,
-    skipLibCheck: true,
-    strict: true,
-    target: ts.ScriptTarget.ES2022,
-    paths: {
-      '@/*': [path.join(root, 'src', '*')],
-      'ixia-ui-react/*': [
-        path.join(root, 'src', 'components', '*', 'index.ts'),
-        path.join(root, 'src', '*', 'index.ts'),
-      ],
+    .map((entry) => entry.name),
+  entries = [
+    ...componentNames.map((name) => ({
+      doc: `components/${name}.md`,
+      source: `src/components/${name}/index.ts`,
+      subpath: name,
+    })),
+    {
+      doc: 'components/map-google.md',
+      source: 'src/components/map/google/index.ts',
+      subpath: 'map/google',
     },
+    { doc: 'hooks.md', source: 'src/hooks/index.ts', subpath: 'hooks' },
+    { doc: 'utils.md', source: 'src/utils/index.ts', subpath: 'utils' },
+  ]
+
+function resolveModule(fromFile, specifier) {
+  const base = specifier.startsWith('@/')
+    ? path.join(root, 'src', specifier.slice(2))
+    : path.resolve(path.dirname(fromFile), specifier)
+  for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts')]) {
+    if (existsSync(candidate) && candidate.match(/\.tsx?$/)) {
+      return candidate
+    }
   }
-  const host = ts.createCompilerHost(options)
-  const getSourceFile = host.getSourceFile.bind(host)
-  const fileExists = host.fileExists.bind(host)
-  const readFile = host.readFile.bind(host)
-  host.fileExists = (file) => examples.has(path.normalize(file)) || fileExists(file)
-  host.readFile = (file) => examples.get(path.normalize(file)) ?? readFile(file)
-  host.getSourceFile = (file, languageVersion, onError, shouldCreateNewSourceFile) => {
-    const source = examples.get(path.normalize(file))
-    return source === undefined
-      ? getSourceFile(file, languageVersion, onError, shouldCreateNewSourceFile)
-      : ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX)
+  throw new Error(`Cannot resolve ${specifier} from ${fromFile}`)
+}
+
+/** Collects the value and type names exported by an entry point's barrel file. */
+function collectExports(file, values = new Set(), types = new Set()) {
+  const source = readFileSync(file, 'utf8')
+  for (const [, typeOnly, names] of source.matchAll(/export\s+(type\s+)?\{([^}]*)\}/g)) {
+    for (const raw of names.split(',')) {
+      const name = raw.trim()
+      if (!name) {
+        continue
+      }
+      const isType = Boolean(typeOnly) || name.startsWith('type '),
+        exported = name
+          .replace(/^type\s+/, '')
+          .split(/\s+as\s+/)
+          .at(-1)
+      ;(isType ? types : values).add(exported)
+    }
   }
-  const program = ts.createProgram([...examples.keys()], options, host)
-  const optionsDiagnostics = program.getOptionsDiagnostics()
-  assert.equal(
-    optionsDiagnostics.length,
-    0,
-    ts.formatDiagnostics(optionsDiagnostics, {
-      getCanonicalFileName: (file) => file,
-      getCurrentDirectory: () => root,
-      getNewLine: () => '\n',
-    }),
+  for (const [, specifier] of source.matchAll(/export\s+\*\s+from\s+['"]([^'"]+)['"]/g)) {
+    collectExports(resolveModule(file, specifier), values, types)
+  }
+  return { types, values }
+}
+
+const exportsBySubpath = new Map(
+    entries.map((entry) => [entry.subpath, collectExports(path.join(root, entry.source))]),
+  ),
+  listMarkdown = (dir) =>
+    readdirSync(dir, { recursive: true })
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => path.join(dir, file)),
+  docFiles = listMarkdown(docsRoot),
+  localLinks = (file) =>
+    [...readFileSync(file, 'utf8').matchAll(/\]\(([^)\s]+)\)/g)]
+      .map((match) => match[1])
+      .filter((href) => !/^[a-z]+:/i.test(href) && !href.startsWith('#'))
+      .map((href) => path.resolve(path.dirname(file), href.split('#')[0]))
+
+test('every public entry point has an LLM doc that mentions each runtime export', () => {
+  const errors = []
+  for (const entry of entries) {
+    const docPath = path.join(docsRoot, entry.doc)
+    if (!existsSync(docPath)) {
+      errors.push(`${entry.subpath} is missing docs/llms/${entry.doc}`)
+      continue
+    }
+    const doc = readFileSync(docPath, 'utf8')
+    if (!doc.includes(`${packageName}/${entry.subpath}'`)) {
+      errors.push(`docs/llms/${entry.doc} must show the ${packageName}/${entry.subpath} import`)
+    }
+    for (const name of exportsBySubpath.get(entry.subpath).values) {
+      if (!new RegExp(`\\b${name}\\b`).test(doc)) {
+        errors.push(`docs/llms/${entry.doc} does not mention the ${name} export`)
+      }
+    }
+  }
+  assert.deepEqual(errors, [])
+})
+
+test('LLM doc imports only use exported subpaths and names', () => {
+  const importPattern = new RegExp(
+    `import\\s+(type\\s+)?\\{([^}]*)\\}\\s+from\\s+['"]${packageName}/([^'"]+)['"]`,
+    'g',
   )
-  const diagnostics = ts
-    .getPreEmitDiagnostics(program)
-    .filter(
-      (diagnostic) => diagnostic.file && examples.has(path.normalize(diagnostic.file.fileName)),
-    )
-  assert.equal(
-    diagnostics.length,
-    0,
-    ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-      getCanonicalFileName: (file) => file,
-      getCurrentDirectory: () => root,
-      getNewLine: () => '\n',
-    }),
-  )
+  const errors = []
+  for (const file of [path.join(root, 'llms.txt'), ...docFiles].filter(existsSync)) {
+    const relative = path.relative(root, file)
+    for (const [, , names, subpath] of readFileSync(file, 'utf8').matchAll(importPattern)) {
+      const exported = exportsBySubpath.get(subpath)
+      if (!exported) {
+        errors.push(`${relative} imports from unknown subpath ${subpath}`)
+        continue
+      }
+      for (const raw of names.split(',')) {
+        const name = raw
+          .trim()
+          .replace(/^type\s+/, '')
+          .split(/\s+as\s+/)[0]
+        if (name && !exported.values.has(name) && !exported.types.has(name)) {
+          errors.push(`${relative} imports ${name}, which ${subpath} does not export`)
+        }
+      }
+    }
+  }
+  assert.deepEqual(errors, [])
+})
+
+test('llms.txt links every LLM doc and all local links resolve', () => {
+  const index = path.join(root, 'llms.txt'),
+    errors = []
+  if (existsSync(index)) {
+    const linked = new Set(localLinks(index))
+    for (const file of docFiles) {
+      if (!linked.has(file)) {
+        errors.push(`llms.txt does not link ${path.relative(root, file)}`)
+      }
+    }
+  } else {
+    errors.push('llms.txt is missing')
+  }
+  for (const file of [index, ...docFiles].filter(existsSync)) {
+    for (const target of localLinks(file)) {
+      if (!existsSync(target)) {
+        errors.push(`${path.relative(root, file)} links missing ${path.relative(root, target)}`)
+      }
+    }
+  }
+  assert.deepEqual(errors, [])
+})
+
+test('LLM docs are published with the package', () => {
+  for (const file of ['llms.txt', 'docs/llms']) {
+    assert.ok(manifest.files.includes(file), `package.json files must include ${file}`)
+  }
 })

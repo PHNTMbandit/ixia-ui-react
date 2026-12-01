@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 // Shared helpers for Figma fixture stories. The exporter stores the variant combinations to
-// Render in sessionStorage ('ixia-figma') and reads the data-figma-* annotations below to build
-// Component properties: text, booleans, instance swaps, slots and nested component instances.
+// render in sessionStorage ('ixia-figma') and reads the data-figma-* annotations below to build
+// component properties: text, booleans, instance swaps, slots and nested component instances.
 
 export type Combo = Record<string, string>
 
@@ -47,7 +47,7 @@ export const show = (name: string, visible = true) => ({ 'data-figma-show': `${n
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
-// Every icon is a visibility toggle plus an instance swap restricted to the Icon components.
+// Every icon gets a visibility toggle and an editable swap or slot.
 export const swap = (name: string, visible = true) => ({
   'data-figma-show': `show${capitalize(name)}=${visible}`,
   'data-figma-swap': name,

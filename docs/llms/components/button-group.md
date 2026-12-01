@@ -2,7 +2,7 @@
 
 > Generated from Ixia public exports and Storybook descriptions. Run `vp run docs:llms` to update.
 
-The Button Group component combines related buttons into one cohesive unit. Button children inherit size, tone, and variant unless explicitly overridden. Native buttons and links rendered with Button render receive the same styling; use nativeButton={false} for links. Disabled links use aria-disabled styling and cannot activate. Icon-only buttons automatically become square and padding-free. It supports multiple variants, tones, and orientations.
+A layout-only container for related actions. Set size, tone, and variant on each Button. Compose buttons, inputs, and ButtonGroupText. A short, centred divider in the current text colour is drawn between adjacent items by default, and inner borders of outline buttons are removed; set separator={false} to hide it, or place an explicit ButtonGroupDivider for custom dividers. Nested groups retain their corners and are spaced apart. Use aria-label or aria-labelledby to name the group; Tab navigates its controls. Use ToggleGroup instead for selectable state. Migration: group-level size, tone, and variant props have been removed; move them onto individual buttons.
 
 ## Import
 
@@ -15,17 +15,19 @@ import { ButtonGroup } from 'ixia-ui-react/button-group'
 These controls are a partial guide and may include example-specific values. Storybook-reported defaults can differ from component defaults; see the TypeScript types and implementation for the complete API.
 
 - `orientation`: Lays out the group horizontally or vertically. Options: `horizontal`, `vertical`. Storybook-reported default: `horizontal`.
-- `size`: Controls child button height, padding, and icon sizing. Icon-only children automatically become square with no padding. Options: `large`, `medium`, `small`, `extraSmall`. Storybook-reported default: `medium`.
-- `tone`: Applies a semantic tone across the entire group. Options: `brand`, `accent`, `neutral`, `error`, `info`, `success`, `warning`. Storybook-reported default: `brand`.
-- `variant`: Controls the shared visual style of the grouped buttons. Options: `fill`, `secondary`, `outline`, `ghost`, `elevated`. Storybook-reported default: `fill`.
+- `separator`: Draws a divider between adjacent items. Explicit ButtonGroupDivider elements and nested groups are skipped. Storybook-reported default: `true`.
 
 ## Runtime exports
 
 - `ButtonGroup`
+- `ButtonGroupDivider`
+- `ButtonGroupText`
 
 ## Type exports
 
 - `ButtonGroupProps`
+- `ButtonGroupDividerProps`
+- `ButtonGroupTextProps`
 
 ## Further reading
 
