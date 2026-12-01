@@ -2,7 +2,7 @@
 
 > Generated from Ixia public exports and Storybook descriptions. Run `vp run docs:llms` to update.
 
-Input Group combines one editable input with optional addons (icons, text labels, shortcuts, spinners, and buttons) into a single cohesive control. It supports the same variants as Input (`primary`, `secondary`) and responds to invalid state using `aria-invalid`.
+Input Group combines one editable input with optional addons (icons, text labels, shortcuts, spinners, and buttons) into a single cohesive control. It uses a border for its boundary and focus feedback, supports the same variants as Input (`primary`, `secondary`) and responds to invalid state using `aria-invalid`.
 
 ## Import
 

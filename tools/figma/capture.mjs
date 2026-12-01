@@ -82,9 +82,26 @@ export function captureDocument({
     }
   }
 
+  function wrappedText(layer) {
+    if (
+      layer.figma?.part ||
+      layer.figma?.slot ||
+      layer.figma?.text ||
+      layer.figma?.target !== undefined
+    ) {
+      return null
+    }
+    if (layer.kind === 'text') {
+      return layer
+    }
+    return layer.kind === 'frame' && layer.children.length === 1
+      ? wrappedText(layer.children[0])
+      : null
+  }
+
   let nodeCount = 0
   // Empty, positioned ::before/::after boxes often paint state backgrounds (menu item highlights,
-  // Segmented buttons). Keep visible ones as absolute layers; negative z-index ones sit behind.
+  // segmented buttons). Keep visible ones as absolute layers; negative z-index ones sit behind.
   function pseudoBox(element, pseudo, rect, style) {
     const box = getComputedStyle(element, pseudo)
     if (
@@ -417,11 +434,13 @@ export function captureDocument({
       }
     }
     layer.children.push(...pseudoBoxes)
-    // Text properties bind to the element's first direct text node.
+    // Prefer direct text; otherwise follow text-only wrappers without crossing ownership boundaries.
     if (layer.figma?.text) {
-      const textChild = layer.children.find((child) => child.kind === 'text')
+      const textChild =
+        layer.children.find((child) => child.kind === 'text') ||
+        layer.children.map(wrappedText).find(Boolean)
       if (textChild) {
-        textChild.figma = { text: layer.figma.text }
+        textChild.figma = { ...textChild.figma, text: layer.figma.text }
       }
     }
     // Only straightforward flex layouts map safely to Figma Auto Layout.
@@ -464,11 +483,11 @@ export function captureDocument({
       const rect = element.getBoundingClientRect(),
         part = walk(element, rect)
       // Some libraries draw a target's background as a separate positioned sibling (for example
-      // The Base UI tabs indicator). Adopt it as the first, absolutely positioned child.
+      // the Base UI tabs indicator). Adopt it as the first, absolutely positioned child.
       for (const underlay of underlays) {
         const box = underlay.getBoundingClientRect(),
           // Underline indicators sit just outside the target, so match horizontally and allow a
-          // Small vertical gap.
+          // small vertical gap.
           overlap = Math.max(0, Math.min(box.right, rect.right) - Math.max(box.left, rect.left)),
           gap = Math.max(0, box.top - rect.bottom, rect.top - box.bottom)
         if (!part || !box.width || overlap < box.width * 0.5 || gap > 8) {

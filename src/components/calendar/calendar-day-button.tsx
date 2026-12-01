@@ -12,7 +12,7 @@ export function CalendarDayButton({ className, modifiers, ...props }: CalendarDa
       modifiers={modifiers}
       className={cn(
         buttonVariants({ size: 'medium', tone: 'neutral', variant: 'ghost' }),
-        'text-inherit hover:bg-brand-container hover:text-brand-on-container',
+        'px-sm text-inherit hover:bg-brand-container hover:text-brand-on-container',
         modifiers.selected && 'hover:bg-brand-default hover:text-brand-on-default',
         className,
       )}

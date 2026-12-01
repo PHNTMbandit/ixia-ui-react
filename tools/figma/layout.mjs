@@ -1,6 +1,6 @@
 // Infers Figma Auto Layout from captured CSS facts and geometry so exported components resize
-// Like the code: flex containers map directly, block/grid containers are inferred from child
-// Positions (synthesizing column/row wrappers for 2D grids), and anything else stays absolute.
+// like the code: flex containers map directly, block/grid containers are inferred from child
+// positions (synthesizing column/row wrappers for 2D grids), and anything else stays absolute.
 const EPS = 1.5,
   ALIGN = {
     center: 'CENTER',
@@ -113,7 +113,7 @@ function geometricMode(layer, flow) {
 const humanAxis = (axis) => (axis === 'x' ? 'Column' : 'Row')
 
 // Figma has no auto margins: when one auto margin (ml-auto) pushes the trailing children of a
-// Flex line to its end, the undecorated child before it fills the free space instead.
+// flex line to its end, the undecorated child before it fills the free space instead.
 function autoMargin(flow, auto) {
   if (auto.justify !== 'MIN' || flow.length < 2) {
     return

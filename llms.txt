@@ -24,7 +24,7 @@ Ixia wraps some Base UI primitives, but its exports and component composition ca
 - [Bento Box](docs/llms/components/bento-box.md): `ixia-ui-react/bento-box`. The Bento Box component is a versatile container that allows for the organization of content into a structured and visually appealing layout.
 - [Breadcrumb](docs/llms/components/breadcrumb.md): `ixia-ui-react/breadcrumb`. The Breadcrumb component communicates the current location within a hierarchy of pages or views.
 - [Button](docs/llms/components/button.md): `ixia-ui-react/button`. The Button component is the primary action trigger across the interface.
-- [Button Group](docs/llms/components/button-group.md): `ixia-ui-react/button-group`. The Button Group component combines related buttons into one cohesive unit.
+- [Button Group](docs/llms/components/button-group.md): `ixia-ui-react/button-group`. A layout-only container for related actions.
 - [Calendar](docs/llms/components/calendar.md): `ixia-ui-react/calendar`. A calendar component that allows users to select dates and view events.
 - [Chart](docs/llms/components/chart.md): `ixia-ui-react/chart`. A responsive chart container that sizes its Recharts child to the available space.
 - [Checkbox](docs/llms/components/checkbox.md): `ixia-ui-react/checkbox`. The Checkbox component supports binary and partial selection states for forms, filters, and settings.

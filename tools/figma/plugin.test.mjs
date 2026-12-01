@@ -4,10 +4,14 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
+import { chromium } from 'playwright'
 import { build } from 'vite-plus'
 
+import { captureDocument } from './capture.mjs'
 import { compoundParts as exportedParts, DOCUMENTATION_ONLY_FAMILIES } from './export-utils.mjs'
+import { partDependencies } from './order.ts'
 import { packLibrary } from './pack.mjs'
+import { PRESENTATION_LIMIT, presentationSamples } from './presentation.ts'
 import { buildVariables } from './tokens.mjs'
 
 const variables = buildVariables(
@@ -97,7 +101,7 @@ function buttonLayer(label) {
   }
 }
 // Compound families: Breadcrumb's items slot holds Link and Separator instances, and each Menu
-// Item nests a Kbd Group (outside any slot) whose keys slot holds Kbd instances.
+// item nests a Kbd Group (outside any slot) whose keys slot holds Kbd instances.
 function row(name, children) {
   return {
     ...partFrame(name, 120, 32),
@@ -339,7 +343,7 @@ const library = {
   bundle = await build({
     build: {
       lib: {
-        entry: fileURLToPath(new URL('plugin.ts', import.meta.url)),
+        entry: fileURLToPath(new URL('./plugin.ts', import.meta.url)),
         formats: ['iife'],
         name: 'TestPlugin',
       },
@@ -349,9 +353,10 @@ const library = {
     },
     configFile: false,
     define: {
-      ixia_LIBRARY: JSON.stringify(packLibrary(library)),
-      ixia_PACKAGE: JSON.stringify({ name: '@test/ui', version: '1.2.3' }),
-      ixia_UI: JSON.stringify(await readFile(new URL('ui.html', import.meta.url), 'utf8')),
+      IXIA_BUILD: JSON.stringify('2026-01-01T00:00:00.000Z'),
+      IXIA_LIBRARY: JSON.stringify(packLibrary(library)),
+      IXIA_PACKAGE: JSON.stringify({ name: '@test/ui', version: '1.2.3' }),
+      IXIA_UI: JSON.stringify(await readFile(new URL('./ui.html', import.meta.url), 'utf8')),
     },
     logLevel: 'silent',
   }),
@@ -373,14 +378,20 @@ function shared(target) {
 
 function host({
   availableFonts = [{ family: 'Noto Sans JP', style: 'Regular' }],
+  halt,
+  onLoadPage,
   modes = true,
   rejectTransitions = false,
   slots = true,
+  // Failures of an instance's slots that the plugin has to work around (see armSlot).
+  slotFaults = {},
   state,
 } = {}) {
   let nextId = 0
+  const staleNodes = new WeakSet()
   const nodes = []
   const messages = []
+  const switches = []
   const propertyTypes = new Map()
   // State persists between hosts to simulate re-running the plugin on the same file.
   const document = state || { pages: [], collections: [], variables: [], styles: [] }
@@ -392,6 +403,9 @@ function host({
       children: [],
       width: 100,
       height: 100,
+      x: 0,
+      y: 0,
+      visible: true,
       layoutMode: 'NONE',
       layoutPositioning: 'AUTO',
       constraints: { horizontal: 'MIN', vertical: 'MIN' },
@@ -409,11 +423,23 @@ function host({
       bottomRightRadius: 0,
       bottomLeftRadius: 0,
       appendChild(child) {
-        if (child.parent) {
-          child.parent.children.splice(child.parent.children.indexOf(child), 1)
+        if (this.armed && slotFaults.rejectMoves && child.parent && child.parent !== this) {
+          throw new Error('in appendChild: The node cannot be moved into the slot')
+        }
+        if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1)
+        if (
+          this.armed &&
+          (slotFaults.dropAppends || (slotFaults.emptiedSlot && !this.children.length))
+        ) {
+          // The node is accepted without complaint, and is gone.
+          child.parent = undefined
+          child.removed = true
+          staleNodes.add(child)
+          return
         }
         this.children.push(child)
         child.parent = this
+        if (this.armed && slotFaults.staleAppended) staleNodes.add(child)
       },
       resize(width, height) {
         assert.ok(Number.isFinite(width) && width > 0)
@@ -430,20 +456,17 @@ function host({
         this.resize(width, height)
       },
       remove() {
-        if (this.parent) {
-          this.parent.children.splice(this.parent.children.indexOf(this), 1)
-        }
+        const { parent } = this
+        parent?.beforeRemove?.(this)
+        if (parent) parent.children.splice(parent.children.indexOf(this), 1)
+        parent?.afterRemove?.()
         this.removed = true
       },
       findOne(predicate) {
         for (const child of this.children) {
-          if (predicate(child)) {
-            return child
-          }
+          if (predicate(child)) return child
           const found = child.findOne(predicate)
-          if (found) {
-            return found
-          }
+          if (found) return found
         }
         return null
       },
@@ -461,9 +484,7 @@ function host({
         ])
       },
       addComponentProperty(name, propertyType, defaultValue, options) {
-        if (propertyType === 'SLOT' && !slots) {
-          throw new Error('Unsupported SLOT property')
-        }
+        if (propertyType === 'SLOT' && !slots) throw new Error('Unsupported SLOT property')
         // Sets and standalone components accept properties; variants inside a set do not.
         assert.ok(
           this.type === 'COMPONENT_SET' ||
@@ -520,14 +541,13 @@ function host({
           ]),
         )
         instance.setProperties = (values) => {
-          for (const key of Object.keys(values)) {
-            assert.ok(key in definitions, key)
-          }
+          for (const key of Object.keys(values)) assert.ok(key in definitions, key)
           instance.overrides = { ...instance.overrides, ...values }
         }
         // Instances mirror their main component's layers; slots become SLOT sublayers.
-        for (const child of this.children) {
-          instance.appendChild(instantiate(child))
+        for (const child of this.children) instance.appendChild(instantiate(child))
+        if (slotFaults.ghostSublayers && instance.findOne((child) => child.type === 'SLOT')) {
+          instance.children.unshift(ghost(instance))
         }
         return instance
       },
@@ -548,12 +568,10 @@ function host({
         }
         copy.x = this.x
         copy.y = this.y
-        for (const child of this.children) {
-          copy.appendChild(child.clone())
-        }
-        if (this.componentPropertyReferences) {
+        copy.name = this.name
+        for (const child of this.children) copy.appendChild(child.clone())
+        if (this.componentPropertyReferences)
           copy.componentPropertyReferences = this.componentPropertyReferences
-        }
         this.parent?.appendChild(copy)
         return copy
       },
@@ -561,7 +579,9 @@ function host({
         assert.ok(collection.modes.some((mode) => mode.modeId === modeId))
         this.explicitMode = modeId
       },
-      async loadAsync() {},
+      async loadAsync() {
+        if (this.type === 'PAGE') await onLoadPage?.(this)
+      },
       async setTextStyleIdAsync(id) {
         this.textStyleId = id
       },
@@ -569,18 +589,14 @@ function host({
         // Mirrors Figma's runtime validation, which is stricter than the published typings.
         for (const reaction of reactions) {
           const allowed = triggerKeys[reaction.trigger.type]
-          if (!allowed) {
-            throw new Error(`Unsupported trigger ${reaction.trigger.type}`)
-          }
-          for (const key of Object.keys(reaction.trigger)) {
+          if (!allowed) throw new Error(`Unsupported trigger ${reaction.trigger.type}`)
+          for (const key of Object.keys(reaction.trigger))
             if (!allowed.includes(key)) throw new Error(`Unrecognized key: "${key}"`)
-          }
-          for (const action of reaction.actions) {
+          for (const action of reaction.actions)
             for (const key of Object.keys(action))
               if (!actionKeys.has(key)) {
                 throw new Error(`Unrecognized key: "${key}"`)
               }
-          }
           if (rejectTransitions && reaction.actions.some((action) => action.transition)) {
             throw new Error('Transition rejected')
           }
@@ -609,7 +625,7 @@ function host({
       enumerable: true,
       get: () => references,
       set(next) {
-        let { parent } = node
+        let parent = node.parent
         while (parent && parent.type !== 'INSTANCE') {
           assert.ok(
             !parent.componentPropertyReferences?.slotContentId && parent.type !== 'SLOT',
@@ -627,12 +643,8 @@ function host({
           const type = propertyTypes.get(id)
           assert.ok(type, `Unknown property reference ${id}`)
           assert.equal(type, fields[field], `${field} cannot reference a ${type} property`)
-          if (field === 'characters') {
-            assert.equal(node.type, 'TEXT')
-          }
-          if (field === 'mainComponent') {
-            assert.equal(node.type, 'INSTANCE')
-          }
+          if (field === 'characters') assert.equal(node.type, 'TEXT')
+          if (field === 'mainComponent') assert.equal(node.type, 'INSTANCE')
           if (field === 'slotContentId') {
             assert.ok(['FRAME', 'SLOT'].includes(node.type))
             const hasSlot = (child) =>
@@ -662,9 +674,96 @@ function host({
         exposed = next
       },
     })
+    if (slotFaults.staleAppended || slotFaults.emptiedSlot || slotFaults.dropAppends) {
+      let name = ''
+      Object.defineProperty(node, 'name', {
+        enumerable: true,
+        get: () => name,
+        set(next) {
+          if (staleNodes.has(node)) {
+            throw new Error('in set_name: Internal Figma Error: Node not found')
+          }
+          name = next
+        },
+      })
+    }
     shared(node)
     nodes.push(node)
     return node
+  }
+  // A sublayer that an instance still lists although it no longer exists: reading its component
+  // property references (as Figma's `findOne` callbacks do) throws.
+  function ghost(instance) {
+    const id = `I${Number.parseInt(instance.id)};${Number.parseInt(instance.id) + 1000}`
+    return {
+      type: 'FRAME',
+      name: 'Ghost',
+      parent: instance,
+      children: [],
+      findOne: () => null,
+      findAll: () => [],
+      get componentPropertyReferences() {
+        throw new Error(
+          `in get_componentPropertyReferences: The node (instance sublayer or table cell) with id "${id}" does not exist`,
+        )
+      },
+    }
+  }
+  // Figma can refuse what a plain frame accepts when the frame is an instance's slot. Each fault
+  // is a different way for that to go wrong, and defaults to off:
+  // - staleSiblings: removing a child invalidates the other children read before it;
+  // - staleAppended: a node appended to the slot can no longer be renamed;
+  // - keepOne: the last child cannot be removed;
+  // - rejectMoves: nodes that already have a parent cannot be moved into the slot;
+  // - stuckDefaults: the component's default children cannot be removed at all;
+  // - noReset: resetSlot() fails too;
+  // - emptiedSlot: what is appended to a slot that holds nothing is dropped (and cannot be renamed);
+  // - dropAppends: whatever is appended to a slot is dropped, so only editing what it holds works;
+  // - ghostSublayers: an instance with slots also lists a sublayer that no longer exists.
+  function armSlot(slot, source) {
+    const children = slot.children,
+      defaults = new WeakSet(children),
+      stamps = new WeakMap(),
+      id = (child) => `I${Number.parseInt(slot.id)};${Number.parseInt(child.id)}`
+    let epoch = 0
+    slot.armed = true
+    if (slotFaults.staleSiblings) {
+      Object.defineProperty(slot, 'children', {
+        enumerable: true,
+        get() {
+          for (const child of children) stamps.set(child, epoch)
+          return children
+        },
+      })
+    }
+    slot.beforeRemove = (child) => {
+      const stamp = stamps.get(child)
+      if (
+        (slotFaults.stuckDefaults && defaults.has(child)) ||
+        (slotFaults.keepOne && children.length === 1) ||
+        (slotFaults.staleSiblings && stamp !== undefined && stamp !== epoch)
+      ) {
+        throw new Error(
+          `in remove: The node (instance sublayer or table cell) with id "${id(child)}" does not exist`,
+        )
+      }
+    }
+    slot.afterRemove = () => {
+      epoch++
+    }
+    slot.resetSlot = () => {
+      if (slotFaults.noReset) throw new Error('in resetSlot: Internal Figma Error')
+      for (const child of children.splice(0)) {
+        child.parent = undefined
+        child.removed = true
+      }
+      for (const child of source.children) {
+        const copy = instantiate(child)
+        copy.parent = slot
+        children.push(copy)
+        defaults.add(copy)
+      }
+    }
   }
   function instantiate(source) {
     const copy =
@@ -690,14 +789,13 @@ function host({
     }
     copy.x = source.x
     copy.y = source.y
-    if (source.componentPropertyReferences) {
+    copy.name = source.name
+    if (source.componentPropertyReferences)
       copy.componentPropertyReferences = source.componentPropertyReferences
-    }
     if (source.type !== 'INSTANCE') {
-      for (const child of source.children) {
-        copy.appendChild(instantiate(child))
-      }
+      for (const child of source.children) copy.appendChild(instantiate(child))
     }
+    if (copy.type === 'SLOT') armSlot(copy, source)
     return copy
   }
   const root = {
@@ -767,13 +865,33 @@ function host({
     createEllipse: () => createNode('ELLIPSE'),
     createFrame: () => createNode('FRAME'),
     createImage(bytes) {
-      assert.deepEqual([...bytes.slice(0, 4)], [137, 80, 78, 71])
+      assert.deepEqual(Array.from(bytes.slice(0, 4)), [137, 80, 78, 71])
       return { hash: 'test-image' }
     },
-    createNodeFromSvg() {
-      const svg = createNode('FRAME')
-      svg.appendChild(createNode('VECTOR'))
-      return svg
+    // One vector per path, painted from its own fill/stroke or the root's, like Figma's importer.
+    createNodeFromSvg(svg = '') {
+      const frame = createNode('FRAME'),
+        root = svg.match(/<svg[^>]*>/)?.[0] || '',
+        colorOf = (element, property) =>
+          element.match(new RegExp(`${property}(?::|=")\\s*rgb\\((\\d+), (\\d+), (\\d+)\\)`)),
+        solid = ([, r, g, b]) => ({
+          color: { b: b / 255, g: g / 255, r: r / 255 },
+          opacity: 1,
+          type: 'SOLID',
+          visible: true,
+        })
+      for (const element of svg.match(/<path[^>]*>/g) || ['']) {
+        const vector = createNode('VECTOR')
+        for (const [field, property] of [
+          ['fills', 'fill'],
+          ['strokes', 'stroke'],
+        ]) {
+          const found = colorOf(element, property) || colorOf(root, property)
+          if (found) vector[field] = [solid(found)]
+        }
+        frame.appendChild(vector)
+      }
+      return frame
     },
     createPage() {
       const page = createNode('PAGE')
@@ -805,9 +923,7 @@ function host({
     flatten(shapes, parent) {
       const vector = createNode('VECTOR')
       parent.appendChild(vector)
-      for (const shape of shapes) {
-        shape.remove()
-      }
+      for (const shape of shapes) shape.remove()
       return vector
     },
     async getLocalTextStylesAsync() {
@@ -826,6 +942,7 @@ function host({
     notify() {},
     root,
     async setCurrentPageAsync(page) {
+      switches.push(page.name)
       document.currentPage = page
     },
     async setFileThumbnailNodeAsync(node) {
@@ -846,9 +963,7 @@ function host({
             this.modes.find((mode) => mode.modeId === modeId).name = modeName
           },
           addMode(modeName) {
-            if (!modes) {
-              throw new Error('Limited to 1 modes only')
-            }
+            if (!modes) throw new Error('Limited to 1 modes only')
             const modeId = `${name}-mode-${this.modes.length}`
             this.modes.push({ modeId, name: modeName })
             return modeId
@@ -873,21 +988,28 @@ function host({
     },
     viewport: { scrollAndZoomIntoView() {} },
   }
-  runInNewContext(code, { figma, setTimeout })
-  return { document, figma, messages, nodes }
+  // Once halt() returns true, timers never fire again, like Figma closing the plugin while it
+  // waits between steps.
+  let halted = false
+  const timer = (callback, delay) => {
+    halted ||= Boolean(halt?.(messages))
+    return halted ? 0 : setTimeout(callback, delay)
+  }
+  runInNewContext(code, { figma, setTimeout: timer })
+  return { document, figma, messages, nodes, switches }
 }
 
 // Objects created inside the plugin sandbox have a different realm, so compare plain copies.
-const plain = (value) => JSON.parse(JSON.stringify(value)),
+const STAGED = 'Staged components',
+  PROBLEMS = 'Import problems',
+  plain = (value) => JSON.parse(JSON.stringify(value)),
   componentNamed = (nodes, name) =>
     nodes.find((node) => ['COMPONENT', 'COMPONENT_SET'].includes(node.type) && node.name === name),
   theme = (document) =>
     document.collections.find((collection) => collection.name === 'Semantics: Colours'),
   ancestor = (node, predicate) => {
     for (let current = node.parent; current; current = current.parent) {
-      if (predicate(current)) {
-        return current
-      }
+      if (predicate(current)) return current
     }
     return null
   }
@@ -903,25 +1025,26 @@ await test('builds composable Button components with properties, icon swaps and 
   const names = document.pages.map((page) => page.name)
   assert.ok(names.indexOf('↳ Icons') < names.indexOf('↳ Button'))
   // Foundations are built before any component, so an interrupted import never leaves them empty.
-  const steps = messages.filter((message) => message.type === 'progress').map((m) => m.message)
-  assert.ok(steps.indexOf('Building Spacing & radius') < steps.indexOf('Building Button'))
+  const steps = messages.filter((message) => message.type === 'progress').map((m) => m.message),
+    stepOf = (prefix) => steps.findIndex((step) => step.startsWith(prefix))
+  assert.ok(stepOf('Building Spacing & radius (page 5 of ') >= 0)
+  assert.ok(stepOf('Building Spacing & radius (page') < stepOf('Building Button'))
   assert.ok(
     !document.pages.some((candidate) =>
-      candidate.findOne((node) => node.name === 'Building components'),
+      candidate.findOne((node) => [STAGED, PROBLEMS].includes(node.name)),
     ),
   )
   const page = document.pages.find((candidate) => candidate.name === '↳ Button')
   assert.deepEqual(
     page.children.map((child) => child.name),
-    ['ixia UI · Button'],
+    ['Ixia UI · Button'],
   )
   assert.equal(page.flowStartingPoints[0].nodeId, page.children[0].id)
   for (const frame of nodes.filter(
     (node) => node.type === 'FRAME' && node.layoutMode === 'VERTICAL' && !node.removed,
   )) {
-    if (!ancestor(frame, (node) => node.type === 'COMPONENT')) {
+    if (!ancestor(frame, (node) => node.type === 'COMPONENT'))
       assert.equal(frame.primaryAxisSizingMode, 'AUTO', `${frame.name} must grow with its content`)
-    }
   }
   const onPage = (node) => ancestor(node, (parent) => parent === page),
     sets = nodes.filter((node) => node.type === 'COMPONENT_SET' && onPage(node))
@@ -1027,6 +1150,69 @@ await test('builds composable Button components with properties, icon swaps and 
   assert.equal(
     document.variables.length,
     variables.collections.reduce((sum, collection) => sum + collection.variables.length, 0),
+  )
+})
+
+await test('icon slots accept vector replacements and preserve nested icon overrides', async () => {
+  const { figma, nodes, messages } = host(),
+    custom = structuredClone(library)
+  custom.parts.icons.push({
+    name: 'other',
+    svgKey: 'other-key',
+    layer: { ...icon('other-key'), x: 0, y: 0 },
+  })
+  const alertPart = custom.parts.components.find((part) => part.component === 'Alert')
+  const alertIcon = alertPart.variants[0].layer.children[1].children[0].children[0]
+  alertIcon.svgKey = 'other-key'
+  alertIcon.figma.show = 'showLeadingIcon=true'
+  await figma.ui.onmessage({ type: 'load', library: custom })
+  await figma.ui.onmessage({ type: 'import', mode: 'library', iconMode: 'slot' })
+  assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
+  const button = componentNamed(nodes, 'Button'),
+    iconProperty = button.properties['Leading icon'],
+    addIcon = componentNamed(nodes, 'Icon / Add'),
+    otherIcon = componentNamed(nodes, 'Icon / Other')
+  assert.equal(iconProperty.type, 'SLOT')
+  assert.equal(iconProperty.options.slotSettings.maxChildren, 1)
+  assert.equal(iconProperty.options.slotSettings.allowPreferredValuesOnly, false)
+  for (const component of button.children) {
+    const slot = component.findOne((child) => child.name === 'Leading icon')
+    assert.deepEqual([slot.width, slot.height], [16, 16])
+    assert.equal(slot.visible, false)
+    assert.deepEqual(plain(slot.componentPropertyReferences), {
+      slotContentId: iconProperty.id,
+      visible: button.properties['Show leading icon'].id,
+    })
+    assert.equal(slot.children[0].mainComponent, addIcon)
+  }
+  const alert = componentNamed(nodes, 'Alert'),
+    action = alert.children[0].findOne((node) => node.name === 'Action'),
+    nestedIcon = action.children[0].findOne((node) => node.name === 'Leading icon')
+  assert.equal(action.children[0].overrides[button.properties['Show leading icon'].id], true)
+  assert.equal(nestedIcon.type, 'SLOT')
+  assert.equal(nestedIcon.children[0].mainComponent, otherIcon)
+  nestedIcon.children[0].remove()
+  const vector = figma.createNodeFromSvg('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  nestedIcon.appendChild(vector)
+  assert.equal(nestedIcon.children[0], vector)
+})
+
+await test('icon slots retain unregistered default vectors', async () => {
+  const { figma, nodes, messages } = host(),
+    custom = structuredClone(library),
+    buttonPart = custom.parts.components.find((part) => part.component === 'Button')
+  for (const variant of buttonPart.variants) {
+    variant.layer.children[0].svgKey = 'unregistered-key'
+  }
+  await figma.ui.onmessage({ type: 'load', library: custom })
+  await figma.ui.onmessage({ type: 'import', mode: 'library', iconMode: 'slot' })
+  assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
+  const button = componentNamed(nodes, 'Button'),
+    slot = button.children[0].findOne((node) => node.name === 'Leading icon')
+  assert.equal(button.properties['Leading icon'].type, 'SLOT')
+  assert.notEqual(slot.children[0].type, 'INSTANCE')
+  assert.ok(
+    !messages.at(-1).warnings.some((warning) => warning.includes('without a swap property')),
   )
 })
 
@@ -1140,8 +1326,51 @@ await test('composes compound families from slots, nested instances and exposed 
   )
 })
 
+await test('binds icons outside the registry to their color token on the paints that carry it', async () => {
+  // The first path inherits the icon color from the root; the second keeps its own fill.
+  const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" style="fill: rgb(0, 77, 204); stroke: rgb(0, 77, 204)"><path d="M0 0"/><path d="M1 1" fill="rgb(255, 0, 0)"/></svg>',
+    importIcon = async (colorToken) => {
+      const next = structuredClone(library),
+        { document, figma, messages, nodes } = host(),
+        separator = next.parts.components.find((part) => part.component === 'Breadcrumb/Separator')
+      Object.assign(separator.variants[0].layer.children[0], {
+        colorToken,
+        svg,
+        svgKey: 'unregistered-key',
+      })
+      await figma.ui.onmessage({ type: 'load', library: next })
+      await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+      assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
+      return {
+        brand: document.variables.find((variable) => variable.name === 'Brand/Brand Default'),
+        vectors: componentNamed(nodes, 'Breadcrumb Separator').findAll(
+          (node) => node.type === 'VECTOR',
+        ),
+      }
+    },
+    bound = (paint) => paint.boundVariables?.color?.id,
+    { brand, vectors } = await importIcon({ name: 'color/brand/default' })
+  assert.equal(vectors.length, 2)
+  const [inherited, own] = vectors
+  assert.equal(bound(inherited.fills[0]), brand.id)
+  assert.equal(bound(inherited.strokes[0]), brand.id)
+  assert.equal(bound(own.strokes[0]), brand.id)
+  // A paint of another color is not the icon color, so it keeps its raw value.
+  assert.equal(bound(own.fills[0]), undefined)
+  assert.deepEqual(plain(own.fills[0].color), { b: 0, g: 0, r: 1 })
+  // The bound paint keeps its own opacity and visibility.
+  assert.equal(inherited.fills[0].opacity, 1)
+  assert.equal(inherited.fills[0].visible, true)
+
+  // A token without a variable leaves the captured color alone.
+  const unbound = await importIcon({ name: 'color/missing/token' })
+  assert.ok(unbound.vectors.every((vector) => !bound(vector.fills[0]) && !bound(vector.strokes[0])))
+  assert.deepEqual(plain(unbound.vectors[0].fills[0].color), plain(inherited.fills[0].color))
+})
+
 await test('full import creates cover, overview, foundations, and ordered component pages', async () => {
-  const { figma, messages, document, nodes } = host()
+  const { figma, messages, document, nodes, switches } = host()
   await figma.ui.onmessage({ replace: true, themes: ['light', 'dark'], type: 'import' })
   assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
   assert.deepEqual(
@@ -1167,12 +1396,14 @@ await test('full import creates cover, overview, foundations, and ordered compon
       '↳ Tabs',
     ],
   )
-  assert.equal(figma.thumbnail.name, 'ixia UI · Cover')
+  assert.equal(figma.thumbnail.name, 'Ixia UI · Cover')
   assert.equal(figma.currentPage.name, 'Cover')
+  // Pages are built in place: the only switch opens the new cover so old pages can be removed.
+  assert.deepEqual(switches, ['Cover'])
   const swatches = nodes.filter(
       (node) =>
         node.fills[0]?.boundVariables &&
-        ancestor(node, (parent) => parent.name === 'ixia UI · Colors'),
+        ancestor(node, (parent) => parent.name === 'Ixia UI · Colors'),
     ),
     semantic = variables.collections.find((collection) => collection.name === 'Semantics: Colours'),
     palette = variables.collections.find((collection) => collection.name === 'Primitives: Colours')
@@ -1195,17 +1426,17 @@ await test('re-running fully rebuilds pages and updates variables and text style
     notes = first.figma.createPage()
   notes.name = 'Notes'
   const legacy = first.figma.createPage()
-  legacy.name = 'ixia UI / 2026-01-01T00-00-00.000Z'
+  legacy.name = 'Ixia UI / 2026-01-01T00-00-00.000Z'
   legacy.appendChild(first.figma.createComponent())
-  first.figma.variables.createVariableCollection('ixia UI / 2026-01-01T00-00-00.000Z/light')
-  first.figma.variables.createVariableCollection('ixia UI')
+  first.figma.variables.createVariableCollection('Ixia UI / 2026-01-01T00-00-00.000Z/light')
+  first.figma.variables.createVariableCollection('Ixia UI')
   // Generated by an earlier version, which tagged it; no longer generated but left in place.
   const utopia = first.figma.variables.createVariableCollection('Utopia')
   utopia.setSharedPluginData('ixiaui', 'collection', 'Utopia')
   const grid = first.figma.variables.createVariableCollection('Grid'),
     oldPrimitives = first.figma.variables.createVariableCollection('primitives: colours'),
     oldBlue = first.figma.variables.createVariable('Blue/700', oldPrimitives, 'COLOR')
-  first.figma.createTextStyle().name = 'ixia UI/Noto Sans JP/16 Regular · 24lh'
+  first.figma.createTextStyle().name = 'Ixia UI/Noto Sans JP/16 Regular · 24lh'
   const custom = first.figma.createPage()
   custom.name = '↳ Button'
   const mine = first.figma.createFrame()
@@ -1250,7 +1481,7 @@ await test('re-running fully rebuilds pages and updates variables and text style
   assert.equal(names.filter((name) => name === 'Cover').length, 1)
   assert.equal(names.filter((name) => name === '---').length, 2)
   assert.ok(!names.includes('Notes'), 'every existing page is removed')
-  assert.ok(!names.some((name) => name.startsWith('ixia UI / ')))
+  assert.ok(!names.some((name) => name.startsWith('Ixia UI / ')))
   assert.ok(!second.document.pages.includes(custom), 'pages with user content are removed too')
   assert.equal(names.filter((name) => name === '↳ Button').length, 1)
   assert.equal(second.document.styles.length, styles)
@@ -1289,9 +1520,9 @@ await test('loads a library.json and always runs a full build', async () => {
     type: 'import',
   })
   assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
-  const names = new Set(document.pages.map((page) => page.name))
+  const names = document.pages.map((page) => page.name)
   for (const name of ['Cover', '↳ Colors', '↳ Icons', '↳ Button', '↳ Badge']) {
-    assert.ok(names.has(name), name)
+    assert.ok(names.includes(name), name)
   }
   await figma.ui.onmessage({ type: 'scan' })
   assert.equal(messages.at(-1).type, 'done', 'scan is no longer supported')
@@ -1361,9 +1592,7 @@ await test('semantic number variables alias primitives in every mode', () => {
   const byName = new Map(variables.collections.map((collection) => [collection.name, collection]))
   assert.ok(!byName.has('Utopia'))
   for (const [name, collection] of byName) {
-    if (!name.startsWith('Semantics: ') || name === 'Semantics: Colours') {
-      continue
-    }
+    if (!name.startsWith('Semantics: ') || name === 'Semantics: Colours') continue
     for (const variable of collection.variables) {
       for (const mode of collection.modes) {
         const value = variable.values[mode],
@@ -1391,7 +1620,7 @@ await test('packs the bundled library as ASCII-only gzip that round-trips', asyn
 
 await test('imports dependencies before consumers despite reversed numeric and page order', async () => {
   const next = structuredClone(library),
-    { figma, messages } = host()
+    { document, figma, messages } = host()
   next.parts.components.reverse().forEach((part, index) => {
     part.order = index
   })
@@ -1399,6 +1628,14 @@ await test('imports dependencies before consumers despite reversed numeric and p
   await figma.ui.onmessage({ type: 'import', themes: ['light'] })
   assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
   assert.ok(!messages.at(-1).warnings.some((warning) => /not built|Could not fill/.test(warning)))
+  // Menu comes first now, so Kbd is staged on its own page until that page documents it.
+  const steps = messages.filter((message) => message.type === 'progress').map((m) => m.message)
+  assert.ok(steps.indexOf('Building Kbd') < steps.indexOf('Building Menu Item'))
+  assert.ok(
+    steps.indexOf('Building Menu Item') <
+      steps.findIndex((step) => step.startsWith('Building Kbd (page')),
+  )
+  assert.ok(!document.pages.some((page) => page.findOne((node) => node.name === STAGED)))
 })
 
 await test('rejects missing dependencies before modifying the Figma document', async () => {
@@ -1419,6 +1656,100 @@ await test('does not report success when the host cannot create native slots', a
   assert.match(messages.at(-1).message, /native slots are required/)
 })
 
+const pageNamed = (document, name) => document.pages.find((page) => page.name === name),
+  // Finished pages have a flow starting point and nothing staged or marked as failed.
+  complete = (page) =>
+    page.flowStartingPoints?.length === 1 &&
+    !page.findOne((node) => [STAGED, PROBLEMS].includes(node.name))
+
+await test('an interrupted import leaves finished pages complete and later pages untouched', async () => {
+  let stop
+  const stopped = new Promise((resolve) => {
+      stop = resolve
+    }),
+    { document, figma } = host({
+      halt: (messages) => {
+        const halt = /^Building Menu \(page/.test(messages.at(-1)?.message || '')
+        if (halt) stop()
+        return halt
+      },
+    })
+  // The import never finishes: Figma closed the plugin before the Menu page started.
+  void figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  await stopped
+  for (const name of ['Cover', 'Getting started', '↳ Colors', '↳ Icons', '↳ Button', '↳ Kbd']) {
+    assert.ok(complete(pageNamed(document, name)), name)
+  }
+  // Menu's components were built for its page and are staged visibly, not clipped in a 100 × 100 box.
+  const [staged, ...rest] = pageNamed(document, '↳ Menu').children
+  assert.deepEqual(rest, [])
+  assert.equal(staged.name, STAGED)
+  assert.deepEqual(plain(staged.fills), [])
+  assert.equal(staged.clipsContent, false)
+  assert.equal(staged.layoutMode, 'VERTICAL')
+  assert.equal(staged.primaryAxisSizingMode, 'AUTO')
+  assert.equal(staged.counterAxisSizingMode, 'AUTO')
+  assert.equal(staged.children.length, 2)
+  for (const name of ['↳ Tabs', '↳ Badge']) {
+    assert.deepEqual(pageNamed(document, name).children, [], name)
+  }
+})
+
+await test('a component that fails to build is reported, its dependents skipped, and the import goes on', async () => {
+  const next = structuredClone(library),
+    { document, figma, messages } = host(),
+    kbd = next.parts.components.find((part) => part.component === 'Kbd')
+  // Two variants without variant properties cannot be told apart, so Kbd fails to build.
+  kbd.variants.push(structuredClone(kbd.variants[0]))
+  await figma.ui.onmessage({ type: 'load', library: next })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1)
+  assert.equal(result.type, 'error')
+  assert.match(result.message, /^Import finished with 4 problems; .*Kbd has 2 variants/)
+  assert.deepEqual(Array.from(result.problems).slice(1), [
+    'Kbd Group was skipped because Kbd could not be built.',
+    'Menu Item was skipped because Kbd Group could not be built.',
+    'Menu Popup was skipped because Menu Item could not be built.',
+  ])
+  for (const name of ['↳ Kbd', '↳ Menu']) {
+    const page = pageNamed(document, name),
+      note = page.findOne((node) => node.name === PROBLEMS)
+    assert.ok(note, name)
+    assert.ok(!page.findOne((node) => ['COMPONENT', 'COMPONENT_SET'].includes(node.type)), name)
+  }
+  assert.ok(
+    pageNamed(document, '↳ Kbd')
+      .findOne((node) => node.name === PROBLEMS)
+      .findOne((node) => node.characters?.includes('Kbd has 2 variants')),
+  )
+  for (const name of ['Cover', '↳ Button', '↳ Breadcrumb', '↳ Tabs', '↳ Badge']) {
+    assert.ok(complete(pageNamed(document, name)), name)
+  }
+  assert.ok(!document.pages.some((page) => page.findOne((node) => node.name === STAGED)))
+})
+
+await test('a page that fails keeps what it built, is marked, and the import goes on', async () => {
+  const next = structuredClone(library),
+    { document, figma, messages } = host()
+  next.samples[0].layer = { ...next.samples[0].layer, figma: { part: 'Missing' } }
+  await figma.ui.onmessage({ type: 'load', library: next })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  assert.equal(messages.at(-1).type, 'error')
+  assert.match(
+    messages.at(-1).message,
+    /The Button page stopped: Missing must be built before its parent instance/,
+  )
+  const button = pageNamed(document, '↳ Button'),
+    [doc, note] = button.children
+  assert.equal(doc.name, 'Ixia UI · Button')
+  assert.equal(note.name, PROBLEMS)
+  assert.ok(note.y + note.height <= doc.y, 'the note sits above the partial page')
+  assert.ok(doc.findOne((node) => node.type === 'COMPONENT_SET' && node.name === 'Button'))
+  for (const name of ['↳ Alert', '↳ Menu', '↳ Tabs']) {
+    assert.ok(complete(pageNamed(document, name)), name)
+  }
+})
+
 await test('mock host rejects a text property used as slot content, matching Figma', () => {
   const { figma } = host(),
     component = figma.createComponent(),
@@ -1431,6 +1762,326 @@ await test('mock host rejects a text property used as slot content, matching Fig
   }, /slotContentId cannot reference a TEXT property/)
   frame.componentPropertyReferences = { slotContentId: slot }
 })
+
+// The slot of an instance whose component's slot holds two default frames.
+function defaultSlot(figma) {
+  const component = figma.createComponent(),
+    frame = figma.createFrame()
+  component.appendChild(frame)
+  frame.componentPropertyReferences = {
+    slotContentId: component.addComponentProperty('Items', 'SLOT', ''),
+  }
+  for (const name of ['Default 1', 'Default 2']) {
+    const child = figma.createFrame()
+    child.name = name
+    frame.appendChild(child)
+  }
+  return component.createInstance().findOne((node) => node.type === 'SLOT')
+}
+
+await test('mock host can fail an instance slot in each of the ways the import has to work around', () => {
+  const detached = (figma) => {
+      const child = figma.createFrame()
+      figma.createFrame().appendChild(child)
+      return child
+    },
+    attempts = {
+      staleSiblings: (slot) => [...slot.children].forEach((child) => child.remove()),
+      stuckDefaults: (slot) => slot.children[0].remove(),
+      keepOne: (slot) => [0, 1].forEach(() => slot.children[0].remove()),
+      rejectMoves: (slot, figma) => slot.appendChild(detached(figma)),
+      staleAppended(slot, figma) {
+        const child = figma.createFrame()
+        slot.appendChild(child)
+        child.name = 'Renamed'
+      },
+    },
+    expected = /in remove: .*"I\d+;\d+" does not exist|cannot be moved|in set_name: .*not found/
+  for (const [fault, attempt] of Object.entries(attempts)) {
+    const healthy = host(),
+      broken = host({ slotFaults: { [fault]: true } })
+    attempt(defaultSlot(healthy.figma), healthy.figma)
+    assert.throws(() => attempt(defaultSlot(broken.figma), broken.figma), expected, fault)
+  }
+  // Resetting restores the component's content, unless that fails as well.
+  const { figma } = host({ slotFaults: { stuckDefaults: true } }),
+    slot = defaultSlot(figma),
+    [first] = slot.children
+  slot.resetSlot()
+  assert.deepEqual(
+    slot.children.map((child) => child.name),
+    ['Default 1', 'Default 2'],
+  )
+  assert.ok(first.removed)
+  assert.throws(() => defaultSlot(host({ slotFaults: { noReset: true } }).figma).resetSlot())
+})
+
+const slotIn = (node) =>
+    node.findOne((child) => {
+      try {
+        return child.type === 'SLOT' || child.componentPropertyReferences?.slotContentId
+      } catch {
+        return false
+      }
+    }),
+  // The keys of the shortcut in the Menu item component, then in each item of the Menu popup.
+  shortcutKeys = (nodes) => {
+    const kbd = componentNamed(nodes, 'Kbd'),
+      group = componentNamed(nodes, 'Kbd Group'),
+      keys = (item) =>
+        slotIn(
+          item.findOne((child) => child.type === 'INSTANCE' && child.mainComponent === group),
+        ).children.map((key) => key.overrides?.[`Label#${kbd.id}`] ?? 'Ctrl')
+    return [
+      componentNamed(nodes, 'Menu Item'),
+      ...slotIn(componentNamed(nodes, 'Menu Popup')).children,
+    ].map(keys)
+  },
+  leftover = (nodes) =>
+    nodes.filter((node) => node.name === 'Slot content (temporary)' && !node.removed),
+  // Kbd Group opens with one key, so the two keys filled into it never match its default content.
+  unpatchable = () => {
+    const next = structuredClone(library)
+    next.parts.components.find((part) => part.component === 'Kbd/Group').variants[0].layer =
+      keysLayer(['Ctrl'])
+    return next
+  }
+
+for (const [fault, cause] of [
+  ['staleSiblings', 'removing a node invalidates the others'],
+  ['staleAppended', 'a node added to the slot cannot be renamed'],
+  ['keepOne', 'the last node of the slot cannot be removed'],
+  ['rejectMoves', 'nodes cannot be moved into the slot'],
+  ['emptiedSlot', 'a slot that holds nothing drops what is added to it'],
+  ['dropAppends', 'nothing added to a slot stays in it'],
+  ['stuckDefaults', 'the default content of the slot cannot be removed'],
+  ['ghostSublayers', 'the instance lists sublayers that no longer exist'],
+]) {
+  await test(`fills the slots of an instance although ${cause}`, async () => {
+    const { figma, messages, nodes } = host({ slotFaults: { [fault]: true } })
+    await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+    assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
+    assert.ok(!messages.at(-1).warnings.some((warning) => /not built|Could not fill/.test(warning)))
+    assert.deepEqual(shortcutKeys(nodes), [
+      ['Ctrl', 'C'],
+      ['Ctrl', 'C'],
+      ['Ctrl', 'V'],
+    ])
+    assert.deepEqual(leftover(nodes), [])
+  })
+}
+
+await test('a slot whose content cannot be replaced keeps its default content and says so once', async () => {
+  const { figma, messages, nodes } = host({ slotFaults: { stuckDefaults: true } })
+  await figma.ui.onmessage({ type: 'load', library: unpatchable() })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1),
+    notices = result.warnings.filter((warning) => warning.includes('keeps its default content'))
+  assert.equal(result.type, 'done', result.message)
+  // Three instances fail the same way, and node ids are left out so they are one notice.
+  assert.equal(notices.length, 1)
+  assert.match(
+    notices[0],
+    /^Could not fill the Kbd Group Keys slot, so it keeps its default content \(built outside the instance: .*; added before removing the default content: .*; built inside the slot: .*\)\.$/,
+  )
+  // Editing the default content is only tried when it has the shape of the new content.
+  assert.ok(!notices[0].includes('patched in place'), notices[0])
+  // Each attempt after the first one starts from the default content again, and the report says so.
+  assert.equal(notices[0].match(/\[then reset: holds 1\]/g)?.length, 2, notices[0])
+  assert.ok(!/"I?\d/.test(notices[0]), notices[0])
+  assert.deepEqual(shortcutKeys(nodes), [['Ctrl'], ['Ctrl'], ['Ctrl']])
+  assert.ok(!result.warnings.some((warning) => /could not be built|was skipped/.test(warning)))
+  assert.deepEqual(leftover(nodes), [])
+})
+
+await test('a part whose slot can be neither filled nor reset fails and its dependents are skipped', async () => {
+  const { figma, messages, nodes } = host({ slotFaults: { noReset: true, stuckDefaults: true } })
+  await figma.ui.onmessage({ type: 'load', library: unpatchable() })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1)
+  assert.equal(result.type, 'error')
+  assert.equal(result.problems.length, 2)
+  assert.match(
+    result.problems[0],
+    /^Menu Item could not be built: .*Could not fill the Kbd Group Keys slot: built outside the instance: .*; reset: .*in resetSlot/,
+  )
+  // The failed reset between the attempts is reported as well.
+  assert.match(result.problems[0], /\[not reset: Error: in resetSlot/)
+  assert.equal(result.problems[1], 'Menu Popup was skipped because Menu Item could not be built.')
+  assert.deepEqual(leftover(nodes), [])
+})
+
+await test('a slot that can be neither emptied nor reset is still filled by editing what it holds', async () => {
+  const { figma, messages, nodes } = host({ slotFaults: { noReset: true, stuckDefaults: true } })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1)
+  assert.equal(result.type, 'done', result.message)
+  assert.ok(!result.warnings.some((warning) => /not built|Could not fill/.test(warning)))
+  assert.deepEqual(shortcutKeys(nodes), [
+    ['Ctrl', 'C'],
+    ['Ctrl', 'C'],
+    ['Ctrl', 'V'],
+  ])
+  assert.deepEqual(leftover(nodes), [])
+})
+
+await test('a slot that drops what is added while it is empty is filled before it is emptied', async () => {
+  const { figma, messages, nodes } = host({ slotFaults: { emptiedSlot: true } })
+  await figma.ui.onmessage({ type: 'load', library: unpatchable() })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1)
+  assert.equal(result.type, 'done', result.message)
+  assert.ok(!result.warnings.some((warning) => /not built|Could not fill/.test(warning)))
+  assert.deepEqual(shortcutKeys(nodes), [
+    ['Ctrl', 'C'],
+    ['Ctrl', 'C'],
+    ['Ctrl', 'V'],
+  ])
+  assert.deepEqual(leftover(nodes), [])
+})
+
+await test('the warning for a slot that keeps its default content counts its children at each step', async () => {
+  const { figma, messages, nodes } = host({ slotFaults: { dropAppends: true } })
+  await figma.ui.onmessage({ type: 'load', library: unpatchable() })
+  await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+  const result = messages.at(-1),
+    notices = result.warnings.filter((warning) => warning.includes('keeps its default content'))
+  assert.equal(result.type, 'done', result.message)
+  assert.equal(notices.length, 1)
+  assert.match(
+    notices[0],
+    /built outside the instance: Error: The slot holds 0 children instead of 2 \(counts 1 → 0 → 0\)\. \[then reset: holds 1\]; added before removing the default content: Error: The slot holds 0 children instead of 2 \(counts 1 → 1 → 0\)\. \[then reset: holds 1\]; built inside the slot: /,
+  )
+  assert.deepEqual(shortcutKeys(nodes), [['Ctrl'], ['Ctrl'], ['Ctrl']])
+  assert.deepEqual(leftover(nodes), [])
+})
+
+await test('static presentation renders every family without native slots or component dependencies', async () => {
+  const next = structuredClone(library),
+    { document, figma, messages, nodes } = host({ slots: false, rejectTransitions: true })
+  next.samples[0].layer = {
+    ...next.samples[0].layer,
+    figma: { part: 'Missing' },
+    children: [slotOf('body', [label('Static content')])],
+  }
+  await figma.ui.onmessage({ type: 'load', library: next })
+  await figma.ui.onmessage({ type: 'import', mode: 'presentation' })
+  const result = messages.at(-1),
+    pages = document.pages.filter(
+      (page) => !['---', 'FOUNDATIONS', 'COMPONENTS'].includes(page.name),
+    )
+  assert.equal(result.type, 'done', result.message)
+  assert.equal(result.mode, 'presentation')
+  assert.equal(result.build, '2026-01-01T00:00:00.000Z')
+  assert.equal(result.pages.length, pages.length)
+  assert.ok(result.pages.every((page) => page.complete))
+  assert.ok(pages.every(complete))
+  assert.ok(nodes.some((node) => node.type === 'TEXT' && node.characters === 'Static content'))
+  assert.ok(!nodes.some((node) => ['COMPONENT_SET', 'SLOT'].includes(node.type)))
+  assert.ok(!nodes.some((node) => node.type === 'COMPONENT' && !node.name.startsWith('Icon / ')))
+  assert.ok(
+    !nodes.some((node) => node.reactions?.length || Object.keys(node.properties || {}).length),
+  )
+  const examples = nodes.filter(
+    (node) => node.name === 'Brand' && node.parent?.name.endsWith(' mode'),
+  )
+  assert.equal(examples.length, 2)
+  assert.ok(examples.every((node) => node.type === 'FRAME' && node.fills[0].boundVariables.color))
+  const count = [
+    ...new Set([
+      ...next.samples.map((sample) => sample.family.split('/')[0]),
+      ...next.parts.components.map((part) => part.group),
+    ]),
+  ].reduce((sum, group) => sum + presentationSamples(next, group).samples.length, 0)
+  assert.equal(result.previews, count)
+  assert.ok(count <= (pages.length - 6) * PRESENTATION_LIMIT)
+})
+
+for (const mode of ['library', 'presentation']) {
+  await test(`${mode} does not report success when the host loses a completed page`, async () => {
+    const { document, figma, messages } = host({
+      onLoadPage: (page) => {
+        if (page.name === 'Getting started') {
+          for (const child of [...page.children]) child.remove()
+        }
+      },
+    })
+    await figma.ui.onmessage({ type: 'import', mode })
+    const result = messages.at(-1)
+    assert.equal(result.type, 'error')
+    assert.match(result.problems[0], /Getting started failed final verification/)
+    assert.equal(result.pages.find((page) => page.page === 'Getting started').complete, false)
+    assert.ok(pageNamed(document, 'Getting started').findOne((node) => node.name === PROBLEMS))
+    assert.ok(complete(pageNamed(document, '↳ Badge')))
+  })
+}
+
+await test('rejects unknown modes before changing the document', async () => {
+  for (const [options, expected] of [
+    [{ mode: 'unknown' }, /supported import mode/],
+    [{ iconMode: 'unknown' }, /supported icon editing mode/],
+  ]) {
+    const { figma, messages, nodes } = host()
+    await figma.ui.onmessage({ type: 'import', ...options })
+    assert.equal(messages.at(-1).type, 'error')
+    assert.match(messages.at(-1).message, expected)
+    assert.equal(nodes.length, 0)
+  }
+})
+
+await test(
+  'generated library imports every static presentation page without native slots',
+  {
+    skip: process.env.FIGMA_GENERATED_TEST !== '1',
+  },
+  async () => {
+    const generated = JSON.parse(
+        await readFile(new URL('./generated/library.json', import.meta.url), 'utf8'),
+      ),
+      { document, figma, messages, nodes } = host({
+        availableFonts: [{ family: 'Inter', style: 'Regular' }],
+        slots: false,
+      }),
+      groups = [
+        ...new Set([
+          ...generated.samples.map((sample) => sample.family.split('/')[0]),
+          ...generated.parts.components.map((part) => part.group),
+        ]),
+      ]
+    await figma.ui.onmessage({ type: 'load', library: generated })
+    await figma.ui.onmessage({ type: 'import', mode: 'presentation' })
+    const result = messages.at(-1)
+    assert.equal(result.type, 'done', result.message)
+    assert.ok(result.pages.every((page) => page.complete))
+    assert.equal(result.pages.length, groups.length + 6)
+    assert.ok(result.previews <= groups.length * PRESENTATION_LIMIT)
+    assert.ok(!nodes.some((node) => ['COMPONENT_SET', 'SLOT'].includes(node.type)))
+    for (const group of groups) {
+      const page = pageNamed(document, `↳ ${group}`)
+      assert.ok(complete(page), group)
+      assert.ok(
+        page.findOne((node) => node.name === 'Preview' && node.children.length === 2),
+        group,
+      )
+    }
+    const chart = pageNamed(document, '↳ Chart'),
+      chartPreviews = chart.findAll(
+        (node) => node.name === 'Chart' && node.parent?.name.endsWith(' mode'),
+      )
+    assert.equal(chartPreviews.length, 2)
+    assert.ok(chartPreviews.every((node) => node.width > 100 && node.height <= 1000))
+    assert.ok(
+      pageNamed(document, '↳ Map').findOne((node) =>
+        node.characters?.includes('not live map data'),
+      ),
+    )
+    assert.ok(
+      !pageNamed(document, '↳ Map').findOne((node) =>
+        node.characters?.includes('VITE_GOOGLE_MAPS_API_KEY'),
+      ),
+    )
+  },
+)
 
 await test('keeps nested slot regions editable without invalid nested native slot properties', async () => {
   const next = structuredClone(library),
@@ -1456,7 +2107,13 @@ await test('keeps nested slot regions editable without invalid nested native slo
   await figma.ui.onmessage({ type: 'import', themes: ['light'] })
   assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
   const main = nodes.find((node) => node.type === 'COMPONENT' && node.properties?.Outer),
-    instance = nodes.find((node) => node.type === 'INSTANCE' && node.mainComponent === main),
+    // The edited instance inside Nested Slots Host, not an example on the Nested Slots page.
+    instance = nodes.find(
+      (node) =>
+        node.type === 'INSTANCE' &&
+        node.mainComponent === main &&
+        ancestor(node, (parent) => parent.type === 'COMPONENT'),
+    ),
     outer = instance.findOne((node) => node.type === 'SLOT' && node.name === 'Outer'),
     inner = outer.findOne((node) => node.name === 'Inner')
   assert.equal(main.properties.Inner, undefined)
@@ -1468,15 +2125,58 @@ await test('keeps nested slot regions editable without invalid nested native slo
 })
 
 await test(
+  'generated Button and Bento Box fixtures support editable icon slots',
+  {
+    skip: process.env.FIGMA_GENERATED_TEST !== '1',
+  },
+  async () => {
+    const generated = JSON.parse(
+        await readFile(new URL('./generated/library.json', import.meta.url), 'utf8'),
+      ),
+      byName = new Map(generated.parts.components.map((part) => [part.component, part])),
+      selected = new Set()
+    function include(name) {
+      if (selected.has(name)) return
+      const part = byName.get(name)
+      assert.ok(part, `Missing ${name}`)
+      selected.add(name)
+      for (const dependency of partDependencies(part)) include(dependency)
+    }
+    include('Button')
+    include('Bento Box')
+    generated.parts.components = generated.parts.components.filter((part) =>
+      selected.has(part.component),
+    )
+    generated.samples = generated.samples.filter((sample) =>
+      ['Button', 'Bento Box'].includes(sample.family.split('/')[0]),
+    )
+    const { figma, messages, nodes } = host({
+      availableFonts: [{ family: 'Inter', style: 'Regular' }],
+    })
+    await figma.ui.onmessage({ type: 'load', library: generated })
+    await figma.ui.onmessage({ type: 'import', mode: 'library', iconMode: 'slot' })
+    assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
+    assert.equal(componentNamed(nodes, 'Button').properties['Leading icon'].type, 'SLOT')
+    assert.ok(
+      !messages
+        .at(-1)
+        .warnings.some((warning) => /Could not fill|could not be built|was skipped/.test(warning)),
+    )
+  },
+)
+
+await test(
   'generated library has composable fixtures and imports without broken nesting',
   {
     skip: process.env.FIGMA_GENERATED_TEST !== '1',
   },
   async () => {
     const generated = JSON.parse(
-        await readFile(new URL('generated/library.json', import.meta.url), 'utf8'),
+        await readFile(new URL('./generated/library.json', import.meta.url), 'utf8'),
       ),
-      { figma, messages } = host({ availableFonts: [{ family: 'Inter', style: 'Regular' }] })
+      { document, figma, messages } = host({
+        availableFonts: [{ family: 'Inter', style: 'Regular' }],
+      })
     assert.ok(generated.parts.components.length > 100)
     for (const limitation of Object.values(DOCUMENTATION_ONLY_FAMILIES)) {
       assert.ok(generated.warnings.includes(`Parts: ${limitation}`), limitation)
@@ -1491,9 +2191,7 @@ await test(
       invalidSlots = []
     for (const part of generated.parts.components) {
       const walk = (layer) => {
-        if (layer.figma?.part) {
-          return
-        }
+        if (layer.figma?.part) return
         const slot = part.slots[layer.figma?.slot]
         if (slot?.only) {
           for (const child of layer.children || []) {
@@ -1507,13 +2205,9 @@ await test(
             }
           }
         }
-        for (const child of layer.children || []) {
-          walk(child)
-        }
+        for (const child of layer.children || []) walk(child)
       }
-      for (const variant of part.variants) {
-        walk(variant.layer)
-      }
+      for (const variant of part.variants) walk(variant.layer)
     }
     assert.deepEqual([...new Set(invalidSlots)], [])
     const componentRoot = new URL('../../src/components/', import.meta.url),
@@ -1525,13 +2219,9 @@ await test(
           .map((part) => normalize(part.group)),
       )
     for (const entry of await readdir(componentRoot, { withFileTypes: true })) {
-      if (!entry.isDirectory()) {
-        continue
-      }
+      if (!entry.isDirectory()) continue
       const files = await readdir(new URL(`${entry.name}/`, componentRoot))
-      if (!files.includes('index.ts')) {
-        continue
-      }
+      if (!files.includes('index.ts')) continue
       const source = await readFile(new URL(`${entry.name}/index.ts`, componentRoot), 'utf8')
       if (exportedParts(source).length) {
         if (documentationOnly.has(normalize(entry.name))) {
@@ -1549,12 +2239,63 @@ await test(
     await figma.ui.onmessage({ type: 'import', themes: ['light', 'dark'] })
     assert.equal(messages.at(-1).type, 'done', messages.at(-1).message)
     assert.deepEqual(
-      [...messages.at(-1).warnings].filter((warning) =>
+      document.pages
+        .filter((page) => !['---', 'FOUNDATIONS', 'COMPONENTS'].includes(page.name))
+        .filter((page) => !complete(page))
+        .map((page) => page.name),
+      [],
+    )
+    assert.deepEqual(
+      Array.from(messages.at(-1).warnings).filter((warning) =>
         /Could not (fill|set|expose)|could not (bind|be created)|not built yet|without a swap property/.test(
           warning,
         ),
       ),
       [],
     )
+  },
+)
+
+await test(
+  'generated library fills its slots although Figma refuses the obvious way of doing it',
+  {
+    skip: process.env.FIGMA_GENERATED_TEST !== '1',
+  },
+  async () => {
+    const generated = JSON.parse(
+      await readFile(new URL('./generated/library.json', import.meta.url), 'utf8'),
+    )
+    for (const fault of [
+      'staleSiblings',
+      'staleAppended',
+      'keepOne',
+      'rejectMoves',
+      'emptiedSlot',
+      'ghostSublayers',
+    ]) {
+      const { document, figma, messages, nodes } = host({
+        availableFonts: [{ family: 'Inter', style: 'Regular' }],
+        slotFaults: { [fault]: true },
+      })
+      await figma.ui.onmessage({ type: 'load', library: generated })
+      await figma.ui.onmessage({ type: 'import', themes: ['light'] })
+      assert.equal(messages.at(-1).type, 'done', `${fault}: ${messages.at(-1).message}`)
+      assert.deepEqual(
+        Array.from(messages.at(-1).warnings).filter((warning) =>
+          /Could not fill|could not be built|was skipped/.test(warning),
+        ),
+        [],
+        fault,
+      )
+      assert.deepEqual(
+        document.pages
+          .filter((page) => !['---', 'FOUNDATIONS', 'COMPONENTS'].includes(page.name))
+          .filter((page) => !complete(page))
+          .map((page) => page.name),
+        [],
+        fault,
+      )
+      assert.deepEqual(leftover(nodes), [], fault)
+    }
   },
 )

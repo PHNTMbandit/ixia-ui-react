@@ -6,6 +6,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, waitFor, within } from 'storybook/test'
 
 import { Button } from '../button'
 import { Kbd } from '../kbd'
@@ -37,7 +38,7 @@ export default {
     docs: {
       description: {
         component:
-          'Input Group combines one editable input with optional addons (icons, text labels, shortcuts, spinners, and buttons) into a single cohesive control. It supports the same variants as Input (`primary`, `secondary`) and responds to invalid state using `aria-invalid`.',
+          'Input Group combines one editable input with optional addons (icons, text labels, shortcuts, spinners, and buttons) into a single cohesive control. It uses a border for its boundary and focus feedback, supports the same variants as Input (`primary`, `secondary`) and responds to invalid state using `aria-invalid`.',
       },
       subtitle: 'A composed input container with leading/trailing addons and shared state styling.',
     },
@@ -126,7 +127,7 @@ export const Outline: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Outline style for inputs with clear boundaries.',
+        story: 'Transparent surface with a visible border.',
       },
     },
   },
@@ -138,6 +139,29 @@ export const Outline: Story = {
       <InputGroup.Input placeholder="Campaign name" />
     </InputGroup>
   ),
+  play: async ({ args, canvasElement }) => {
+    if (args.variant !== 'outline' || args['aria-invalid']) return
+
+    const input = within(canvasElement).getByRole('textbox'),
+      group = input.parentElement!,
+      swatch = canvasElement.ownerDocument.createElement('span')
+    canvasElement.append(swatch)
+    try {
+      swatch.style.borderColor = 'var(--color-border)'
+      await expect(getComputedStyle(group).borderWidth).toBe('1px')
+      await expect(getComputedStyle(group).borderColor).toBe(getComputedStyle(swatch).borderColor)
+      await expect(getComputedStyle(group).outlineStyle).toBe('none')
+
+      input.focus()
+      swatch.style.borderColor = 'var(--color-brand-border-strong)'
+      await waitFor(() =>
+        expect(getComputedStyle(group).borderColor).toBe(getComputedStyle(swatch).borderColor),
+      )
+    } finally {
+      input.blur()
+      swatch.remove()
+    }
+  },
 }
 
 export const IconAddons: Story = {

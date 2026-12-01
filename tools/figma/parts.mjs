@@ -11,6 +11,7 @@ import {
   combinations,
   compoundParts,
   DOCUMENTATION_ONLY_FAMILIES,
+  FOREGROUND_ROLES,
   partAxes,
   partDefaults,
   pruneAxes,
@@ -21,13 +22,13 @@ import { orderParts } from './order.ts'
 import { openStorybook } from './storybook.mjs'
 
 // Exports composable Figma components from the fixture stories in tools/figma/fixtures. Each
-// Fixture renders every variant combination of one component; this script captures them in both
-// Themes, binds colors to tokens, infers Auto Layout and stores the result in library.parts.
+// fixture renders every variant combination of one component; this script captures them in both
+// themes, binds colors to tokens, infers Auto Layout and stores the result in library.parts.
 // Families without a fixture get a component generated from their Playground story: its visual
-// Controls (tone, variant, size...) become variant properties, plus a Hover state when it reacts.
+// controls (tone, variant, size...) become variant properties, plus a Hover state when it reacts.
 // Compound families must have explicit fixtures; a flat story capture is not a reusable asset.
 const root = fileURLToPath(new URL('../..', import.meta.url)),
-  output = fileURLToPath(new URL('generated/', import.meta.url)),
+  output = path.join(root, 'tools', 'figma', 'generated'),
   staticRoot = path.join(root, 'storybook-static'),
   { values } = parseArgs({
     options: { component: { default: [], multiple: true, type: 'string' } },
@@ -113,9 +114,8 @@ try {
           await page.evaluate((rules) => {
             for (const { selector, attrs = {}, style = {} } of rules) {
               for (const element of document.querySelectorAll(selector)) {
-                for (const [name, value] of Object.entries(attrs)) {
+                for (const [name, value] of Object.entries(attrs))
                   element.setAttribute(`data-figma-${name}`, value)
-                }
                 Object.assign(element.style, style)
               }
             }
@@ -199,9 +199,7 @@ try {
   }
   const covered = new Set(specs.map(({ spec }) => spec.group)),
     autoFamilies = [...families.keys()].filter((family) => {
-      if (covered.has(family.split('/')[0])) {
-        return false
-      }
+      if (covered.has(family.split('/')[0])) return false
       const limitation = DOCUMENTATION_ONLY_FAMILIES[family.split('/')[0]]
       if (limitation) {
         warnings.add(limitation)
@@ -301,7 +299,13 @@ async function autoPart(family, base, { args, argTypes }, index) {
   // Pruned props omit axes that never change the render; the captures are keyed by the full props.
   const variants = pruned.variants.map(({ props, source }) => {
     const light = layers.light.get(comboKey(source))
-    unbound += bindTokens(light, layers.dark.get(comboKey(source)), match, source.tone)
+    unbound += bindTokens(
+      light,
+      layers.dark.get(comboKey(source)),
+      match,
+      source.tone,
+      FOREGROUND_ROLES[family],
+    )
     return { layer: rootSizing(light), props: hover ? props : withoutState(props) }
   })
   if (unbound) {
@@ -343,9 +347,7 @@ async function subcomponents(story) {
       await readFile(path.join(root, path.dirname(story.importPath), 'index.ts'), 'utf8'),
     )
   } catch (error) {
-    if (error.code === 'ENOENT') {
-      return []
-    }
+    if (error.code === 'ENOENT') return []
     throw error
   }
 }

@@ -1,4 +1,4 @@
-# Generate the ixia UI Figma library
+# Generate the Ixia UI Figma library
 
 This local exporter renders the actual Storybook stories in Chromium and packages a Figma
 development plugin. No conversion service, Figma API token, or source-code upload is used.
@@ -58,13 +58,19 @@ vp run figma:build
 
 ## Import into your file
 
-1. Open **ixia UI - Design System** in **Figma Desktop**.
+1. Open **Ixia UI - Design System** in **Figma Desktop**.
 2. Choose **Plugins > Development > Import plugin from manifest** (also available from
    **Plugins > Development > Manage plugins**).
 3. Select `tools\figma\generated\manifest.json` from this repository.
-4. Run **Plugins > Development > ixia UI Sync**.
-5. Click **Generate**. Every run builds the full library: cover, foundations, icons and every
-   component page.
+4. Run **Plugins > Development > Ixia UI Sync**.
+5. Leave **Static presentation** selected for a smaller visual reference, or choose **Full
+   component library** for all variants, native slots and prototype interactions. Click
+   **Generate**. For the full library, choose **Editable icon slots** under **Icon editing** to
+   replace icons with vectors from the Phosphor Figma plugin. The default **Component swaps**
+   retains the existing icon picker. Both output modes build the cover, foundations, icons and
+   every component page.
+   Keep the plugin window open until the import finishes: closing it stops the
+   import, and only the pages finished so far are kept.
 6. Every run is a fresh install: once the variables are updated, all existing pages in the file
    are deleted before the new pages are built, so the file never holds two copies of the library.
    Anything you keep in the file, including your own pages, is removed: duplicate it elsewhere
@@ -72,11 +78,37 @@ vp run figma:build
    Components are always recreated, so existing instances do not link to the new ones: in this
    file they lose their main component, and in files using the published library they stop
    receiving updates. Swap them to the new components.
-7. Drag instances from **Assets**. Choose **Tone**, **Variant**, **Size** and **State**, edit
-   text properties, and toggle or swap icons. Switch Light/Dark by changing the
+7. In **Static presentation**, copy editable preview frames from the component pages into your
+   design. In **Full component library**, drag instances from **Assets**. Choose **Tone**,
+   **Variant**, **Size** and **State**, edit
+   text properties, and toggle or replace icons. Switch Light/Dark by changing the
    **Semantics: Colours** variable mode on the instance or a parent frame
    (**Layer > Appearance**).
 8. Review the report and visuals before publishing the local components as a team library.
+
+### Static presentation (default)
+
+This mode builds at most three representative previews per component family in Light and Dark.
+It prefers Playground and overview/variant stories, and uses an open overlay instead of also
+duplicating its closed trigger. Families without story examples use their default component
+captures. Oversized story wrappers use compact component captures when available (notably Chart).
+The selection is deliberate: this mode does not include every variant or every story.
+
+Previews are editable frames with text, vector shapes, captured layout and semantic variable
+bindings. They do not depend on native slots, nested component properties or prototype reactions.
+Images/canvases remain bitmaps; this is not a raster-only export. The icon foundation remains a
+small set of reusable components. Existing full-library behavior is available through the
+**Full component library** option.
+
+When Map captures contain only the missing-API-key prompt, its page uses an explicitly labelled,
+token-bound **offline schematic**, not real map tiles or live geographic data. This substitution
+is also listed in the import report. No API key or network request is needed.
+
+Before reporting success, the plugin loads and checks every planned content page for its finished,
+visible documentation frame and prototype starting point. The report includes the plugin build
+timestamp, selected mode, actual preview count and each page's verification result. A missing or
+empty page makes the result an error, even if its builder previously returned successfully.
+These checks inspect the current Figma document; they do not guarantee cloud-save completion.
 
 ### Update after code changes
 
@@ -146,21 +178,20 @@ identified.
 
 ## Document structure
 
-A full import creates these pages at the top of the file:
+Both output modes create these pages at the top of the file:
 
-| Page                                             | Contents                                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------------------------- |
-| **Cover**                                        | Title, library stats, version. Also set as the file thumbnail.                |
-| **Getting started**                              | How to use components, themes, interactive buttons, updates, and known gaps.  |
-| **Colors**, **Typography**, **Spacing & radius** | Foundations, with swatches bound to the generated color variables.            |
-| **↳ _Component_** (one per component)            | Description, components, properties, and every Storybook story in Light/Dark. |
+| Page                                             | Contents                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Cover**                                        | Title, library stats, version. Also set as the file thumbnail.               |
+| **Getting started**                              | How to use components, themes, interactive buttons, updates, and known gaps. |
+| **Colors**, **Typography**, **Spacing & radius** | Foundations, with swatches bound to the generated color variables.           |
+| **↳ _Component_** (one per component)            | Representative static previews, or full components, properties and stories.  |
 
 Related Storybook families share a page (for example `Button` and `Button/Interactive`). Each
 page has one root frame set as a prototype starting point, so **Present** walks through the
-documentation. On the Button page, the **Try it** section contains instances whose hover and
-press states work in presentation mode.
+documentation. In full-library mode, component instances retain their hover and press reactions.
 
-## What is editable
+## What is editable in full-library mode
 
 - Every component family becomes a native component set whose variant properties are the real
   code props (for example **tone**, **variant**, **size**). Families without a hand-written
@@ -206,33 +237,40 @@ Fixtures cover these families:
 For example, Breadcrumb's `items` slot contains real Link, Item and Separator instances;
 Ellipsis is another preferred segment. Menu has reusable items, shortcuts and a popup, while
 Color Picker has reusable controls, rows, groups and palette swatches. Nested collections retain
-their own slots. Text and icon-only decorations use text properties and instance swaps rather
+their own slots. Text and icon-only decorations use text properties and icon swaps or slots rather
 than unnecessary structural variants.
 
 Non-compound families can still be generated automatically from Storybook controls. A compound
 family discovered through `Object.assign(Root, { Item, … })` **must have a fixture**: the exporter
 rejects flattened fallback assets. Failed component captures do not overwrite the previous
 `library.json`. The React API is unchanged; fixtures only describe how parts map to Figma.
-The explicit exception is Map: Google Maps/DeckGL canvases and providers remain documentation
-only, with a reported limitation and no misleading flattened map Asset.
+The explicit exception in full-library mode is Map: Google Maps/DeckGL canvases and providers
+remain documentation only, with a reported limitation and no misleading flattened map Asset.
+Static presentation mode can show the labelled offline schematic described above.
 
 ### Swaps, slots and properties
 
-| Code                                                                       | Figma property                                       |
-| -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Text children (`title`, `label`, `description`, `value`)                   | **Text** property                                    |
-| Optional parts (subtitle, description, close button)                       | **Boolean** visibility property                      |
-| Icon props and icon children (`leadingIcon`, `trailingIcon`, `expandIcon`) | **Boolean** `show…` + **Instance swap** (icons only) |
-| `children` regions and compound parts (`Accordion.Panel`, `Dialog` body)   | **Slot** with default content                        |
-| Variable-count groups (`items`, `tabs`, `actions`)                         | **Slot** restricted to the expected component        |
-| cva variants and interaction states                                        | **Variant** properties                               |
+| Code                                                                       | Figma property                                      |
+| -------------------------------------------------------------------------- | --------------------------------------------------- |
+| Text children (`title`, `label`, `description`, `value`)                   | **Text** property                                   |
+| Optional parts (subtitle, description, close button)                       | **Boolean** visibility property                     |
+| Icon props and icon children (`leadingIcon`, `trailingIcon`, `expandIcon`) | **Boolean** `show…` + **Instance swap** or **Slot** |
+| `children` regions and compound parts (`Accordion.Panel`, `Dialog` body)   | **Slot** with default content                       |
+| Variable-count groups (`items`, `tabs`, `actions`)                         | **Slot** restricted to the expected component       |
+| cva variants and interaction states                                        | **Variant** properties                              |
 
 Use an instance swap for one atomic element of the same kind, such as an icon, a chevron or a
 logo. Use a slot for a region that can hold zero, one or many layers of any kind, and for
 variable-length collections of compound parts (Breadcrumb segments, Menu items, Kbd keys) so
-designers add, remove, reorder and replace them without detaching. Every icon has
-a visibility toggle and a swap restricted to the **Icon / …** components on the **Icons**
-page. Slots ship with sample content, work when empty and keep the Auto Layout direction, gap
+designers add, remove, reorder and replace them without detaching. In the default icon editing
+mode, icons have a visibility toggle and an instance swap with the **Icon / …** components as
+preferred values. With **Editable icon slots**, the toggle remains but the swap becomes a slot
+containing the default icon. Turn on the icon's **Show** property if it is hidden. Select the slot
+in an instance, remove the default, then paste or drag in an icon inserted by the Phosphor Figma
+plugin; it does not need to be added to the
+**Icons** page. Set the replacement's size and color as needed: pasted vectors do not
+automatically inherit the original icon's variable binding. Slots ship with sample content, work
+when empty and keep the Auto Layout direction, gap
 and padding of the code. Names are consistent across the library: `leadingIcon`,
 `trailingIcon`, `icon`, `content`, `actions`, `items`.
 
@@ -249,14 +287,19 @@ Hover, press and open states are wired as prototype reactions where the fixture 
 A fixture story sets `parameters.figma` (`FigmaSpec` in [`fixtures/figma.tsx`](./fixtures/figma.tsx))
 and renders `<Matrix>`, annotating elements with these helpers:
 
-| Helper                     | Effect                                                              |
-| -------------------------- | ------------------------------------------------------------------- |
-| `target(index)`            | Marks the element captured for combination `index`.                 |
-| `text(name)`               | Binds the element's text to a text property.                        |
-| `show(name, visible)`      | Adds a boolean visibility property (default `visible`).             |
-| `swap(name, visible)`      | Adds `show<Name>` plus an icon instance swap on an `<Icon>`.        |
-| `slot(name)`               | Turns the element into a slot; describe it in `spec.slots`.         |
-| `part(component, variant)` | Replaces the element with an instance of another fixture component. |
+| Helper                     | Effect                                                                |
+| -------------------------- | --------------------------------------------------------------------- |
+| `target(index)`            | Marks the element captured for combination `index`.                   |
+| `text(name)`               | Binds the element's text to a text property.                          |
+| `show(name, visible)`      | Adds a boolean visibility property (default `visible`).               |
+| `swap(name, visible)`      | Adds `show<Name>` and an icon swap or slot, depending on import mode. |
+| `slot(name)`               | Turns the element into a slot; describe it in `spec.slots`.           |
+| `part(component, variant)` | Replaces the element with an instance of another fixture component.   |
+
+`text(name)` prefers the element's first direct text node. When none exists, capture follows
+single-child, text-only wrappers (such as the typography-trimming span) without flattening
+their layout. It does not cross nested `part`, `slot`, `target`, or separate `text` annotations,
+so nested component labels remain independently editable.
 
 Spec fields:
 
@@ -302,8 +345,19 @@ containers, from the rendered geometry. An auto margin (`ml-auto`, read from the
 because resolved styles report pixels) makes the undecorated sibling before it fill, and
 positioned `::before`/`::after` backgrounds (such as Menu item highlights) become absolute layers.
 Unusual layouts may need a manual tweak in Figma.
-Native **Slot** properties need a Figma version that supports slots. If a required slot cannot
-be created, bound or filled, the import fails explicitly instead of producing a flattened asset.
+In full-library mode, native **Slot** properties need a Figma version that supports slots. If a required slot cannot
+be created or bound, the import fails explicitly instead of producing a flattened asset. Figma does not always accept
+the obvious way of replacing the default content of a slot inside an instance: it can swap the instance's nodes under
+the plugin's feet (so a node found earlier no longer exists), drop what is added to a slot it holds nothing in, and
+list sublayers that no longer exist (reading one throws, so a plain `findOne` callback fails). The slot is therefore
+looked up again for every step, skipping such sublayers, and the fill is retried in other ways, each one starting
+from the slot's default content again (the slot is reset, then Figma gets a moment to settle): the content is built
+outside the instance and moved in, then, when the default content already has the same parts in the same order, that
+content is edited in place (nothing is removed or added), then the content is added before the default content is
+removed, then built inside the slot. If every attempt fails, the slot keeps the component's default content and the
+import report names the slot with the error of each attempt, how many children the slot held at each step and whether
+the reset worked. Only a slot that can be neither filled nor reset fails its part, and the parts that depend on it
+are skipped.
 Very large variant sets (the
 Button sets have 672 variants each) can make the import take several minutes.
 
@@ -320,7 +374,9 @@ Figma API limits for composable components:
   retain their own independent native slots.
 - Text, visibility and swap properties inside arbitrary slot content are edited on those layers
   or their subcomponent instances, not exposed as unstable properties on the containing asset.
-- Icons hard-coded in a component (the Breadcrumb chevron, Menu check marks) have no swap.
+- Icons hard-coded in a component (the Breadcrumb chevron, Menu check marks) have no swap. An icon
+  outside the icon registry stays a vector, and the paints that carry its color are bound to its
+  color variable so they follow Light/Dark; paints of another color keep their raw value.
 - Parts that need a wrapper in code (Menu Group Label in `Menu.Group`, Radio Item in
   `Menu.RadioGroup`) sit flat in the slot; the component description says so.
 - Parent-dependent parts are captured inside their real React context before becoming assets.
@@ -340,10 +396,20 @@ stories whose first trigger opens nothing (they have no **Open** example). After
 report, you can explicitly
 run `vp run figma:build` to package successful story captures. Component capture failures are
 stricter: fix the failing fixture and rerun `figma:parts`; its previous complete library is retained.
+A Storybook page that times out or is cut short by another navigation (a machine that stalls for a
+moment) is loaded again, up to three attempts, and each retry is logged as `Retrying <story> (<theme>)`.
+A story that fails for its own reasons is not retried. If `figma:parts` still reports timeouts after
+that, nothing is lost: `figma:export` has already written its captures, so rerun `vp run figma:parts`
+(not the whole `vp run figma`) and then `vp run figma:build`.
 
 The plugin also reports missing fonts and import errors. The cover, Getting started, foundation
-and icon pages are built first, then the components and their pages. If an import stops, the
-partial results remain for inspection; click **Generate** again for a fresh install.
+and icon pages are built first. In full-library mode each component page is built right after the components it
+documents and uses, without switching pages. When an import stops, the pages it finished are
+complete, the page it was building may be partial, and later pages are empty apart from a
+**Staged components** frame holding any of their components that earlier pages needed. A
+component or page that fails to build does not stop the import: components that depend on it are
+skipped, the affected page is marked with an **Import problems** note, and the import report lists
+every problem. Fix them, then click **Generate** again for a fresh install.
 
 Generated files are ignored by Git and excluded from the published React package.
 The plugin's bundled data stays local until you run it in your chosen Figma document.
@@ -364,7 +430,11 @@ Remove-Item Env:\FIGMA_GENERATED_TEST
 ```
 
 This checks compound-family fixture coverage, dependencies, nested slot/property construction
-and import errors. It is opt-in because generated captures are not committed.
+and import errors. It also imports the library while the test host refuses slot edits the way Figma
+has (nodes of an instance replaced after a change, appended nodes that stop existing, a slot that
+drops what is added while it is empty, children that cannot be removed or moved, instances that
+list sublayers that no longer exist) and expects every part to still build. It is opt-in because
+generated captures are not committed.
 
 Run `vp run figma:build` after changing the plugin or regenerating the captures. Figma's actual
 rendering and prototype behavior must be checked in Figma Desktop; browser tests do not exercise

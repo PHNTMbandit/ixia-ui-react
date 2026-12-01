@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, within } from 'storybook/test'
+import { expect, waitFor, within } from 'storybook/test'
 
 import { Input } from './input'
 
@@ -49,7 +49,7 @@ export default {
     docs: {
       description: {
         component:
-          'The Input component is a foundational form control for entering text and selecting colors. Text inputs and the regular color picker support `primary`, `secondary`, `ghost`, and `outline` visual variants. Text inputs also support invalid styling via `aria-invalid` and disabled states.',
+          'The Input component is a foundational form control for entering text and selecting colors. Text inputs and the regular color picker support `primary`, `secondary`, `ghost`, and `outline` visual variants, with borders for their boundaries and focus feedback. Text inputs also support invalid styling via `aria-invalid` and disabled states.',
       },
       subtitle: 'A versatile field for text and color input with built-in validation styling.',
     },
@@ -117,7 +117,7 @@ export const Ghost: Story = {
     }
 
     const input = within(canvasElement).getByRole('textbox')
-    await expect(input).toHaveClass('bg-transparent', 'outline-transparent')
+    await expect(input).toHaveClass('bg-transparent', 'border-transparent')
     if (args.size === 'medium' || args.size === undefined) {
       await expect(input).toHaveClass('rounded-xl')
     }
@@ -135,9 +135,39 @@ export const Outline: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Outline style for inputs with clear boundaries.',
+        story: 'Transparent surface with a visible border.',
       },
     },
+  },
+  play: async ({ args, canvasElement }) => {
+    if (args.variant !== 'outline' || args.type !== 'text' || args.disabled || args['aria-invalid'])
+      return
+
+    const input = within(canvasElement).getByRole('textbox'),
+      swatch = canvasElement.ownerDocument.createElement('span')
+    canvasElement.append(swatch)
+    try {
+      swatch.style.borderColor = 'var(--color-border)'
+      await expect(getComputedStyle(input).borderWidth).toBe('1px')
+      await expect(getComputedStyle(input).borderColor).toBe(getComputedStyle(swatch).borderColor)
+      await expect(getComputedStyle(input).outlineStyle).toBe('none')
+
+      input.focus()
+      swatch.style.borderColor = 'var(--color-brand-border-strong)'
+      await waitFor(() =>
+        expect(getComputedStyle(input).borderColor).toBe(getComputedStyle(swatch).borderColor),
+      )
+
+      input.setAttribute('aria-invalid', 'true')
+      swatch.style.borderColor = 'var(--color-error-border-strong)'
+      await waitFor(() =>
+        expect(getComputedStyle(input).borderColor).toBe(getComputedStyle(swatch).borderColor),
+      )
+    } finally {
+      input.removeAttribute('aria-invalid')
+      input.blur()
+      swatch.remove()
+    }
   },
 }
 

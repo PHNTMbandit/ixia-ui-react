@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -21,6 +20,18 @@ test('feature dependencies are optional peers, not production dependencies', () 
     Object.keys(manifest.peerDependencies).filter((name) => !optionalPeers.includes(name)),
     ['react', 'react-dom'],
   )
+})
+
+test('compiler and development tools are not installed with the library', () => {
+  for (const name of [
+    '@tailwindcss/cli',
+    '@tailwindcss/vite',
+    '@tanstack/charts',
+    'oxc-transform-react',
+  ]) {
+    assert.equal(manifest.dependencies[name], undefined)
+    assert.ok(manifest.devDependencies[name])
+  }
 })
 
 test('Button and shared entries do not load optional feature packages', () => {
@@ -79,39 +90,6 @@ test('component subpaths have JavaScript and declarations without an aggregate r
   )
 })
 
-test('built Tailwind classes do not contain escaped quotes', () => {
-  const dist = fileURLToPath(new URL('dist/', root)),
-    offenders = readdirSync(dist, { recursive: true })
-      .filter((file) => file.endsWith('.js'))
-      .flatMap((file) =>
-        [...readFileSync(join(dist, file), 'utf8').matchAll(/\[[^\s\]]*=\\"\S*?\]:\S+/g)].map(
-          ([match]) => `${file}: ${match}`,
-        ),
-      )
-  assert.deepEqual(
-    offenders,
-    [],
-    'Consumers scan dist, so escaped quotes generate selectors that never match; use unquoted attribute values',
-  )
-})
-
-test('every source theme is exported as a built stylesheet', () => {
-  const themes = readdirSync(new URL('src/styles/themes/', root))
-    .filter((file) => file.endsWith('.css'))
-    .map((file) => file.slice(0, -'.css'.length))
-  assert.ok(themes.length > 0)
-  for (const theme of themes) {
-    assert.equal(
-      fileURLToPath(import.meta.resolve(`${manifest.name}/themes/${theme}`)),
-      fileURLToPath(new URL(`dist/themes/${theme}.css`, root)),
-    )
-    assert.ok(
-      existsSync(new URL(`dist/themes/${theme}.css`, root)),
-      `${theme} theme is missing from dist`,
-    )
-  }
-})
-
 test('base styles do not require optional feature packages', () => {
   const styles = readFileSync(new URL(manifest.exports['./styles'], root), 'utf8'),
     imports = [...styles.matchAll(/@import\s+(?:url\()?['"]([^'"]+)['"]/g)].map((match) => match[1])
@@ -122,4 +100,16 @@ test('base styles do not require optional feature packages', () => {
       `Base styles must not require ${name}`,
     )
   }
+  const calendarStyles = readFileSync(new URL(manifest.exports['./calendar/styles'], root), 'utf8')
+  assert.match(calendarStyles, /\.rdp-root/)
+  assert.equal(
+    calendarStyles,
+    readFileSync(new URL(import.meta.resolve('@daypicker/react/style.css')), 'utf8'),
+  )
+})
+
+test('base styles ship as Tailwind source so consumers can compile their own classes', () => {
+  const styles = readFileSync(new URL(manifest.exports['./styles'], root), 'utf8')
+  assert.match(styles, /@import\s+['"]tailwindcss['"]/)
+  assert.match(styles, /@theme\b/)
 })

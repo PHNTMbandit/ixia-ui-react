@@ -1,5 +1,5 @@
 // Display names for Figma: code identifiers stay in the generated data, and are only turned
-// Into designer-facing names when nodes and properties are created.
+// into designer-facing names when nodes and properties are created.
 
 const words = (value: string) =>
   value

@@ -11,11 +11,8 @@ type ButtonVariantContract = AssertNever<
   >
 >
 
-type ButtonGroupVariantContract = AssertNever<
-  Differences<
-    NonNullable<ButtonGroupProps['variant']>,
-    'elevated' | 'fill' | 'ghost' | 'outline' | 'secondary'
-  >
+type ButtonGroupLayoutContract = AssertNever<
+  Extract<keyof ButtonGroupProps, 'size' | 'tone' | 'variant'>
 >
 
-export type { ButtonGroupVariantContract, ButtonVariantContract }
+export type { ButtonGroupLayoutContract, ButtonVariantContract }

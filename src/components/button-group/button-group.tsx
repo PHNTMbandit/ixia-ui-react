@@ -1,25 +1,24 @@
+/* eslint-disable jsx-a11y/prefer-tag-over-role -- An action group is not a form fieldset. */
 import { cn } from '@/utils/cn'
 
-import { ButtonGroupContext } from './button-group-context'
 import { buttonGroupVariants } from './button-group.types'
 import type { ButtonGroupProps } from './button-group.types'
 
 export function ButtonGroup({
-  size = 'medium',
-  variant = 'fill',
-  tone = 'brand',
-  orientation,
+  orientation = 'horizontal',
+  separator = true,
   className,
   ref,
   ...props
 }: ButtonGroupProps) {
   return (
-    <ButtonGroupContext value={{ size, tone, variant }}>
-      <div
-        className={cn(buttonGroupVariants({ orientation, tone, variant }), className)}
-        ref={ref}
-        {...props}
-      />
-    </ButtonGroupContext>
+    <div
+      role="group"
+      data-slot="button-group"
+      data-orientation={orientation}
+      className={cn(buttonGroupVariants({ orientation, separator }), className)}
+      ref={ref}
+      {...props}
+    />
   )
 }
