@@ -17,6 +17,7 @@ These controls are a partial guide and may include example-specific values. Stor
 - `disabled`: Disables the toggle interaction. Storybook-reported default: `false`.
 - `size`: Size and layout of the toggle. Options: `small`, `medium`, `large`, `iconSmall`, `iconMedium`, `iconLarge`.
 - `tone`: The tone of the toggle, which determines its color scheme. Options: `brand`, `accent`, `neutral`, `error`, `info`, `success`, `warning`. Storybook-reported default: `brand`.
+- `variant`: Visual style. `ghost` only tints the text when pressed; `fill` gives the pressed toggle a solid background like a fill button. Options: `ghost`, `fill`. Storybook-reported default: `ghost`.
 
 ## Runtime exports
 

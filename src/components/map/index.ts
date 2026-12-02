@@ -1,5 +1,7 @@
 import { Map as MapRoot } from './map'
 import { MapControlGroup } from './map-control-group'
+import { MapEditModeGroup } from './map-edit-mode-group'
+import { MapEditModeToggle } from './map-edit-mode-toggle'
 import { MapLayerGroup } from './map-layer-group'
 import { MapLayerGroupLabel } from './map-layer-group-label'
 import { MapLayerGroupLayerList } from './map-layer-group-layer-list'
@@ -12,6 +14,8 @@ import { MapLayerVisibilityToggle } from './map-layer-visibility-toggle'
 
 const Map = Object.assign(MapRoot, {
   ControlGroup: MapControlGroup,
+  EditModeGroup: MapEditModeGroup,
+  EditModeToggle: MapEditModeToggle,
   LayerGroup: MapLayerGroup,
   LayerGroupLabel: MapLayerGroupLabel,
   LayerGroupLayerList: MapLayerGroupLayerList,
@@ -33,8 +37,10 @@ export { MapLayerVisibilityToggle } from './map-layer-visibility-toggle'
 export { MapLayerIcon } from './map-layer-icon'
 export { MapLayerGroup } from './map-layer-group'
 export { MapLayerGroupLabel } from './map-layer-group-label'
+export { MapEditModeGroup } from './map-edit-mode-group'
 export { MapLayerGroupLayerList } from './map-layer-group-layer-list'
 export { MapLayerGroupList } from './map-layer-group-list'
+export { MapEditModeToggle } from './map-edit-mode-toggle'
 export { useMapLayerGroup } from './map-layer-group.context'
 export type {
   MapLayerIconProps,
@@ -44,6 +50,7 @@ export type {
   MapLayerVisibilityToggleProps,
   GeometryLayerConfig,
   DeckGLLayerConfig,
+  EditableGeoJsonLayerConfig,
   MarkerOverlayConfig,
   MapLayerConfig,
   MapLayerMetadata,
@@ -57,5 +64,7 @@ export type {
   MapLayerGroupListProps,
   MapLayerGroupLayerListProps,
   MapLayerGroupContextValue,
+  MapEditModeGroupProps,
+  MapEditModeToggleProps,
 } from './map.types'
 export { Map }

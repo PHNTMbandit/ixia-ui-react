@@ -4663,14 +4663,23 @@
   .data-\[in-view\=true\]\:text-brand-default[data-in-view="true"] {
     color: var(--color-brand-default);
   }
+  .data-\[orientation\=horizontal\]\:h-px[data-orientation="horizontal"] {
+    height: 1px;
+  }
   .data-\[orientation\=horizontal\]\:w-full[data-orientation="horizontal"] {
     width: 100%;
   }
   .data-\[orientation\=vertical\]\:h-full[data-orientation="vertical"] {
     height: 100%;
   }
+  .data-\[orientation\=vertical\]\:w-px[data-orientation="vertical"] {
+    width: 1px;
+  }
   .data-\[orientation\=vertical\]\:flex-col[data-orientation="vertical"] {
     flex-direction: column;
+  }
+  .data-\[orientation\=vertical\]\:items-stretch[data-orientation="vertical"] {
+    align-items: stretch;
   }
   .data-\[side\=bottom\]\:-top-3xs[data-side="bottom"] {
     top: calc(var(--spacing-3xs) * -1);
@@ -6495,9 +6504,6 @@
   .\[\&\>\*\]\:focus-within\:relative > *:focus-within {
     position: relative;
   }
-  .\[\&\>\*\]\:focus-within\:z-10 > *:focus-within {
-    z-index: 10;
-  }
   .\[\&\>\*\]\:focus-within\:z-20 > *:focus-within {
     z-index: 20;
   }
@@ -6556,10 +6562,6 @@
     content: var(--tw-content);
     inset-inline-start: calc(1 / 4 * 100%);
   }
-  .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:inset-s-px > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {
-    content: var(--tw-content);
-    inset-inline-start: 1px;
-  }
   .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:top-1\/4 > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {
     content: var(--tw-content);
     top: calc(1 / 4 * 100%);
@@ -6569,10 +6571,6 @@
     top: 1px;
   }
   .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:z-15 > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {
-    content: var(--tw-content);
-    z-index: 15;
-  }
-  .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:z-\[15\] > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {
     content: var(--tw-content);
     z-index: 15;
   }
