@@ -1,4 +1,27 @@
 import {
+  DeleteMode,
+  Draw90DegreePolygonMode,
+  DrawCircleByDiameterMode,
+  DrawCircleFromCenterMode,
+  DrawEllipseByBoundingBoxMode,
+  DrawEllipseUsingThreePointsMode,
+  DrawLineStringMode,
+  DrawPointMode,
+  DrawPolygonMode,
+  DrawRectangleFromCenterMode,
+  DrawRectangleMode,
+  DrawRectangleUsingThreePointsMode,
+  DrawSquareFromCenterMode,
+  DrawSquareMode,
+  EditableGeoJsonLayer,
+  MeasureAngleMode,
+  MeasureAreaMode,
+  MeasureDistanceMode,
+  ModifyMode,
+  TransformMode,
+  ViewMode,
+} from '@deck.gl-community/editable-layers'
+import {
   ArcLayer,
   GeoJsonLayer,
   LineLayer,
@@ -6,6 +29,7 @@ import {
   PolygonLayer,
   ScatterplotLayer,
 } from '@deck.gl/layers'
+import type { TextLayerProps } from '@deck.gl/layers'
 import {
   ArrowsLeftRightIcon,
   GlobeHemisphereWestIcon,
@@ -18,15 +42,18 @@ import {
 } from '@phosphor-icons/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useMap } from '@vis.gl/react-google-maps'
+import chroma from 'chroma-js'
 import type { FeatureCollection, Point } from 'geojson'
 import React from 'react'
 
 import { useGoogleMapViewport } from '@/hooks/use-google-map-viewport'
 import { useSupercluster } from '@/hooks/use-supercluster'
 
+import { Toolbar } from '../../toolbar'
 import { Map } from '../index'
 import type {
   DeckGLLayerConfig,
+  EditableGeoJsonLayerConfig,
   MapLayerConfig,
   MapLayerGroupConfig,
   MarkerOverlayConfig,
@@ -318,6 +345,7 @@ export default {
             renderingType="VECTOR"
             disableDefaultUI
             gestureHandling="greedy"
+            clickableIcons={false}
           >
             <Story />
           </GoogleMap.Frame>
@@ -738,4 +766,162 @@ export const MixedLayersWithClusters: Story = {
       ]}
     />
   ),
+}
+
+function toDeckColor(color: string): [number, number, number, number] {
+  const [red, green, blue, alpha] = chroma(color).rgba()
+  return [red, green, blue, Math.round(alpha * 255)]
+}
+
+function getMeasurementTooltipStyle(element: HTMLElement) {
+  // Resolve theme colors and fluid lengths in CSS before passing them to deck.gl.
+  const style = getComputedStyle(element)
+  return {
+    background: true,
+    backgroundBorderRadius: Number.parseFloat(style.borderTopLeftRadius),
+    backgroundPadding: [
+      Number.parseFloat(style.paddingInlineStart),
+      Number.parseFloat(style.paddingBlockStart),
+    ],
+    fontFamily: style.fontFamily,
+    fontWeight: style.fontWeight,
+    getBackgroundColor: toDeckColor(style.backgroundColor),
+    getColor: toDeckColor(style.color),
+    getSize: Number.parseFloat(style.fontSize),
+  } satisfies Partial<TextLayerProps>
+}
+
+export const Draw: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: 'Draw and measure map geometry. Measurement labels use the Tooltip design tokens.',
+      },
+    },
+  },
+  render: (_args, { globals }) => {
+    const map = useMap(),
+      theme = globals.theme === 'dark' ? 'dark' : 'light',
+      tooltipStyleRef = React.useRef<HTMLSpanElement>(null),
+      [tooltipStyle, setTooltipStyle] =
+        React.useState<ReturnType<typeof getMeasurementTooltipStyle>>(),
+      [visualLayer] = React.useState(() => new EditableGeoJsonLayer()),
+      [features, setFeatures] = React.useState<{
+        type: 'FeatureCollection'
+        features: any[]
+      }>({
+        type: 'FeatureCollection',
+        features: [],
+      }),
+      [visible, setVisible] = React.useState(true),
+      featureCount = features.features.length,
+      selectedFeatureIndexes = React.useMemo(
+        () => Array.from({ length: featureCount }, (_, index) => index),
+        [featureCount],
+      )
+
+    React.useEffect(() => {
+      map?.setOptions({ disableDoubleClickZoom: true })
+    }, [map])
+
+    React.useEffect(() => {
+      const element = tooltipStyleRef.current
+      if (!element) return
+
+      const updateStyle = () => setTooltipStyle(getMeasurementTooltipStyle(element))
+      updateStyle()
+      window.addEventListener('resize', updateStyle)
+      return () => window.removeEventListener('resize', updateStyle)
+    }, [theme])
+
+    const mapLayers: EditableGeoJsonLayerConfig[] = [
+      {
+        id: 'editable-layer',
+        kind: 'deckgl',
+        name: 'Draw polygons',
+        visible,
+        visualLayer,
+        layerProps: {
+          _subLayerProps: tooltipStyle && { tooltips: tooltipStyle },
+          data: features,
+          eventTarget: map?.getDiv() ?? null,
+          autoPreventMapInteractions: false,
+          pickingDepth: 1,
+          selectedFeatureIndexes,
+          getFillColor: [0, 120, 255, 80],
+          getLineColor: [0, 120, 255, 255],
+          getLineWidth: 2,
+          lineWidthMinPixels: 2,
+          onEdit: ({ updatedData }) => setFeatures(updatedData),
+        },
+      },
+    ]
+
+    return (
+      <Map layers={mapLayers} onVisibilityChange={(_layer, next) => setVisible(next)}>
+        <span
+          ref={tooltipStyleRef}
+          aria-hidden="true"
+          className="hidden rounded-md bg-surface-2 px-xs py-3xs font-body text-sm text-on-surface"
+          data-theme={theme}
+        />
+        <GoogleMapShowcase>
+          <GoogleMap.DeckGLOverlay interleaved />
+          <Map.ControlGroup position={'bottom-left'}>
+            <Toolbar aria-label="Edit tools" orientation="vertical" variant="elevated">
+              <Map.EditModeGroup aria-label="Select" variant="ghost">
+                <Map.EditModeToggle aria-label="View" mode={ViewMode} />
+                <Map.EditModeToggle aria-label="Modify" mode={ModifyMode} />
+                <Map.EditModeToggle aria-label="Transform" mode={TransformMode} />
+                <Map.EditModeToggle aria-label="Delete" mode={DeleteMode} />
+              </Map.EditModeGroup>
+              <Toolbar.Separator />
+              <Map.EditModeGroup aria-label="Draw" variant="ghost">
+                <Map.EditModeToggle aria-label="Point" mode={DrawPointMode} />
+                <Map.EditModeToggle aria-label="Line" mode={DrawLineStringMode} />
+                <Map.EditModeToggle aria-label="Polygon" mode={DrawPolygonMode} />
+                <Map.EditModeToggle aria-label="90° polygon" mode={Draw90DegreePolygonMode} />
+                <Map.EditModeToggle aria-label="Rectangle" mode={DrawRectangleMode} />
+                <Map.EditModeToggle
+                  aria-label="Rectangle from center"
+                  mode={DrawRectangleFromCenterMode}
+                />
+                <Map.EditModeToggle
+                  aria-label="Rectangle by three points"
+                  mode={DrawRectangleUsingThreePointsMode}
+                />
+                <Map.EditModeToggle aria-label="Square" mode={DrawSquareMode} />
+                <Map.EditModeToggle
+                  aria-label="Square from center"
+                  mode={DrawSquareFromCenterMode}
+                />
+                <Map.EditModeToggle
+                  aria-label="Circle from center"
+                  mode={DrawCircleFromCenterMode}
+                />
+                <Map.EditModeToggle
+                  aria-label="Circle by diameter"
+                  mode={DrawCircleByDiameterMode}
+                />
+                <Map.EditModeToggle
+                  aria-label="Ellipse by bounding box"
+                  mode={DrawEllipseByBoundingBoxMode}
+                />
+                <Map.EditModeToggle
+                  aria-label="Ellipse by three points"
+                  mode={DrawEllipseUsingThreePointsMode}
+                />
+              </Map.EditModeGroup>
+              <Toolbar.Separator />
+              <Map.EditModeGroup aria-label="Measure" variant="ghost">
+                <Map.EditModeToggle aria-label="Measure distance" mode={MeasureDistanceMode} />
+                <Map.EditModeToggle aria-label="Measure area" mode={MeasureAreaMode} />
+                <Map.EditModeToggle aria-label="Measure angle" mode={MeasureAngleMode} />
+              </Map.EditModeGroup>
+            </Toolbar>
+          </Map.ControlGroup>
+        </GoogleMapShowcase>
+      </Map>
+    )
+  },
 }

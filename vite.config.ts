@@ -133,6 +133,7 @@ export default defineConfig({
       'no-unused-vars': 'error',
       'react-in-jsx-scope': 'off',
       'react-perf/jsx-no-jsx-as-prop': 'off',
+      'react-perf/jsx-no-new-array-as-prop': 'off',
       'react-perf/jsx-no-new-function-as-prop': 'off',
       'react-perf/jsx-no-new-object-as-prop': 'off',
       'react/button-has-type': 'warn',

@@ -5,11 +5,16 @@ import { cn } from '@/utils'
 
 import type { GoogleMapFrameProps } from './google-map.types'
 
-export function GoogleMapFrame({ className, children, ...props }: GoogleMapFrameProps) {
+export function GoogleMapFrame({
+  className,
+  draggableCursor,
+  children,
+  ...props
+}: GoogleMapFrameProps) {
   const id = React.useId()
 
   return (
-    <Map className={cn('', className)} id={id} {...props}>
+    <Map draggableCursor={draggableCursor} className={cn('', className)} id={id} {...props}>
       {children}
     </Map>
   )

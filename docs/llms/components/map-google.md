@@ -90,7 +90,7 @@ import { GoogleMap } from 'ixia-ui-react/map/google'
 
 ## Optional peer dependencies
 
-`@vis.gl/react-google-maps` `@deck.gl/core` `@deck.gl/google-maps` `@tanstack/react-pacer` `supercluster` `@types/google.maps` `@types/geojson`
+`@vis.gl/react-google-maps` `@deck.gl/core` `@deck.gl/google-maps` `@deck.gl-community/editable-layers` `@tanstack/react-pacer` `supercluster` `@types/google.maps` `@types/geojson`
 
 ## Further reading
 

@@ -248,13 +248,13 @@ export const buttonVariants = cva(
     variants: {
       size: {
         extraSmall:
-          'h-md min-target gap-3xs rounded-full px-xs font-body text-xs leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-md [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-xs',
+          'h-md min-target gap-3xs rounded-full px-2xs font-body text-xs leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-md [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-xs',
         large:
-          'h-2xl min-w-2xl gap-xs rounded-full px-lg font-body text-lg leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-2xl [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-lg',
+          'h-2xl min-w-2xl gap-xs rounded-full px-md font-body text-lg leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-2xl [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-lg',
         medium:
-          'h-xl min-w-xl gap-2xs rounded-full px-md font-body text-base leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-xl [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-md',
+          'h-xl min-w-xl gap-2xs rounded-full px-sm font-body text-base leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-xl [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-md',
         small:
-          'h-lg min-target gap-3xs rounded-full px-sm font-body text-sm leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-lg [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-sm',
+          'h-lg min-target gap-3xs rounded-full px-xs font-body text-sm leading-none font-medium [&:where([data-icon-only]:has(>svg:only-child))]:size-lg [&:where([data-icon-only]:has(>svg:only-child))]:p-0 [:where(&)>svg]:size-sm',
       },
       tone: {
         accent: '',
@@ -266,7 +266,7 @@ export const buttonVariants = cva(
         warning: '',
       },
       variant: {
-        elevated: 'shadow-xs not-active:hover:shadow-md active:scale-95',
+        elevated: 'shadow-xs not-active:hover:shadow-md',
         fill: 'active:scale-95',
         ghost: 'active:scale-95',
         link: 'size-fit! min-h-0! min-w-0! p-0! underline decoration-transparent underline-offset-2 [&>svg]:transition-colors [&>svg]:duration-hover-inherit',
