@@ -40,6 +40,7 @@ function getLayerProps() {
 describe('measurement tooltips in the Draw story', () => {
   it('uses Tooltip tokens and refreshes them on a theme change without changing selection', () => {
     expect.hasAssertions()
+
     let theme = 'light'
     const DrawStory = composeStory(Draw, {
         ...meta,
@@ -66,6 +67,7 @@ describe('measurement tooltips in the Draw story', () => {
       act(() => root.render(<DrawStory apiKey="offline-test" />))
       const style = getComputedStyle(reference),
         props = getLayerProps()
+
       expect(props).toMatchObject({
         _subLayerProps: {
           tooltips: {
@@ -82,12 +84,14 @@ describe('measurement tooltips in the Draw story', () => {
           },
         },
       })
+
       return props.selectedFeatureIndexes
     }
 
     try {
       const lightSelection = renderTheme('light'),
         lightBackgroundColor = getComputedStyle(reference).backgroundColor
+
       expect(renderTheme('dark')).toBe(lightSelection)
       expect(getComputedStyle(reference).backgroundColor).not.toBe(lightBackgroundColor)
     } finally {
