@@ -751,8 +751,12 @@ export const MobileSlideAnimation: Story = {
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    const sidebar = canvas.getByTestId('slide-sidebar'),
-      toggle = canvas.getByRole('button', { name: 'Toggle sidebar' }),
+    if (!('__vitest_browser_runner__' in globalThis)) return
+
+    const { page } = await import('vite-plus/test/browser'),
+      originalViewport = { height: innerHeight, width: innerWidth },
+      sidebar = canvas.getByTestId('slide-sidebar'),
+      getToggle = () => canvas.getByRole('button', { name: 'Toggle sidebar' }),
       getRect = () => sidebar.getBoundingClientRect(),
       getFrameLeft = () => sidebar.parentElement?.getBoundingClientRect().left ?? 0,
       getSlide = (name: 'enter' | 'exit') =>
@@ -775,30 +779,36 @@ export const MobileSlideAnimation: Story = {
         }
       }
 
-    await expect(sidebar).toHaveAttribute('inert')
-    await expect(sidebar).toHaveAttribute('aria-hidden', 'true')
-    await expect(sidebar).not.toBeVisible()
-    await expect(sidebar.getAnimations()).toHaveLength(0)
-    await expect(getRect().width).toBeGreaterThan(80)
+    await page.viewport(420, 800)
 
-    await userEvent.click(toggle)
-    await expect(sidebar).not.toHaveAttribute('inert')
-    await freezeHalfway('enter')
-    await expect(sidebar).toBeVisible()
-    await expect(getRect().left).toBeLessThan(getFrameLeft())
-    await expect(getRect().right).toBeGreaterThan(getFrameLeft())
-    finishAnimations()
-    await waitFor(() => expect(getRect().left).toBeCloseTo(getFrameLeft(), 0))
-    await expect(sidebar).toBeVisible()
+    try {
+      await waitFor(() => expect(sidebar).toHaveAttribute('inert'))
+      await expect(sidebar).toHaveAttribute('aria-hidden', 'true')
+      await expect(sidebar).not.toBeVisible()
+      await waitFor(() => expect(getRect().width).toBeGreaterThan(80))
+      await expect(sidebar.getAnimations()).toHaveLength(0)
 
-    await userEvent.click(toggle)
-    await expect(sidebar).toHaveAttribute('inert')
-    await freezeHalfway('exit')
-    await expect(sidebar).toBeVisible()
-    await expect(getRect().left).toBeLessThan(getFrameLeft())
-    await expect(getRect().right).toBeGreaterThan(getFrameLeft())
-    finishAnimations()
-    await waitFor(() => expect(getRect().right).toBeLessThanOrEqual(getFrameLeft()))
-    await waitFor(() => expect(sidebar).not.toBeVisible())
+      await userEvent.click(getToggle())
+      await expect(sidebar).not.toHaveAttribute('inert')
+      await freezeHalfway('enter')
+      await expect(sidebar).toBeVisible()
+      await expect(getRect().left).toBeLessThan(getFrameLeft())
+      await expect(getRect().right).toBeGreaterThan(getFrameLeft())
+      finishAnimations()
+      await waitFor(() => expect(getRect().left).toBeCloseTo(getFrameLeft(), 0))
+      await expect(sidebar).toBeVisible()
+
+      await userEvent.click(getToggle())
+      await expect(sidebar).toHaveAttribute('inert')
+      await freezeHalfway('exit')
+      await expect(sidebar).toBeVisible()
+      await expect(getRect().left).toBeLessThan(getFrameLeft())
+      await expect(getRect().right).toBeGreaterThan(getFrameLeft())
+      finishAnimations()
+      await waitFor(() => expect(getRect().right).toBeLessThanOrEqual(getFrameLeft()))
+      await waitFor(() => expect(sidebar).not.toBeVisible())
+    } finally {
+      await page.viewport(originalViewport.width, originalViewport.height)
+    }
   },
 }

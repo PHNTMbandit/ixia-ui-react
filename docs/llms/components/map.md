@@ -13,6 +13,8 @@ import { Map } from 'ixia-ui-react/map'
 ## Runtime exports
 
 - `MapControlGroup`
+- `MapEditModeGroup`
+- `MapEditModeToggle`
 - `MapLayerList`
 - `MapLayerItem`
 - `MapLayerName`
@@ -36,6 +38,7 @@ import { Map } from 'ixia-ui-react/map'
 - `MapLayerVisibilityToggleProps`
 - `GeometryLayerConfig`
 - `DeckGLLayerConfig`
+- `EditableGeoJsonLayerConfig`
 - `MarkerOverlayConfig`
 - `MapLayerConfig`
 - `MapLayerMetadata`
@@ -49,12 +52,16 @@ import { Map } from 'ixia-ui-react/map'
 - `MapLayerGroupListProps`
 - `MapLayerGroupLayerListProps`
 - `MapLayerGroupContextValue`
+- `MapEditModeGroupProps`
+- `MapEditModeToggleProps`
 
 ## Compound parts
 
 ### Map
 
 - `Map.ControlGroup`
+- `Map.EditModeGroup`
+- `Map.EditModeToggle`
 - `Map.LayerGroup`
 - `Map.LayerGroupLabel`
 - `Map.LayerGroupLayerList`
@@ -67,7 +74,7 @@ import { Map } from 'ixia-ui-react/map'
 
 ## Optional peer dependencies
 
-`@deck.gl/core` (types only)
+`@deck.gl/core` (types only) `@deck.gl-community/editable-layers` (types only)
 
 ## Further reading
 

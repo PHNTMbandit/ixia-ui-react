@@ -18,34 +18,46 @@ These controls are a partial guide and may include example-specific values. Stor
 
 ## Runtime exports
 
-- `BentoBoxAction`
+- `BentoBoxHeaderAside`
 - `BentoBoxContent`
 - `BentoBoxDescription`
 - `BentoBoxFooter`
+- `BentoBoxGrid`
 - `BentoBoxHeader`
+- `BentoBoxImage`
+- `BentoBoxOverlay`
 - `BentoBoxTitle`
+- `BentoBoxValue`
 - `BentoBox`
 
 ## Type exports
 
-- `BentoBoxActionProps`
+- `BentoBoxHeaderAsideProps`
 - `BentoBoxContentProps`
 - `BentoBoxDescriptionProps`
 - `BentoBoxFooterProps`
+- `BentoBoxGridProps`
 - `BentoBoxHeaderProps`
+- `BentoBoxImageProps`
+- `BentoBoxOverlayProps`
 - `BentoBoxProps`
 - `BentoBoxTitleProps`
+- `BentoBoxValueProps`
 
 ## Compound parts
 
 ### BentoBox
 
-- `BentoBox.Action`
 - `BentoBox.Content`
 - `BentoBox.Description`
 - `BentoBox.Footer`
+- `BentoBox.Grid`
 - `BentoBox.Header`
+- `BentoBox.HeaderAside`
+- `BentoBox.Image`
+- `BentoBox.Overlay`
 - `BentoBox.Title`
+- `BentoBox.Value`
 
 ## Further reading
 
