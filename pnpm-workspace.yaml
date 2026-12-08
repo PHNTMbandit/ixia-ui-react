@@ -1,5 +1,5 @@
 allowBuilds:
-  "@parcel/watcher": true
+  '@parcel/watcher': true
   esbuild: true
   lefthook: true
 
@@ -9,24 +9,24 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vitest: 5.1.2
   vite-plus: 1.9.0
-  "@vitest/browser-playwright": 5.1.2
-  "@vitest/coverage-v8": 5.1.2
+  '@vitest/browser-playwright': 5.1.2
+  '@vitest/coverage-v8': 5.1.2
 overrides:
-  vite@*: "catalog:"
-  vitest@*: "catalog:"
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
 peerDependencyRules:
   allowAny:
     - vitest
   allowedVersions:
-    vitest: "*"
+    vitest: '*'
 minimumReleaseAgeExclude:
-  - "@voidzero-dev/vite-plus-core@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.2.0 || 1.5.1"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.2.0 || 1.5.1"
+  - '@voidzero-dev/vite-plus-core@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.2.0 || 1.5.1'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.2.0 || 1.5.1'
   - vite-plus@1.2.0 || 1.5.1
