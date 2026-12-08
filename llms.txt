@@ -78,6 +78,7 @@ Ixia wraps some Base UI primitives, but its exports and component composition ca
 - [Toast](docs/llms/components/toast.md): `ixia-ui-react/toast`. Toast provides transient feedback for user actions.
 - [Toggle](docs/llms/components/toggle.md): `ixia-ui-react/toggle`. The Toggle component allows users to switch between two states, such as on and off.
 - [Toggle Group](docs/llms/components/toggle-group.md): `ixia-ui-react/toggle-group`. Toggle Group organizes related toggles into one control.
+- [Toolbar](docs/llms/components/toolbar.md): `ixia-ui-react/toolbar`. Toolbar groups buttons, toggles, toggle groups and links into one tab stop with arrow-key navigation between items.
 - [Tooltip](docs/llms/components/tooltip.md): `ixia-ui-react/tooltip`. Tooltip provides contextual hints without adding permanent UI clutter.
 - [Google Map](docs/llms/components/map-google.md): `ixia-ui-react/map/google`. Google Maps components built on `@vis.gl/react-google-maps`, with Places search, deck.gl overlays, and Google Maps marker overlays.
 
