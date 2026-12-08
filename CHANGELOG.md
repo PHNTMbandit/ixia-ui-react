@@ -1,3 +1,10 @@
+# [2.10.0](https://github.com/PHNTMbandit/ixia-ui-react/compare/v2.9.0...v2.10.0) (2026-12-08)
+
+
+### Features
+
+* enhance Google Map component with draggable cursor and measurement tools ([87bf581](https://github.com/PHNTMbandit/ixia-ui-react/commit/87bf581fa7c5030322b7e02979786c99f490ee53))
+
 # [2.9.0](https://github.com/PHNTMbandit/ixia-ui-react/compare/v2.8.0...v2.9.0) (2026-12-01)
 
 
