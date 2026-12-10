@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { InputGroup, InputGroupInput } from '../input-group'
@@ -43,7 +43,7 @@ const LongDialogText =
       </Dialog.Popup>
     </Dialog>
   ),
-  meta: Meta<typeof Dialog> = {
+  meta = preview.meta({
     component: Dialog,
     decorators: [
       (Story) => (
@@ -80,13 +80,9 @@ const LongDialogText =
       DialogTrigger: Dialog.Trigger,
     },
     title: 'Components/Dialog',
-  }
+  })
 
-export default meta
-
-type Story = StoryObj<typeof Dialog>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -96,13 +92,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Composition / Default',
-}
+})
 
-export const NoCloseButton: Story = {
+export const NoCloseButton = meta.story({
   name: 'Composition / No Close Button',
   parameters: {
     docs: {
@@ -120,9 +116,9 @@ export const NoCloseButton: Story = {
       showFooter={false}
     />
   ),
-}
+})
 
-export const ScrollableContent: Story = {
+export const ScrollableContent = meta.story({
   name: 'Composition / Scrollable Content',
   parameters: {
     docs: {
@@ -164,9 +160,9 @@ export const ScrollableContent: Story = {
       </Dialog.Popup>
     </Dialog>
   ),
-}
+})
 
-export const FormContent: Story = {
+export const FormContent = meta.story({
   name: 'Composition / Form Content',
   parameters: {
     docs: {
@@ -200,4 +196,4 @@ export const FormContent: Story = {
       </Dialog.Popup>
     </Dialog>
   ),
-}
+})

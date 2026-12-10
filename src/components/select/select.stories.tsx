@@ -1,7 +1,8 @@
 import { BowlFoodIcon, CaretUpDownIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Select } from './index'
 import type { SelectProps, SelectTriggerProps } from './select.types'
@@ -231,7 +232,7 @@ const apples = [
     </Select>
   )
 
-export default {
+const meta = preview.type<{ args: SelectStoryArgs }>().meta({
   argTypes: {
     defaultValue: {
       control: 'object',
@@ -290,11 +291,9 @@ export default {
     SelectValue: Select.Value,
   },
   title: 'Components/Select',
-} satisfies Meta<SelectStoryArgs>
+})
 
-type Story = StoryObj<SelectStoryArgs>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -304,9 +303,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Selection / Single',
   parameters: {
     docs: {
@@ -315,9 +314,9 @@ export const Default: Story = {
       },
     },
   },
-}
+})
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   name: 'Selection / Multiple',
   parameters: {
     docs: {
@@ -326,9 +325,9 @@ export const Multiple: Story = {
       },
     },
   },
-}
+})
 
-export const VariantPrimary: Story = {
+export const VariantPrimary = meta.story({
   name: 'Variant / Primary',
   parameters: {
     docs: {
@@ -341,9 +340,9 @@ export const VariantPrimary: Story = {
   play: async ({ canvas }) => {
     await expect(getComputedStyle(canvas.getByRole('combobox')).paddingLeft).not.toBe('0px')
   },
-}
+})
 
-export const VariantSecondary: Story = {
+export const VariantSecondary = meta.story({
   name: 'Variant / Secondary',
   parameters: {
     docs: {
@@ -353,9 +352,9 @@ export const VariantSecondary: Story = {
     },
   },
   render: () => <AppleSelect variant="secondary" />,
-}
+})
 
-export const VariantGhost: Story = {
+export const VariantGhost = meta.story({
   name: 'Variant / Ghost',
   parameters: {
     docs: {
@@ -366,9 +365,9 @@ export const VariantGhost: Story = {
     },
   },
   render: () => <AppleSelect variant="ghost" />,
-}
+})
 
-export const VariantOutline: Story = {
+export const VariantOutline = meta.story({
   name: 'Variant / Outline',
   parameters: {
     docs: {
@@ -445,9 +444,9 @@ export const VariantOutline: Story = {
       swatch.remove()
     }
   },
-}
+})
 
-export const SizeSmall: Story = {
+export const SizeSmall = meta.story({
   name: 'Size / Small',
   parameters: {
     docs: {
@@ -457,9 +456,9 @@ export const SizeSmall: Story = {
     },
   },
   render: () => <AppleSelect size="small" />,
-}
+})
 
-export const SizeMedium: Story = {
+export const SizeMedium = meta.story({
   name: 'Size / Medium',
   parameters: {
     docs: {
@@ -469,9 +468,9 @@ export const SizeMedium: Story = {
     },
   },
   render: () => <AppleSelect size="medium" />,
-}
+})
 
-export const SizeLarge: Story = {
+export const SizeLarge = meta.story({
   name: 'Size / Large',
   parameters: {
     docs: {
@@ -481,9 +480,9 @@ export const SizeLarge: Story = {
     },
   },
   render: () => <AppleSelect size="large" />,
-}
+})
 
-export const IndicatorSizes: Story = {
+export const IndicatorSizes = meta.story({
   name: 'Composition / Indicator Sizes',
   parameters: {
     docs: {
@@ -525,9 +524,9 @@ export const IndicatorSizes: Story = {
       }
     }
   },
-}
+})
 
-export const IconSmall: Story = {
+export const IconSmall = meta.story({
   name: 'Size / Icon Small',
   parameters: {
     docs: {
@@ -537,9 +536,9 @@ export const IconSmall: Story = {
     },
   },
   render: () => <IconAppleSelect size="small" />,
-}
+})
 
-export const IconMedium: Story = {
+export const IconMedium = meta.story({
   name: 'Size / Icon Medium',
   parameters: {
     docs: {
@@ -549,9 +548,9 @@ export const IconMedium: Story = {
     },
   },
   render: () => <IconAppleSelect size="medium" />,
-}
+})
 
-export const IconLarge: Story = {
+export const IconLarge = meta.story({
   name: 'Size / Icon Large',
   parameters: {
     docs: {
@@ -562,9 +561,9 @@ export const IconLarge: Story = {
     },
   },
   render: () => <IconAppleSelect size="large" />,
-}
+})
 
-export const IconSizes: Story = {
+export const IconSizes = meta.story({
   name: 'Composition / Icon Sizes',
   parameters: {
     docs: {
@@ -729,9 +728,9 @@ export const IconSizes: Story = {
       swatch.remove()
     }
   },
-}
+})
 
-export const Grouped: Story = {
+export const Grouped = meta.story({
   name: 'Composition / Grouped Options',
   parameters: {
     docs: {
@@ -741,9 +740,9 @@ export const Grouped: Story = {
     },
   },
   render: () => <GroupedProduceSelect />,
-}
+})
 
-export const GroupedMultiple: Story = {
+export const GroupedMultiple = meta.story({
   name: 'Composition / Grouped Multiple',
   parameters: {
     docs: {
@@ -754,9 +753,9 @@ export const GroupedMultiple: Story = {
     },
   },
   render: () => <GroupedProduceSelect multiple />,
-}
+})
 
-export const WithItemDescription: Story = {
+export const WithItemDescription = meta.story({
   name: 'Composition / Item Description',
   parameters: {
     docs: {
@@ -767,9 +766,9 @@ export const WithItemDescription: Story = {
     },
   },
   render: () => <AppleDescriptionSelect />,
-}
+})
 
-export const WithDefaultValue: Story = {
+export const WithDefaultValue = meta.story({
   args: {
     defaultValue: 'honeycrisp',
   },
@@ -781,9 +780,9 @@ export const WithDefaultValue: Story = {
       },
     },
   },
-}
+})
 
-export const WithDefaultMultipleValues: Story = {
+export const WithDefaultMultipleValues = meta.story({
   args: {
     defaultValue: ['fuji', 'pink-lady'],
   },
@@ -795,9 +794,9 @@ export const WithDefaultMultipleValues: Story = {
       },
     },
   },
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   name: 'State / Disabled',
   parameters: {
     docs: {
@@ -808,9 +807,9 @@ export const Disabled: Story = {
     },
   },
   render: () => <AppleSelect variant="primary" size="medium" defaultValue="fuji" disabled />,
-}
+})
 
-export const DisabledOutline: Story = {
+export const DisabledOutline = meta.story({
   name: 'State / Disabled Outline',
   parameters: {
     docs: {
@@ -827,9 +826,9 @@ export const DisabledOutline: Story = {
     await userEvent.click(trigger)
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   },
-}
+})
 
-export const WithOnValueChange: Story = {
+export const WithOnValueChange = meta.story({
   name: 'State / Controlled onValueChange',
   parameters: {
     docs: {
@@ -882,4 +881,4 @@ export const WithOnValueChange: Story = {
       </div>
     )
   },
-}
+})

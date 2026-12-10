@@ -1,6 +1,7 @@
 import { ArrowRightIcon, DownloadSimpleIcon, PlusIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from './button'
 
@@ -76,7 +77,7 @@ const TONE_LABELS: Record<Tone, string> = {
     </div>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     children: {
       control: 'text',
@@ -140,11 +141,9 @@ export default {
     </Button>
   ),
   title: 'Components/Button',
-} satisfies Meta<typeof Button>
+})
 
-type Story = StoryObj<typeof Button>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -153,9 +152,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Brand: Story = {
+export const Brand = meta.story({
   args: {
     tone: 'brand',
   },
@@ -167,9 +166,9 @@ export const Brand: Story = {
       },
     },
   },
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: {
     tone: 'accent',
   },
@@ -181,9 +180,9 @@ export const Accent: Story = {
       },
     },
   },
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   args: {
     tone: 'neutral',
   },
@@ -195,10 +194,10 @@ export const Neutral: Story = {
       },
     },
   },
-}
+})
 
 // Biome-ignore lint/suspicious/noShadowRestrictedNames: This is a story name
-export const Error: Story = {
+export const Error = meta.story({
   args: {
     tone: 'error',
   },
@@ -210,9 +209,9 @@ export const Error: Story = {
       },
     },
   },
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   args: {
     tone: 'info',
   },
@@ -224,9 +223,9 @@ export const Info: Story = {
       },
     },
   },
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   args: {
     tone: 'success',
   },
@@ -238,9 +237,9 @@ export const Success: Story = {
       },
     },
   },
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: {
     tone: 'warning',
   },
@@ -252,9 +251,9 @@ export const Warning: Story = {
       },
     },
   },
-}
+})
 
-export const Fill: Story = {
+export const Fill = meta.story({
   args: {
     variant: 'fill',
   },
@@ -267,9 +266,9 @@ export const Fill: Story = {
     },
   },
   render: () => <VariantShowcase variant="fill" />,
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     variant: 'secondary',
   },
@@ -293,9 +292,9 @@ export const Secondary: Story = {
       expect(button.disabled).toBe(false)
     }
   },
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: {
     variant: 'outline',
   },
@@ -308,9 +307,9 @@ export const Outline: Story = {
     },
   },
   render: () => <VariantShowcase variant="outline" />,
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   args: {
     variant: 'ghost',
   },
@@ -323,9 +322,9 @@ export const Ghost: Story = {
     },
   },
   render: () => <VariantShowcase variant="ghost" />,
-}
+})
 
-export const Elevated: Story = {
+export const Elevated = meta.story({
   args: {
     variant: 'elevated',
   },
@@ -338,9 +337,9 @@ export const Elevated: Story = {
     },
   },
   render: () => <VariantShowcase variant="elevated" />,
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   args: {
     variant: 'link',
   },
@@ -353,37 +352,37 @@ export const Link: Story = {
     },
   },
   render: () => <VariantShowcase variant="link" />,
-}
+})
 
-export const Small: Story = {
+export const Small = meta.story({
   args: {
     size: 'small',
   },
   name: 'Size / Small',
-}
+})
 
-export const ExtraSmall: Story = {
+export const ExtraSmall = meta.story({
   args: {
     size: 'extraSmall',
   },
   name: 'Size / Extra Small',
-}
+})
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: 'medium',
   },
   name: 'Size / Medium',
-}
+})
 
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: 'large',
   },
   name: 'Size / Large',
-}
+})
 
-export const IconSmall: Story = {
+export const IconSmall = meta.story({
   args: {
     size: 'small',
   },
@@ -393,9 +392,9 @@ export const IconSmall: Story = {
       <PlusIcon weight="bold" />
     </Button>
   ),
-}
+})
 
-export const IconMedium: Story = {
+export const IconMedium = meta.story({
   args: {
     size: 'medium',
   },
@@ -405,9 +404,9 @@ export const IconMedium: Story = {
       <PlusIcon weight="bold" />
     </Button>
   ),
-}
+})
 
-export const IconLarge: Story = {
+export const IconLarge = meta.story({
   args: {
     size: 'large',
   },
@@ -417,9 +416,9 @@ export const IconLarge: Story = {
       <PlusIcon weight="bold" />
     </Button>
   ),
-}
+})
 
-export const IconExtraSmall: Story = {
+export const IconExtraSmall = meta.story({
   args: {
     size: 'extraSmall',
   },
@@ -429,9 +428,9 @@ export const IconExtraSmall: Story = {
       <PlusIcon weight="bold" />
     </Button>
   ),
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     tone: 'neutral',
@@ -445,9 +444,9 @@ export const Disabled: Story = {
       },
     },
   },
-}
+})
 
-export const TextSizes: Story = {
+export const TextSizes = meta.story({
   name: 'Composition / Text Sizes',
   parameters: {
     docs: {
@@ -471,9 +470,9 @@ export const TextSizes: Story = {
       )
     }
   },
-}
+})
 
-export const IconSizes: Story = {
+export const IconSizes = meta.story({
   name: 'Composition / Icon Sizes',
   parameters: {
     docs: {
@@ -517,9 +516,9 @@ export const IconSizes: Story = {
       }
     }
   },
-}
+})
 
-export const ActionRow: Story = {
+export const ActionRow = meta.story({
   name: 'Composition / Action Row',
   parameters: {
     docs: {
@@ -544,4 +543,4 @@ export const ActionRow: Story = {
       </Button>
     </div>
   ),
-}
+})

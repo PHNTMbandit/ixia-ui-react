@@ -1,6 +1,7 @@
 import { XIcon, GearIcon, UserIcon, BellIcon, ListIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button/button'
 import { Input } from '../input/input'
@@ -80,7 +81,7 @@ const DrawerDemo = ({ showTitle = true, showDescription = true, ...props }: Draw
     </button>
   )
 
-export default {
+const meta = preview.type<{ args: DrawerStoryArgs }>().meta({
   argTypes: {
     defaultOpen: {
       control: 'boolean',
@@ -159,11 +160,9 @@ export default {
     DrawerTrigger: Drawer.Trigger,
   },
   title: 'Components/Drawer',
-} satisfies Meta<DrawerStoryArgs>
+})
 
-type Story = StoryObj<DrawerStoryArgs>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -173,9 +172,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Usage / Default',
   parameters: {
     docs: {
@@ -185,9 +184,9 @@ export const Default: Story = {
       },
     },
   },
-}
+})
 
-export const SwipeRight: Story = {
+export const SwipeRight = meta.story({
   args: {
     swipeDirection: 'right',
   },
@@ -200,9 +199,9 @@ export const SwipeRight: Story = {
       },
     },
   },
-}
+})
 
-export const SwipeLeft: Story = {
+export const SwipeLeft = meta.story({
   args: {
     swipeDirection: 'left',
   },
@@ -215,9 +214,9 @@ export const SwipeLeft: Story = {
       },
     },
   },
-}
+})
 
-export const SwipeDown: Story = {
+export const SwipeDown = meta.story({
   args: {
     swipeDirection: 'down',
   },
@@ -230,9 +229,9 @@ export const SwipeDown: Story = {
       },
     },
   },
-}
+})
 
-export const SwipeUp: Story = {
+export const SwipeUp = meta.story({
   args: {
     swipeDirection: 'up',
   },
@@ -245,9 +244,9 @@ export const SwipeUp: Story = {
       },
     },
   },
-}
+})
 
-export const WithoutTitle: Story = {
+export const WithoutTitle = meta.story({
   args: {
     showTitle: false,
   },
@@ -260,9 +259,9 @@ export const WithoutTitle: Story = {
       },
     },
   },
-}
+})
 
-export const WithoutDescription: Story = {
+export const WithoutDescription = meta.story({
   args: {
     showDescription: false,
   },
@@ -274,9 +273,9 @@ export const WithoutDescription: Story = {
       },
     },
   },
-}
+})
 
-export const NonDismissible: Story = {
+export const NonDismissible = meta.story({
   args: {
     disablePointerDismissal: true,
   },
@@ -289,9 +288,9 @@ export const NonDismissible: Story = {
       },
     },
   },
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   name: 'State / Controlled',
   parameters: {
     docs: {
@@ -339,9 +338,9 @@ export const Controlled: Story = {
       </div>
     )
   },
-}
+})
 
-export const NavigationMenu: Story = {
+export const NavigationMenu = meta.story({
   name: 'Composition / Navigation Menu',
   parameters: {
     docs: {
@@ -388,9 +387,9 @@ export const NavigationMenu: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const BottomSheet: Story = {
+export const BottomSheet = meta.story({
   name: 'Composition / Bottom Sheet',
   parameters: {
     docs: {
@@ -436,9 +435,9 @@ export const BottomSheet: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const DetailPanel: Story = {
+export const DetailPanel = meta.story({
   name: 'Composition / Detail Panel',
   parameters: {
     docs: {
@@ -505,9 +504,9 @@ export const DetailPanel: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const FormDrawer: Story = {
+export const FormDrawer = meta.story({
   name: 'Composition / Form Drawer',
   parameters: {
     docs: {
@@ -580,9 +579,9 @@ export const FormDrawer: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const NestedDrawers: Story = {
+export const NestedDrawers = meta.story({
   name: 'Composition / Nested Drawers',
   parameters: {
     docs: {
@@ -679,4 +678,4 @@ export const NestedDrawers: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})

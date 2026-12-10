@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Dialog } from '../../../src/components/dialog'
@@ -6,17 +6,14 @@ import { Icon } from '../../../src/components/icon'
 import { part, show, slot, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Dialog',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const close = { size: 'extraSmall', State: 'Default', tone: 'error', variant: 'ghost' }
 
-export const DialogSet: Story = {
+export const DialogSet = meta.story({
   name: 'Dialog',
   parameters: {
     figma: {
@@ -84,4 +81,4 @@ export const DialogSet: Story = {
       </Dialog.Popup>
     </Dialog>
   ),
-}
+})

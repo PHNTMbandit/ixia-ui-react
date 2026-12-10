@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Alert } from '../../../src/components/alert'
 import { Button } from '../../../src/components/button'
@@ -6,15 +6,12 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Alert',
-} satisfies Meta
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const AlertSet: Story = {
+export const AlertSet = meta.story({
   name: 'Alert',
   parameters: {
     figma: {
@@ -73,4 +70,4 @@ export const AlertSet: Story = {
       )}
     />
   ),
-}
+})

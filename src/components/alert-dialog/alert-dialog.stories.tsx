@@ -7,7 +7,8 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { AlertDialog } from './index'
@@ -101,7 +102,8 @@ const TONE_ICONS: Record<Tone, React.ReactNode> = {
       </AlertDialog>
     )
   },
-  meta: Meta<typeof AlertDialog.Popup> = {
+  meta = preview.type<{ args: { tone: Tone } }>().meta({
+    args: { tone: 'brand' },
     argTypes: {
       tone: {
         control: 'select',
@@ -147,16 +149,11 @@ const TONE_ICONS: Record<Tone, React.ReactNode> = {
       AlertDialogTrigger: AlertDialog.Trigger,
     },
     title: 'Components/Alert Dialog',
-  }
-
-export default meta
-
-type Story = StoryObj<typeof AlertDialog.Popup>
+  })
 
 // ─── Playground ──────────────────────────────────────────────────────────────
 
-export const Playground: Story = {
-  args: { tone: 'brand' },
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -166,12 +163,12 @@ export const Playground: Story = {
       },
     },
   },
-  render: (args) => <DialogTemplate tone={args.tone as Tone} />,
-}
+  render: (args) => <DialogTemplate tone={args.tone} />,
+})
 
 // ─── Tones ───────────────────────────────────────────────────────────────────
 
-export const Brand: Story = {
+export const Brand = meta.story({
   name: 'Tone / Brand',
   parameters: {
     docs: {
@@ -181,9 +178,9 @@ export const Brand: Story = {
     },
   },
   render: () => <DialogTemplate tone="brand" />,
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   name: 'Tone / Accent',
   parameters: {
     docs: {
@@ -193,9 +190,9 @@ export const Accent: Story = {
     },
   },
   render: () => <DialogTemplate tone="accent" />,
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   name: 'Tone / Neutral',
   parameters: {
     docs: {
@@ -205,9 +202,9 @@ export const Neutral: Story = {
     },
   },
   render: () => <DialogTemplate tone="neutral" />,
-}
+})
 
-export const Error: Story = {
+export const Error = meta.story({
   name: 'Tone / Error',
   parameters: {
     docs: {
@@ -217,9 +214,9 @@ export const Error: Story = {
     },
   },
   render: () => <DialogTemplate tone="error" />,
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   name: 'Tone / Info',
   parameters: {
     docs: {
@@ -229,9 +226,9 @@ export const Info: Story = {
     },
   },
   render: () => <DialogTemplate tone="info" />,
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   name: 'Tone / Success',
   parameters: {
     docs: {
@@ -241,9 +238,9 @@ export const Success: Story = {
     },
   },
   render: () => <DialogTemplate tone="success" />,
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   name: 'Tone / Warning',
   parameters: {
     docs: {
@@ -253,11 +250,11 @@ export const Warning: Story = {
     },
   },
   render: () => <DialogTemplate tone="warning" />,
-}
+})
 
 // ─── Composition ─────────────────────────────────────────────────────────────
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   name: 'Composition / All Tones',
   parameters: {
     docs: {
@@ -274,9 +271,9 @@ export const AllTones: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const DestructiveFlow: Story = {
+export const DestructiveFlow = meta.story({
   name: 'Composition / Destructive Flow',
   parameters: {
     docs: {
@@ -312,9 +309,9 @@ export const DestructiveFlow: Story = {
       </AlertDialog.Popup>
     </AlertDialog>
   ),
-}
+})
 
-export const CriticalWarning: Story = {
+export const CriticalWarning = meta.story({
   name: 'Composition / Critical Warning',
   parameters: {
     docs: {
@@ -351,4 +348,4 @@ export const CriticalWarning: Story = {
       </AlertDialog.Popup>
     </AlertDialog>
   ),
-}
+})

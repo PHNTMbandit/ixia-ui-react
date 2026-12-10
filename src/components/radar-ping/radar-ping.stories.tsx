@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { RadarPing } from './radar-ping'
@@ -6,7 +6,7 @@ import { RadarPing } from './radar-ping'
 const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning'] as const,
   SIZES = ['small', 'medium', 'large'] as const
 
-export default {
+const meta = preview.meta({
   argTypes: {
     children: {
       control: 'text',
@@ -60,11 +60,9 @@ export default {
     </div>
   ),
   title: 'Components/Radar Ping',
-} satisfies Meta<typeof RadarPing>
+})
 
-type Story = StoryObj<typeof RadarPing>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -72,45 +70,45 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Brand: Story = {
+export const Brand = meta.story({
   args: { tone: 'brand' },
   name: 'Tone / Brand',
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: { tone: 'accent' },
   name: 'Tone / Accent',
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   args: { tone: 'neutral' },
   name: 'Tone / Neutral',
-}
+})
 
 // Biome-ignore lint/suspicious/noShadowRestrictedNames: story name
-export const Error: Story = {
+export const Error = meta.story({
   args: { tone: 'error' },
   name: 'Tone / Error',
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   args: { tone: 'info' },
   name: 'Tone / Info',
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   args: { tone: 'success' },
   name: 'Tone / Success',
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: { tone: 'warning' },
   name: 'Tone / Warning',
-}
+})
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   name: 'Composition / All Tones',
   parameters: {
     docs: {
@@ -134,9 +132,9 @@ export const AllTones: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   name: 'Composition / All Sizes',
   parameters: {
     docs: {
@@ -160,9 +158,9 @@ export const AllSizes: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const WithCount: Story = {
+export const WithCount = meta.story({
   name: 'Composition / With Count',
   parameters: {
     docs: {
@@ -188,9 +186,9 @@ export const WithCount: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const StaticDot: Story = {
+export const StaticDot = meta.story({
   args: {
     hidePing: true,
   },
@@ -202,4 +200,4 @@ export const StaticDot: Story = {
       },
     },
   },
-}
+})

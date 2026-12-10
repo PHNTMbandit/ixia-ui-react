@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Autocomplete } from '../../../src/components/autocomplete'
 import type { AutocompleteGridContentProps } from '../../../src/components/autocomplete'
@@ -8,9 +9,7 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Autocomplete' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Autocomplete' })
 
 const options = ['Apple', 'Banana', 'Cherry']
 const symbols = ['★', '♥', '◆', '●', '▲']
@@ -47,7 +46,7 @@ function Open({
   )
 }
 
-export const InputGroupInput: Story = {
+export const InputGroupInput = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Input Group Input',
@@ -75,9 +74,9 @@ export const InputGroupInput: Story = {
       )}
     />
   ),
-}
+})
 
-export const InputGroupAddon: Story = {
+export const InputGroupAddon = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Input Group Addon',
@@ -97,9 +96,9 @@ export const InputGroupAddon: Story = {
       </div>
     </Autocomplete.InputGroupAddon>
   ),
-}
+})
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Trigger',
@@ -131,9 +130,9 @@ export const Trigger: Story = {
       </div>
     </Autocomplete>
   ),
-}
+})
 
-export const Item: Story = {
+export const Item = meta.story({
   parameters: {
     figma: {
       ...highlight,
@@ -157,7 +156,7 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
 function gridRef(node: HTMLDivElement | null, index?: number) {
   node?.querySelector('input')?.setAttribute('aria-label', 'Search symbols')
@@ -182,7 +181,7 @@ function Grid({ children }: { children: ReactNode }) {
   )
 }
 
-export const GridItem: Story = {
+export const GridItem = meta.story({
   parameters: {
     figma: {
       ...highlight,
@@ -212,9 +211,9 @@ export const GridItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const GroupLabel: Story = {
+export const GroupLabel = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Group Label',
@@ -233,9 +232,9 @@ export const GroupLabel: Story = {
       </Autocomplete.Group>
     </Open>
   ),
-}
+})
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Empty',
@@ -256,9 +255,9 @@ export const Empty: Story = {
       }
     />
   ),
-}
+})
 
-export const Status: Story = {
+export const Status = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Status',
@@ -279,7 +278,7 @@ export const Status: Story = {
       }
     />
   ),
-}
+})
 
 function InputParts({ size = 'medium' }: { size?: string }) {
   return (
@@ -299,7 +298,7 @@ function InputParts({ size = 'medium' }: { size?: string }) {
   )
 }
 
-export const InputGroup: Story = {
+export const InputGroup = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Input Group',
@@ -337,7 +336,7 @@ export const InputGroup: Story = {
       )}
     />
   ),
-}
+})
 
 function Options() {
   return (
@@ -355,7 +354,7 @@ function Options() {
   )
 }
 
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Group',
@@ -384,7 +383,7 @@ export const Group: Story = {
       </Autocomplete.Group>
     </Open>
   ),
-}
+})
 
 function Cells() {
   return (
@@ -403,7 +402,7 @@ function Cells() {
   )
 }
 
-export const Row: Story = {
+export const Row = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Row',
@@ -430,7 +429,7 @@ export const Row: Story = {
       </div>
     </Grid>
   ),
-}
+})
 
 function ResultGroup() {
   return (
@@ -464,7 +463,7 @@ function Results({ state }: { state?: string }) {
   )
 }
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Content',
@@ -506,9 +505,9 @@ export const Content: Story = {
       )}
     />
   ),
-}
+})
 
-export const GridContent: Story = {
+export const GridContent = meta.story({
   parameters: {
     figma: {
       component: 'Autocomplete/Grid Content',
@@ -563,9 +562,9 @@ export const GridContent: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Autocomplete',
   parameters: {
     figma: {
@@ -609,4 +608,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

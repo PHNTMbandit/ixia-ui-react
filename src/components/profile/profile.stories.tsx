@@ -1,12 +1,13 @@
 import { CaretUpDownIcon, CheckIcon, SealCheckIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '../avatar'
 import { Button } from '../button'
 import { Popover, PopoverDescription, PopoverPanel, PopoverTitle, PopoverTrigger } from '../popover'
 import { Profile } from './index'
 
-export default {
+const meta = preview.meta({
   component: Profile,
   parameters: {
     docs: {
@@ -30,11 +31,9 @@ export default {
     </Profile>
   ),
   title: 'Components/Profile',
-} satisfies Meta<typeof Profile>
+})
 
-type Story = StoryObj<typeof Profile>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -43,13 +42,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'State / Default',
-}
+})
 
-export const WithoutImage: Story = {
+export const WithoutImage = meta.story({
   name: 'State / Fallback Initials',
   parameters: {
     docs: {
@@ -69,9 +68,9 @@ export const WithoutImage: Story = {
       </Profile.Content>
     </Profile>
   ),
-}
+})
 
-export const WithBadgeDot: Story = {
+export const WithBadgeDot = meta.story({
   name: 'Badge / Dot',
   parameters: {
     docs: {
@@ -93,9 +92,9 @@ export const WithBadgeDot: Story = {
       </Profile.Content>
     </Profile>
   ),
-}
+})
 
-export const WithBadgeIcon: Story = {
+export const WithBadgeIcon = meta.story({
   name: 'Badge / Icon',
   parameters: {
     docs: {
@@ -119,9 +118,9 @@ export const WithBadgeIcon: Story = {
       </Profile.Content>
     </Profile>
   ),
-}
+})
 
-export const AsButton: Story = {
+export const AsButton = meta.story({
   name: 'Composition / In Popover Trigger',
   render: (args) => (
     <Popover>
@@ -151,9 +150,9 @@ export const AsButton: Story = {
       </PopoverPanel>
     </Popover>
   ),
-}
+})
 
-export const VerifiedAccount: Story = {
+export const VerifiedAccount = meta.story({
   name: 'Composition / Verified Account',
   render: (args) => (
     <Profile {...args}>
@@ -173,4 +172,4 @@ export const VerifiedAccount: Story = {
       </Profile.Content>
     </Profile>
   ),
-}
+})

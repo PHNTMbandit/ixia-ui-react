@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -9,13 +10,10 @@ import { Menu } from '../../../src/components/menu'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Menu',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 // Parts only render inside an open menu; each one gets its own trigger so popups do not overlap.
 function Open({ children, height = 120 }: { children: ReactNode; height?: number }) {
@@ -56,7 +54,7 @@ function Shortcut({ keys, visible }: { keys: string[]; visible: boolean }) {
   )
 }
 
-export const Item: Story = {
+export const Item = meta.story({
   name: 'Menu / Item',
   parameters: {
     figma: {
@@ -94,14 +92,14 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
 // Base UI only mounts the indicator while checked; the Checked boolean toggles its layer instead.
 const indicator = [
   { attrs: { show: 'checked=true' }, selector: '[data-figma-target] > :last-child' },
 ]
 
-export const CheckboxItem: Story = {
+export const CheckboxItem = meta.story({
   name: 'Menu / Checkbox Item',
   parameters: {
     figma: {
@@ -133,9 +131,9 @@ export const CheckboxItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const RadioItem: Story = {
+export const RadioItem = meta.story({
   name: 'Menu / Radio Item',
   parameters: {
     figma: {
@@ -169,9 +167,9 @@ export const RadioItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const SubmenuTrigger: Story = {
+export const SubmenuTrigger = meta.story({
   name: 'Menu / Submenu Trigger',
   parameters: {
     figma: {
@@ -210,9 +208,9 @@ export const SubmenuTrigger: Story = {
       )}
     />
   ),
-}
+})
 
-export const GroupLabel: Story = {
+export const GroupLabel = meta.story({
   name: 'Menu / Group Label',
   parameters: {
     figma: {
@@ -238,13 +236,13 @@ export const GroupLabel: Story = {
       )}
     />
   ),
-}
+})
 
 // Menu.Separator's margins are captured as padding on a wrapper, so the part fills a slot
 // without an extra offset frame around it.
 const separatorBox = { padding: 'var(--spacing-3xs) var(--spacing-2xs)' }
 
-export const Separator: Story = {
+export const Separator = meta.story({
   name: 'Menu / Separator',
   parameters: {
     figma: {
@@ -266,7 +264,7 @@ export const Separator: Story = {
       )}
     />
   ),
-}
+})
 
 const action = (label: string, icon: IconName, keys?: string[], tone = 'neutral') => (
   <Menu.Item {...part('Menu/Item', { State: 'Default', tone })} tone={tone as 'neutral'}>
@@ -276,7 +274,7 @@ const action = (label: string, icon: IconName, keys?: string[], tone = 'neutral'
   </Menu.Item>
 )
 
-export const Popup: Story = {
+export const Popup = meta.story({
   name: 'Menu / Popup',
   parameters: {
     figma: {
@@ -336,4 +334,4 @@ export const Popup: Story = {
       </div>
     </Open>
   ),
-}
+})

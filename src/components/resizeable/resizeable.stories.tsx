@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-
+import preview from '#.storybook/preview'
 import { cn } from '@/utils/cn'
 
 import { ResizeableHandle } from './resizeable-handle'
@@ -40,7 +39,7 @@ const ORIENTATIONS = ['horizontal', 'vertical'] as const,
     </ResizeablePanelGroup>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: { type: 'select' },
@@ -70,22 +69,20 @@ export default {
     ResizeablePanel,
   },
   title: 'Components/Resizeable',
-} satisfies Meta<typeof ResizeablePanelGroup>
+})
 
-type Story = StoryObj<typeof ResizeablePanelGroup>
-
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   name: 'Orientation / Horizontal',
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     orientation: 'vertical',
   },
   name: 'Orientation / Vertical',
-}
+})
 
-export const WithHandle: Story = {
+export const WithHandle = meta.story({
   name: 'Handle / With Grip',
   parameters: {
     docs: {
@@ -95,9 +92,9 @@ export const WithHandle: Story = {
     },
   },
   render: (args) => <ThreePanelTemplate orientation={args.orientation} withHandle />,
-}
+})
 
-export const Mixed: Story = {
+export const Mixed = meta.story({
   name: 'Composition / Nested Layout',
   render: () => (
     <ResizeablePanelGroup
@@ -127,9 +124,9 @@ export const Mixed: Story = {
       </ResizeablePanel>
     </ResizeablePanelGroup>
   ),
-}
+})
 
-export const WorkspaceExample: Story = {
+export const WorkspaceExample = meta.story({
   name: 'Composition / Workspace Example',
   parameters: {
     docs: {
@@ -157,4 +154,4 @@ export const WorkspaceExample: Story = {
       </ResizeablePanel>
     </ResizeablePanelGroup>
   ),
-}
+})

@@ -7,8 +7,9 @@ import {
   PlusIcon,
   WarningIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Avatar } from './index'
@@ -20,6 +21,7 @@ const SIZES = ['small', 'medium', 'large'] as const,
 type AvatarSize = (typeof SIZES)[number]
 type BadgeTone = (typeof TONES)[number]
 type BadgePosition = (typeof POSITIONS)[number]
+type BadgeArgs = { position: BadgePosition; tone: BadgeTone }
 
 const SAMPLE_USERS = [
     {
@@ -76,7 +78,7 @@ const SAMPLE_USERS = [
     </Avatar>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     size: {
       control: { type: 'select' },
@@ -112,11 +114,9 @@ export default {
     AvatarImage: Avatar.Image,
   },
   title: 'Components/Avatar',
-} satisfies Meta<typeof Avatar>
+})
 
-type Story = StoryObj<typeof Avatar>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -125,9 +125,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Small: Story = {
+export const Small = meta.story({
   args: {
     size: 'small',
   },
@@ -139,9 +139,9 @@ export const Small: Story = {
       },
     },
   },
-}
+})
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: 'medium',
   },
@@ -153,8 +153,8 @@ export const Medium: Story = {
       },
     },
   },
-}
-export const Large: Story = {
+})
+export const Large = meta.story({
   args: {
     size: 'large',
   },
@@ -166,9 +166,9 @@ export const Large: Story = {
       },
     },
   },
-}
+})
 
-export const WithFallback: Story = {
+export const WithFallback = meta.story({
   name: 'State / Fallback',
   parameters: {
     docs: {
@@ -178,7 +178,7 @@ export const WithFallback: Story = {
     },
   },
   render: (args) => <AvatarTemplate size={args.size as AvatarSize} withFallback />,
-}
+})
 
 const largeImage = (cacheBuster: number) => `https://picsum.photos/2400/2400?v=${cacheBuster}`,
   SkeletonLoadingTemplate = ({ size = 'large' }: { size?: AvatarSize }) => {
@@ -203,7 +203,7 @@ const largeImage = (cacheBuster: number) => `https://picsum.photos/2400/2400?v=$
     )
   }
 
-export const SkeletonLoading: Story = {
+export const SkeletonLoading = meta.story({
   name: 'State / Skeleton Loading',
   parameters: {
     docs: {
@@ -214,11 +214,9 @@ export const SkeletonLoading: Story = {
     },
   },
   render: (args) => <SkeletonLoadingTemplate size={(args.size as AvatarSize) ?? 'large'} />,
-}
+})
 
-type BadgeStory = StoryObj<typeof Avatar.Badge>
-
-export const Badge: BadgeStory = {
+export const Badge = meta.type<{ args: BadgeArgs }>().story({
   argTypes: {
     position: {
       control: { type: 'select' },
@@ -249,9 +247,9 @@ export const Badge: BadgeStory = {
       showBadge
     />
   ),
-}
+})
 
-export const BadgeWithIcon: BadgeStory = {
+export const BadgeWithIcon = meta.type<{ args: BadgeArgs }>().story({
   argTypes: {
     position: {
       control: { type: 'select' },
@@ -282,9 +280,9 @@ export const BadgeWithIcon: BadgeStory = {
       </Avatar.Badge>
     </Avatar>
   ),
-}
+})
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   name: 'Composition / All Sizes',
   parameters: {
     docs: {
@@ -303,9 +301,9 @@ export const AllSizes: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const AllBadgeTones: BadgeStory = {
+export const AllBadgeTones = meta.story({
   name: 'Composition / Badge Tones',
   parameters: {
     docs: {
@@ -325,9 +323,9 @@ export const AllBadgeTones: BadgeStory = {
       ))}
     </div>
   ),
-}
+})
 
-export const BadgePositions: BadgeStory = {
+export const BadgePositions = meta.story({
   name: 'Composition / Badge Positions',
   parameters: {
     docs: {
@@ -346,9 +344,9 @@ export const BadgePositions: BadgeStory = {
       ))}
     </div>
   ),
-}
+})
 
-export const TeamStack: Story = {
+export const TeamStack = meta.story({
   name: 'Composition / Team Stack',
   parameters: {
     docs: {
@@ -374,4 +372,4 @@ export const TeamStack: Story = {
       </div>
     </div>
   ),
-}
+})

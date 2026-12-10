@@ -7,8 +7,9 @@ import {
   ScissorsIcon,
   TrashIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Kbd } from '../kbd'
@@ -42,7 +43,7 @@ const BasicActionMenu = () => (
   </Menu>
 )
 
-export default {
+const meta = preview.meta({
   component: Menu,
   parameters: {
     docs: {
@@ -68,11 +69,9 @@ export default {
     MenuTrigger: Menu.Trigger,
   },
   title: 'Components/Menu',
-} satisfies Meta<typeof Menu>
+})
 
-type Story = StoryObj<typeof Menu>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -82,13 +81,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Composition / Action Menu',
-}
+})
 
-export const CheckboxItems: Story = {
+export const CheckboxItems = meta.story({
   name: 'Composition / Checkbox Items',
   parameters: {
     docs: {
@@ -135,9 +134,9 @@ export const CheckboxItems: Story = {
       </Menu>
     )
   },
-}
+})
 
-export const RadioItems: Story = {
+export const RadioItems = meta.story({
   name: 'Composition / Radio Items',
   parameters: {
     docs: {
@@ -164,9 +163,9 @@ export const RadioItems: Story = {
       </Menu>
     )
   },
-}
+})
 
-export const GroupLabels: Story = {
+export const GroupLabels = meta.story({
   name: 'Composition / Grouped Sections',
   parameters: {
     docs: {
@@ -195,9 +194,9 @@ export const GroupLabels: Story = {
       </Menu.Popup>
     </Menu>
   ),
-}
+})
 
-export const Submenus: Story = {
+export const Submenus = meta.story({
   name: 'Composition / Submenus',
   parameters: {
     docs: {
@@ -226,9 +225,9 @@ export const Submenus: Story = {
       </Menu.Popup>
     </Menu>
   ),
-}
+})
 
-export const Shortcuts: Story = {
+export const Shortcuts = meta.story({
   name: 'Composition / Shortcuts',
   parameters: {
     docs: {
@@ -280,9 +279,9 @@ export const Shortcuts: Story = {
       </Menu.Popup>
     </Menu>
   ),
-}
+})
 
-export const DestructiveAction: Story = {
+export const DestructiveAction = meta.story({
   name: 'State / Destructive Action',
   parameters: {
     docs: {
@@ -309,4 +308,4 @@ export const DestructiveAction: Story = {
       </Menu.Popup>
     </Menu>
   ),
-}
+})

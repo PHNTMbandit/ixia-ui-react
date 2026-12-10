@@ -1,7 +1,9 @@
 import { MagnifyingGlassIcon, SpinnerGapIcon, TagIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { expect, userEvent, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { useFilter } from './autocomplete.types'
@@ -343,7 +345,7 @@ const AsyncLoadingTemplate = () => {
   )
 }
 
-export default {
+const meta = preview.meta({
   argTypes: {
     autoHighlight: {
       control: { type: 'select' },
@@ -436,9 +438,7 @@ export default {
     Trigger: Autocomplete.Trigger,
   },
   title: 'Components/Autocomplete',
-} satisfies Meta<typeof Autocomplete>
-
-type Story = StoryObj<typeof Autocomplete>
+})
 type VariantStory = StoryObj<{ variant: AutocompleteInputVariant }>
 type GridVariantStory = StoryObj<{ variant?: AutocompleteInputVariant }>
 
@@ -494,7 +494,7 @@ async function expectVariantSurface(input: HTMLElement, variant: AutocompleteInp
   }
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -504,40 +504,42 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const VariantPlayground: VariantStory = {
-  ...variantExample,
-  args: {
-    variant: 'primary',
-  },
-  argTypes: variantArgTypes,
-  name: 'Variant / Playground',
-}
+export const VariantPlayground = meta
+  .type<{ args: { variant: AutocompleteInputVariant } }>()
+  .story({
+    ...variantExample,
+    args: {
+      variant: 'primary',
+    },
+    argTypes: variantArgTypes,
+    name: 'Variant / Playground',
+  })
 
-export const Primary: VariantStory = {
+export const Primary = meta.type<{ args: { variant: AutocompleteInputVariant } }>().story({
   ...variantExample,
   args: { variant: 'primary' },
   name: 'Variant / Primary',
-}
+})
 
-export const Secondary: VariantStory = {
+export const Secondary = meta.type<{ args: { variant: AutocompleteInputVariant } }>().story({
   ...variantExample,
   args: { variant: 'secondary' },
   name: 'Variant / Secondary',
-}
+})
 
-export const Ghost: VariantStory = {
+export const Ghost = meta.type<{ args: { variant: AutocompleteInputVariant } }>().story({
   ...variantExample,
   args: { variant: 'ghost' },
   name: 'Variant / Ghost',
-}
+})
 
-export const Outline: VariantStory = {
+export const Outline = meta.type<{ args: { variant: AutocompleteInputVariant } }>().story({
   ...variantExample,
   args: { variant: 'outline' },
   name: 'Variant / Outline',
-}
+})
 
 const gridVariantExample = {
   render: ({ variant }) => (
@@ -580,37 +582,37 @@ const gridVariantExample = {
   },
 } satisfies Pick<GridVariantStory, 'play' | 'render'>
 
-export const GridVariant: GridVariantStory = {
+export const GridVariant = meta.type<{ args: { variant?: AutocompleteInputVariant } }>().story({
   ...gridVariantExample,
   argTypes: variantArgTypes,
   name: 'Grid Variant / Playground',
-}
+})
 
-export const GridPrimary: GridVariantStory = {
+export const GridPrimary = meta.type<{ args: { variant?: AutocompleteInputVariant } }>().story({
   ...gridVariantExample,
   args: { variant: 'primary' },
   name: 'Grid Variant / Primary',
-}
+})
 
-export const GridSecondary: GridVariantStory = {
+export const GridSecondary = meta.type<{ args: { variant?: AutocompleteInputVariant } }>().story({
   ...gridVariantExample,
   args: { variant: 'secondary' },
   name: 'Grid Variant / Secondary',
-}
+})
 
-export const GridGhost: GridVariantStory = {
+export const GridGhost = meta.type<{ args: { variant?: AutocompleteInputVariant } }>().story({
   ...gridVariantExample,
   args: { variant: 'ghost' },
   name: 'Grid Variant / Ghost',
-}
+})
 
-export const GridOutline: GridVariantStory = {
+export const GridOutline = meta.type<{ args: { variant?: AutocompleteInputVariant } }>().story({
   ...gridVariantExample,
   args: { variant: 'outline' },
   name: 'Grid Variant / Outline',
-}
+})
 
-export const ListMode: Story = {
+export const ListMode = meta.story({
   args: {
     mode: 'list',
   },
@@ -656,9 +658,9 @@ export const ListMode: Story = {
     await userEvent.keyboard('{ArrowDown}{Enter}')
     await expect(input).toHaveValue('feature')
   },
-}
+})
 
-export const InlineMode: Story = {
+export const InlineMode = meta.story({
   args: {
     mode: 'inline',
   },
@@ -671,9 +673,9 @@ export const InlineMode: Story = {
       },
     },
   },
-}
+})
 
-export const BothMode: Story = {
+export const BothMode = meta.story({
   args: {
     mode: 'both',
   },
@@ -685,9 +687,9 @@ export const BothMode: Story = {
       },
     },
   },
-}
+})
 
-export const AutoHighlight: Story = {
+export const AutoHighlight = meta.story({
   args: {
     autoHighlight: true,
   },
@@ -699,9 +701,9 @@ export const AutoHighlight: Story = {
       },
     },
   },
-}
+})
 
-export const HoverHighlight: Story = {
+export const HoverHighlight = meta.story({
   args: {
     highlightItemOnHover: true,
   },
@@ -713,9 +715,9 @@ export const HoverHighlight: Story = {
       },
     },
   },
-}
+})
 
-export const GroupedResults: Story = {
+export const GroupedResults = meta.story({
   name: 'Composition / Grouped Results',
   parameters: {
     docs: {
@@ -726,9 +728,9 @@ export const GroupedResults: Story = {
     },
   },
   render: () => <GroupedAutocompleteTemplate mode="both" />,
-}
+})
 
-export const SecondaryInputSurface: Story = {
+export const SecondaryInputSurface = meta.story({
   name: 'Composition / Secondary Surface',
   parameters: {
     docs: {
@@ -739,9 +741,9 @@ export const SecondaryInputSurface: Story = {
     },
   },
   render: () => <ListAutocompleteTemplate mode="list" variant="secondary" />,
-}
+})
 
-export const AsyncLoadingState: Story = {
+export const AsyncLoadingState = meta.story({
   name: 'State / Async Loading',
   parameters: {
     docs: {
@@ -752,4 +754,4 @@ export const AsyncLoadingState: Story = {
     },
   },
   render: () => <AsyncLoadingTemplate />,
-}
+})

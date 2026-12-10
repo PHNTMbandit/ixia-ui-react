@@ -1,6 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Input } from '../input'
 import { InputOTP } from './index'
@@ -30,7 +32,7 @@ import { InputOTP } from './index'
  * - Add `aria-label` to remaining inputs (e.g., "Character 2 of 6")
  * - Use `aria-describedby` when helper text should be announced
  */
-export default {
+const meta = preview.meta({
   argTypes: {
     autoSubmit: {
       control: 'boolean',
@@ -123,7 +125,7 @@ export default {
   ),
   subcomponents: { InputOTPSlot: InputOTP.Slot, InputOtpSeparator: InputOTP.Separator },
   title: 'Components/Input OTP',
-} satisfies Meta<typeof InputOTP>
+})
 
 type Story = StoryObj<typeof InputOTP>
 
@@ -131,7 +133,7 @@ type Story = StoryObj<typeof InputOTP>
 // PLAYGROUND
 // =============================================================================
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -139,13 +141,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
 // =============================================================================
 // USAGE
 // =============================================================================
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     length: 6,
   },
@@ -158,13 +160,13 @@ export const Default: Story = {
       },
     },
   },
-}
+})
 
 // =============================================================================
 // LENGTH
 // =============================================================================
 
-export const FourDigits: Story = {
+export const FourDigits = meta.story({
   args: {
     length: 4,
   },
@@ -184,7 +186,7 @@ export const FourDigits: Story = {
       <InputOTP.Slot aria-label="Character 4 of 4" />
     </InputOTP>
   ),
-}
+})
 
 const variantExample = {
   decorators: [
@@ -221,7 +223,7 @@ const variantExample = {
   },
 } satisfies Pick<Story, 'decorators' | 'play'>
 
-export const Primary: Story = {
+export const Primary = meta.story({
   ...variantExample,
   args: {
     variant: 'primary',
@@ -234,33 +236,33 @@ export const Primary: Story = {
       },
     },
   },
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   ...variantExample,
   args: {
     variant: 'secondary',
   },
   name: 'Variant / Secondary',
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   ...variantExample,
   args: {
     variant: 'ghost',
   },
   name: 'Variant / Ghost',
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   ...variantExample,
   args: {
     variant: 'outline',
   },
   name: 'Variant / Outline',
-}
+})
 
-export const SixDigits: Story = {
+export const SixDigits = meta.story({
   args: {
     length: 6,
   },
@@ -272,9 +274,9 @@ export const SixDigits: Story = {
       },
     },
   },
-}
+})
 
-export const EightDigits: Story = {
+export const EightDigits = meta.story({
   args: {
     length: 8,
   },
@@ -299,13 +301,13 @@ export const EightDigits: Story = {
       <InputOTP.Slot aria-label="Character 8 of 8" />
     </InputOTP>
   ),
-}
+})
 
 // =============================================================================
 // VALIDATION TYPE
 // =============================================================================
 
-export const Numeric: Story = {
+export const Numeric = meta.story({
   args: {
     length: 6,
     validationType: 'numeric',
@@ -318,9 +320,9 @@ export const Numeric: Story = {
       },
     },
   },
-}
+})
 
-export const Alphanumeric: Story = {
+export const Alphanumeric = meta.story({
   args: {
     length: 6,
     validationType: 'alphanumeric',
@@ -334,13 +336,13 @@ export const Alphanumeric: Story = {
       },
     },
   },
-}
+})
 
 // =============================================================================
 // GROUPED LAYOUTS
 // =============================================================================
 
-export const GroupedThreeThree: Story = {
+export const GroupedThreeThree = meta.story({
   args: {
     length: 6,
   },
@@ -364,9 +366,9 @@ export const GroupedThreeThree: Story = {
       <InputOTP.Slot aria-label="Character 6 of 6" />
     </InputOTP>
   ),
-}
+})
 
-export const GroupedTwoTwoTwo: Story = {
+export const GroupedTwoTwoTwo = meta.story({
   args: {
     length: 6,
   },
@@ -390,13 +392,13 @@ export const GroupedTwoTwoTwo: Story = {
       <InputOTP.Slot aria-label="Character 6 of 6" />
     </InputOTP>
   ),
-}
+})
 
 // =============================================================================
 // MASKED
 // =============================================================================
 
-export const Masked: Story = {
+export const Masked = meta.story({
   args: {
     length: 6,
     mask: true,
@@ -410,13 +412,13 @@ export const Masked: Story = {
       },
     },
   },
-}
+})
 
 // =============================================================================
 // STATES
 // =============================================================================
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     length: 6,
@@ -430,9 +432,9 @@ export const Disabled: Story = {
       },
     },
   },
-}
+})
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: {
     length: 6,
     readOnly: true,
@@ -446,13 +448,13 @@ export const ReadOnly: Story = {
       },
     },
   },
-}
+})
 
 // =============================================================================
 // CALLBACKS
 // =============================================================================
 
-export const OnValueComplete: Story = {
+export const OnValueComplete = meta.story({
   args: {
     length: 6,
   },
@@ -486,9 +488,9 @@ export const OnValueComplete: Story = {
       </div>
     )
   },
-}
+})
 
-export const ControlledValue: Story = {
+export const ControlledValue = meta.story({
   args: {
     length: 6,
   },
@@ -531,13 +533,13 @@ export const ControlledValue: Story = {
       </div>
     )
   },
-}
+})
 
 // =============================================================================
 // COMPOSITION
 // =============================================================================
 
-export const VerificationForm: Story = {
+export const VerificationForm = meta.story({
   args: {
     length: 6,
   },
@@ -569,9 +571,9 @@ export const VerificationForm: Story = {
       </p>
     </div>
   ),
-}
+})
 
-export const RecoveryCode: Story = {
+export const RecoveryCode = meta.story({
   args: {
     length: 8,
     validationType: 'alphanumeric',
@@ -605,9 +607,9 @@ export const RecoveryCode: Story = {
       </p>
     </div>
   ),
-}
+})
 
-export const SecureAccessCode: Story = {
+export const SecureAccessCode = meta.story({
   args: {
     length: 6,
     mask: true,
@@ -639,4 +641,4 @@ export const SecureAccessCode: Story = {
       </p>
     </div>
   ),
-}
+})

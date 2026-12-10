@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -7,13 +7,11 @@ import { Profile } from '../../../src/components/profile'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Profile' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Profile' })
 const base = { group: 'Profile' }
 const action = { State: 'Default', size: 'medium', tone: 'neutral', variant: 'ghost' }
 
-export const Name: Story = {
+export const Name = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -33,8 +31,8 @@ export const Name: Story = {
       )}
     />
   ),
-}
-export const Subname: Story = {
+})
+export const Subname = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -53,7 +51,7 @@ export const Subname: Story = {
       )}
     />
   ),
-}
+})
 
 function Details() {
   return (
@@ -73,7 +71,7 @@ function Details() {
   )
 }
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -100,8 +98,8 @@ export const Content: Story = {
       )}
     />
   ),
-}
-export const Action: Story = {
+})
+export const Action = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -134,8 +132,8 @@ export const Action: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Profile',
   parameters: {
     figma: {
@@ -185,4 +183,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { Toggle } from '../../../src/components/toggle'
@@ -6,13 +6,10 @@ import { ToggleGroup } from '../../../src/components/toggle-group'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Toggle',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const cva = {
   axes: ['tone', 'size'],
@@ -33,7 +30,7 @@ const toggleProps = (combo: Combo) => ({
   tone: combo.tone as 'brand',
 })
 
-export const ToggleSet: Story = {
+export const ToggleSet = meta.story({
   name: 'Toggle',
   parameters: {
     figma: {
@@ -61,9 +58,9 @@ export const ToggleSet: Story = {
       )}
     />
   ),
-}
+})
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   name: 'Toggle / Icon only',
   parameters: {
     figma: {
@@ -92,7 +89,7 @@ export const IconOnly: Story = {
       )}
     />
   ),
-}
+})
 
 const iconSize = { large: 'iconLarge', medium: 'iconMedium', small: 'iconSmall' } as Record<
   string,
@@ -100,7 +97,7 @@ const iconSize = { large: 'iconLarge', medium: 'iconMedium', small: 'iconSmall' 
 >
 const groupIcons = ['layers', 'filter', 'search'] as const
 
-export const Group: Story = {
+export const Group = meta.story({
   name: 'Toggle Group',
   parameters: {
     figma: {
@@ -155,4 +152,4 @@ export const Group: Story = {
       )}
     />
   ),
-}
+})

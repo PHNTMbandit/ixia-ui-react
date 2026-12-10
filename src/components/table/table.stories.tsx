@@ -11,10 +11,11 @@ import {
   TableIcon,
   TrashIcon,
 } from '@phosphor-icons/react'
-import type { StoryObj } from '@storybook/react-vite'
 import { useCreateAtom, useSelector } from '@tanstack/react-store'
 import React from 'react'
 import { expect, screen, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Avatar, AvatarFallback, AvatarImage } from '../avatar'
 import { Badge } from '../badge'
@@ -24,7 +25,7 @@ import { IconContainer } from '../icon-container'
 import { createAppColumnHelper, useAppTable } from './table-context'
 import type { TableDataset } from './table.types'
 
-export default {
+const meta = preview.meta({
   parameters: {
     docs: {
       description: {
@@ -67,7 +68,7 @@ export default {
     layout: 'padded',
   },
   title: 'Components/Table',
-}
+})
 
 const SEED = 20_261_021,
   REFERENCE_DATE = new Date('2026-10-21T12:00:00.000Z'),
@@ -334,7 +335,7 @@ const PERSON_LABELS_EN: PersonLabels = {
     }),
   ])
 
-export const Playground: StoryObj = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -422,9 +423,9 @@ export const Playground: StoryObj = {
     await expect(await screen.findByRole('menu')).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
   },
-}
+})
 
-export const BasicList: StoryObj = {
+export const BasicList = meta.story({
   name: 'Basic list',
   parameters: {
     docs: {
@@ -468,9 +469,9 @@ export const BasicList: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const Ghost: StoryObj = {
+export const Ghost = meta.story({
   name: 'Ghost',
   parameters: {
     docs: {
@@ -545,9 +546,9 @@ export const Ghost: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const TopAndBottomBars: StoryObj = {
+export const TopAndBottomBars = meta.story({
   name: 'Top and bottom bars',
   parameters: {
     docs: {
@@ -617,9 +618,9 @@ export const TopAndBottomBars: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const RowSelection: StoryObj = {
+export const RowSelection = meta.story({
   name: 'Row selection',
   parameters: {
     docs: {
@@ -676,9 +677,9 @@ export const RowSelection: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const Filtering: StoryObj = {
+export const Filtering = meta.story({
   name: 'Filtering',
   parameters: {
     docs: {
@@ -732,9 +733,9 @@ export const Filtering: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const Sorting: StoryObj = {
+export const Sorting = meta.story({
   name: 'Sorting',
   parameters: {
     docs: {
@@ -788,9 +789,9 @@ export const Sorting: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const ColumnVisibility: StoryObj = {
+export const ColumnVisibility = meta.story({
   name: 'Column visibility',
   parameters: {
     docs: {
@@ -839,9 +840,9 @@ export const ColumnVisibility: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const Pagination: StoryObj = {
+export const Pagination = meta.story({
   name: 'Pagination',
   parameters: {
     docs: {
@@ -886,9 +887,9 @@ export const Pagination: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const WithoutDividers: StoryObj = {
+export const WithoutDividers = meta.story({
   name: 'Without dividers',
   parameters: {
     docs: {
@@ -924,9 +925,9 @@ export const WithoutDividers: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const EmptyState: StoryObj = {
+export const EmptyState = meta.story({
   name: 'Empty state',
   parameters: {
     docs: {
@@ -974,9 +975,9 @@ export const EmptyState: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const NoResults: StoryObj = {
+export const NoResults = meta.story({
   name: 'No results',
   parameters: {
     docs: {
@@ -1040,9 +1041,9 @@ export const NoResults: StoryObj = {
     await expect(canvas.getByPlaceholderText('Search orders...')).toHaveValue('')
     await expect(canvas.getByText('ORD-1001')).toBeVisible()
   },
-}
+})
 
-export const GridView: StoryObj = {
+export const GridView = meta.story({
   name: 'Grid view',
   parameters: {
     docs: {
@@ -1185,7 +1186,7 @@ export const GridView: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
 const TRANSACTIONS: Transaction[] = [
     {
@@ -1227,7 +1228,7 @@ const TRANSACTIONS: Transaction[] = [
   formatUsd = (value: number): string =>
     new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(value)
 
-export const FinanceLedger: StoryObj = {
+export const FinanceLedger = meta.story({
   name: 'Finance ledger',
   parameters: {
     docs: {
@@ -1295,7 +1296,7 @@ export const FinanceLedger: StoryObj = {
     await userEvent.type(canvas.getByPlaceholderText('Search transactions...'), 'Rent')
     await expect(await canvas.findByTestId('transactions-total')).toHaveTextContent('-$1,250.75')
   },
-}
+})
 
 const CELL_IMAGE = `data:image/svg+xml,${encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" rx="8" fill="#2563eb"/><text x="24" y="30" text-anchor="middle" fill="white" font-size="18">UI</text></svg>',
@@ -1351,7 +1352,7 @@ const CELL_IMAGE = `data:image/svg+xml,${encodeURIComponent(
     },
   ]
 
-export const AllCellTypes: StoryObj = {
+export const AllCellTypes = meta.story({
   name: 'All cell types',
   parameters: {
     docs: {
@@ -1496,9 +1497,9 @@ export const AllCellTypes: StoryObj = {
     await userEvent.click(alex.getByRole('checkbox'))
     await expect(alex.getByRole('checkbox')).not.toBeChecked()
   },
-}
+})
 
-export const ContentHeightRows: StoryObj = {
+export const ContentHeightRows = meta.story({
   name: 'Content height rows',
   parameters: {
     docs: {
@@ -1570,9 +1571,9 @@ export const ContentHeightRows: StoryObj = {
       container.style.height = originalContainerHeight
     }
   },
-}
+})
 
-export const Localization: StoryObj = {
+export const Localization = meta.story({
   name: 'Localization (JA)',
   parameters: {
     docs: {
@@ -1662,9 +1663,9 @@ export const Localization: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
-export const DifferentLayout: StoryObj = {
+export const DifferentLayout = meta.story({
   name: 'Different Layout',
   parameters: {
     docs: {
@@ -1734,7 +1735,7 @@ export const DifferentLayout: StoryObj = {
       </table.AppTable>
     )
   },
-}
+})
 
 const LAYOUT_CASES = [
   { id: 'inside', title: 'Everything inside the frame', topInside: true, bottomInside: true },
@@ -1816,7 +1817,7 @@ function LayoutExample({ example }: { example: (typeof LAYOUT_CASES)[number] }) 
   )
 }
 
-export const LayoutCompositions: StoryObj = {
+export const LayoutCompositions = meta.story({
   name: 'Layout / Compositions',
   parameters: {
     docs: {
@@ -1897,9 +1898,9 @@ export const LayoutCompositions: StoryObj = {
       ).toBe(framed && example.id === 'toolbar')
     }
   },
-}
+})
 
-export const SwitchDatasets: StoryObj = {
+export const SwitchDatasets = meta.story({
   name: 'Switch Datasets',
   parameters: {
     docs: {
@@ -2010,4 +2011,4 @@ export const SwitchDatasets: StoryObj = {
       'true',
     )
   },
-}
+})

@@ -1,14 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { NavigationMenu } from '../../../src/components/navigation-menu'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Navigation Menu' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Navigation Menu' })
 
 function Context({ children, open = false }: { children: ReactNode; open?: boolean }) {
   return (
@@ -21,7 +20,7 @@ function Context({ children, open = false }: { children: ReactNode; open?: boole
   )
 }
 
-export const IconSet: Story = {
+export const IconSet = meta.story({
   name: 'Icon',
   parameters: {
     figma: {
@@ -48,9 +47,9 @@ export const IconSet: Story = {
       )}
     />
   ),
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   parameters: {
     figma: {
       component: 'Navigation Menu/Link',
@@ -81,9 +80,9 @@ export const Link: Story = {
       )}
     />
   ),
-}
+})
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Navigation Menu/Trigger',
@@ -122,7 +121,7 @@ export const Trigger: Story = {
       )}
     />
   ),
-}
+})
 
 function Links() {
   return (
@@ -141,7 +140,7 @@ function Links() {
   )
 }
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       component: 'Navigation Menu/Content',
@@ -165,9 +164,9 @@ export const Content: Story = {
       </NavigationMenu.Content>
     </Context>
   ),
-}
+})
 
-export const Item: Story = {
+export const Item = meta.story({
   parameters: {
     figma: {
       component: 'Navigation Menu/Item',
@@ -205,7 +204,7 @@ export const Item: Story = {
       </NavigationMenu.List>
     </NavigationMenu>
   ),
-}
+})
 
 function Items() {
   return (
@@ -232,7 +231,7 @@ function Items() {
   )
 }
 
-export const List: Story = {
+export const List = meta.story({
   parameters: {
     figma: {
       component: 'Navigation Menu/List',
@@ -258,9 +257,9 @@ export const List: Story = {
       </div>
     </NavigationMenu>
   ),
-}
+})
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       annotate: [
@@ -298,9 +297,9 @@ export const Popup: Story = {
       <NavigationMenu.Popup data-navigation-popup="" />
     </NavigationMenu>
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Navigation Menu',
   parameters: {
     figma: {
@@ -327,4 +326,4 @@ export const Root: Story = {
       </div>
     </NavigationMenu>
   ),
-}
+})

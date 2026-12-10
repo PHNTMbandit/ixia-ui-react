@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Checkbox } from '../checkbox'
 import { Label } from '../label'
@@ -11,7 +12,7 @@ const NOTIFICATION_OPTIONS = [
   { id: 'announcements', label: 'Announcements', value: 'announcements' },
 ] as const
 
-export default {
+const meta = preview.meta({
   argTypes: {
     allValues: {
       control: 'object',
@@ -56,11 +57,9 @@ export default {
     </CheckboxGroup>
   ),
   title: 'Components/Checkbox Group',
-} satisfies Meta<typeof CheckboxGroup>
+})
 
-type Story = StoryObj<typeof CheckboxGroup>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -69,9 +68,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Elevated: Story = {
+export const Elevated = meta.story({
   name: 'Composition / Elevated Group',
   parameters: {
     docs: {
@@ -96,9 +95,9 @@ export const Elevated: Story = {
       </Label>
     </CheckboxGroup>
   ),
-}
+})
 
-export const WithElevatedSelection: Story = {
+export const WithElevatedSelection = meta.story({
   args: {
     defaultValue: ['mentions', 'announcements'],
   },
@@ -120,9 +119,9 @@ export const WithElevatedSelection: Story = {
       ))}
     </CheckboxGroup>
   ),
-}
+})
 
-export const InSurface: Story = {
+export const InSurface = meta.story({
   name: 'Composition / In Surface Group',
   parameters: {
     docs: {
@@ -147,9 +146,9 @@ export const InSurface: Story = {
       </Label>
     </CheckboxGroup>
   ),
-}
+})
 
-export const WithInSurfaceSelection: Story = {
+export const WithInSurfaceSelection = meta.story({
   args: {
     defaultValue: ['mentions', 'announcements'],
   },
@@ -171,9 +170,9 @@ export const WithInSurfaceSelection: Story = {
       ))}
     </CheckboxGroup>
   ),
-}
+})
 
-export const Nested: Story = {
+export const Nested = meta.story({
   name: 'Composition / Nested Permissions',
   parameters: {
     docs: {
@@ -261,9 +260,9 @@ export const Nested: Story = {
       </CheckboxGroup>
     )
   },
-}
+})
 
-export const ControlledExample: Story = {
+export const ControlledExample = meta.story({
   name: 'Composition / Controlled Example',
   parameters: {
     docs: {
@@ -292,4 +291,4 @@ export const ControlledExample: Story = {
       </div>
     )
   },
-}
+})

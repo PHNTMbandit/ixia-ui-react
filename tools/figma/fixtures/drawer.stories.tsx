@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Drawer } from '../../../src/components/drawer'
@@ -6,11 +6,9 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Drawer' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Drawer' })
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Trigger',
@@ -38,9 +36,9 @@ export const Trigger: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const Close: Story = {
+export const Close = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Close',
@@ -79,9 +77,9 @@ export const Close: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const Title: Story = {
+export const Title = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Title',
@@ -100,9 +98,9 @@ export const Title: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Description',
@@ -121,7 +119,7 @@ export const Description: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
 function Heading() {
   return (
@@ -141,7 +139,7 @@ function Heading() {
   )
 }
 
-export const Header: Story = {
+export const Header = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Header',
@@ -166,7 +164,7 @@ export const Header: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
 function Body() {
   return (
@@ -187,7 +185,7 @@ function Body() {
   )
 }
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       component: 'Drawer/Content',
@@ -217,7 +215,7 @@ export const Content: Story = {
       </Drawer>
     </Drawer.Provider>
   ),
-}
+})
 
 function Surface({ combo, index }: { combo: Combo; index: number }) {
   return (
@@ -246,7 +244,7 @@ const surface = {
     '<Drawer.Provider><Drawer swipeDirection="down"><Drawer.Trigger><Button>Open</Button></Drawer.Trigger><Drawer.Popup><Drawer.Content><Drawer.Header><Drawer.Title>Settings</Drawer.Title><Drawer.Close>Close</Drawer.Close></Drawer.Header><Drawer.Description>Manage project settings.</Drawer.Description></Drawer.Content></Drawer.Popup></Drawer></Drawer.Provider>',
 } satisfies Partial<FigmaSpec>
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       ...surface,
@@ -257,9 +255,9 @@ export const Popup: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(combo, index) => <Surface combo={combo} index={index} />} />,
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Drawer',
   parameters: {
     figma: {
@@ -271,4 +269,4 @@ export const Root: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(combo, index) => <Surface combo={combo} index={index} />} />,
-}
+})

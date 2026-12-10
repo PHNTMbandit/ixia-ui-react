@@ -1,7 +1,8 @@
 import { BookIcon, CaretDownIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { CSSProperties } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { NavigationMenu } from './index'
 import { navigationMenuContentLinkVariants } from './navigation-menu.types'
@@ -54,7 +55,7 @@ for (const tone of TONES) {
   interactionTheme[`--color-${tone}-container-high`] = 'rgb(184, 146, 108)'
 }
 
-export default {
+const meta = preview.meta({
   component: NavigationMenu,
   parameters: {
     docs: {
@@ -105,11 +106,9 @@ and supports \`href\`, \`active\`, \`render\` (for router links), and \`closeOnC
     NavigationMenuTrigger: NavigationMenu.Trigger,
   },
   title: 'Components/Navigation Menu',
-} as Meta<typeof NavigationMenu>
+})
 
-type Story = StoryObj<typeof NavigationMenu>
-
-export const LinkBehavior: Story = {
+export const LinkBehavior = meta.story({
   parameters: {
     docs: {
       description: {
@@ -164,9 +163,9 @@ export const LinkBehavior: Story = {
       <NavigationMenu.Popup />
     </NavigationMenu>
   ),
-}
+})
 
-export const LinkVariants: Story = {
+export const LinkVariants = meta.story({
   parameters: {
     docs: {
       description: {
@@ -256,9 +255,9 @@ export const LinkVariants: Story = {
       )}
     </div>
   ),
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   parameters: {
     docs: {
       description: {
@@ -295,9 +294,9 @@ export const Default: Story = {
       <NavigationMenu.Popup />
     </NavigationMenu>
   ),
-}
+})
 
-export const MultipleItems: Story = {
+export const MultipleItems = meta.story({
   name: 'Multiple Items',
   parameters: {
     docs: {
@@ -362,9 +361,9 @@ export const MultipleItems: Story = {
       <NavigationMenu.Popup />
     </NavigationMenu>
   ),
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       description: {
@@ -410,9 +409,9 @@ export const Sizes: Story = {
       <NavigationMenu.Popup />
     </NavigationMenu>
   ),
-}
+})
 
-export const Tones: Story = {
+export const Tones = meta.story({
   parameters: {
     docs: {
       description: {
@@ -452,9 +451,9 @@ export const Tones: Story = {
       <NavigationMenu.Popup />
     </NavigationMenu>
   ),
-}
+})
 
-export const TokenStates: Story = {
+export const TokenStates = meta.story({
   name: 'Token States',
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement)
@@ -502,4 +501,4 @@ export const TokenStates: Story = {
       ))}
     </div>
   ),
-}
+})

@@ -1,7 +1,8 @@
 import { CheckIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Fragment } from 'react'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Progress } from './index'
 
@@ -42,7 +43,7 @@ const STEP_ITEMS = [
     </Progress>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     currentIndex: {
       control: { max: 3, min: 1, step: 1, type: 'number' },
@@ -68,13 +69,9 @@ export default {
   render: (args) => <StepsTemplate currentIndex={args.currentIndex} />,
   subcomponents: { ProgressBar: Progress.Bar, ProgressIndicator: Progress.Indicator },
   title: 'Components/Progress',
-} satisfies Meta<typeof Progress>
+})
 
-type Story = StoryObj<typeof Progress>
-type IndicatorStory = StoryObj<typeof Progress.Indicator>
-type BarStory = StoryObj<typeof Progress.Bar>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   play: async ({ canvasElement }) => {
     const labels = canvasElement.querySelectorAll('[data-slot="progress-label"]')
 
@@ -110,13 +107,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'State / Numeric Steps',
-}
+})
 
-export const WithCompletionIcons: Story = {
+export const WithCompletionIcons = meta.story({
   args: {
     currentIndex: 2,
   },
@@ -130,9 +127,9 @@ export const WithCompletionIcons: Story = {
     },
   },
   render: (args) => <StepsTemplate currentIndex={args.currentIndex} withIcons />,
-}
+})
 
-export const IndicatorText: IndicatorStory = {
+export const IndicatorText = meta.story({
   name: 'Primitive / Indicator Text',
   parameters: {
     docs: {
@@ -142,9 +139,9 @@ export const IndicatorText: IndicatorStory = {
     },
   },
   render: (args) => <Progress.Indicator {...args}>1</Progress.Indicator>,
-}
+})
 
-export const IndicatorIcon: IndicatorStory = {
+export const IndicatorIcon = meta.story({
   name: 'Primitive / Indicator Icon',
   parameters: {
     docs: {
@@ -158,9 +155,9 @@ export const IndicatorIcon: IndicatorStory = {
       <CheckIcon weight="bold" />
     </Progress.Indicator>
   ),
-}
+})
 
-export const Bar: BarStory = {
+export const Bar = meta.story({
   name: 'Primitive / Bar',
   parameters: {
     docs: {
@@ -174,9 +171,9 @@ export const Bar: BarStory = {
       <Progress.Bar {...args} />
     </div>
   ),
-}
+})
 
-export const Manual: Story = {
+export const Manual = meta.story({
   name: 'State / Manual Control',
   render: (args) => (
     <Progress className="w-[300px]" {...args}>
@@ -199,4 +196,4 @@ export const Manual: Story = {
       </Progress.Indicator>
     </Progress>
   ),
-}
+})

@@ -25,7 +25,6 @@ type TableOfContentsProps = React.ComponentProps<'div'> & {
 type TableOfContentsItemProps = React.ComponentProps<'button'> &
   VariantProps<typeof tableOfContentsItemVariants> & {
     targetId: string
-    visibilityThreshold?: number
   }
 type TableOfContensIndicatorProps = React.ComponentProps<'span'>
 type TableOfContentsTitleProps = React.ComponentProps<'span'>

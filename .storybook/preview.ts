@@ -1,10 +1,11 @@
-import { withThemeByDataAttribute } from '@storybook/addon-themes'
+import addonA11y from '@storybook/addon-a11y'
+import addonDocs from '@storybook/addon-docs'
 
 import '@/styles/output.css'
+import { withThemeByDataAttribute } from '@storybook/addon-themes'
+import { definePreview } from '@storybook/react-vite'
 
-import type { Preview } from '@storybook/react-vite'
-
-const preview: Preview = {
+export default definePreview({
   decorators: [
     withThemeByDataAttribute({
       attributeName: 'data-theme',
@@ -33,6 +34,5 @@ const preview: Preview = {
     },
   },
   tags: ['autodocs'],
-}
-
-export default preview
+  addons: [addonA11y(), addonDocs()],
+})

@@ -1,13 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { Meter } from '../../../src/components/meter'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Meter' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Meter' })
 const base = { group: 'Meter' }
 const cva = { file: 'src/components/meter/meter.types.ts', name: 'meterVariants' }
 const value = (combo: Combo) => Number(combo.value ?? 50)
@@ -17,7 +15,7 @@ const track = (combo: Combo) => ({
   value: combo.value ?? '50',
 })
 
-export const Label: Story = {
+export const Label = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -39,8 +37,8 @@ export const Label: Story = {
       )}
     />
   ),
-}
-export const Value: Story = {
+})
+export const Value = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -60,8 +58,8 @@ export const Value: Story = {
       )}
     />
   ),
-}
-export const Subtitle: Story = {
+})
+export const Subtitle = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -80,8 +78,8 @@ export const Subtitle: Story = {
       )}
     />
   ),
-}
-export const Indicator: Story = {
+})
+export const Indicator = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -108,8 +106,8 @@ export const Indicator: Story = {
       )}
     />
   ),
-}
-export const Track: Story = {
+})
+export const Track = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -146,8 +144,8 @@ export const Track: Story = {
       )}
     />
   ),
-}
-export const Header: Story = {
+})
+export const Header = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -175,8 +173,8 @@ export const Header: Story = {
       )}
     />
   ),
-}
-export const Footer: Story = {
+})
+export const Footer = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -204,8 +202,8 @@ export const Footer: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Meter',
   parameters: {
     figma: {
@@ -267,4 +265,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

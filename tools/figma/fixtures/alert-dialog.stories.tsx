@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { AlertDialog } from '../../../src/components/alert-dialog'
 import { Button } from '../../../src/components/button'
@@ -6,14 +6,12 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Alert Dialog' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Alert Dialog' })
 
 const cancel = { tone: 'neutral', variant: 'outline', State: 'Default' }
 const confirm = { tone: 'brand', variant: 'fill', State: 'Default' }
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Trigger',
@@ -38,9 +36,9 @@ export const Trigger: Story = {
       </div>
     </AlertDialog>
   ),
-}
+})
 
-export const Close: Story = {
+export const Close = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Close',
@@ -62,9 +60,9 @@ export const Close: Story = {
       </div>
     </AlertDialog>
   ),
-}
+})
 
-export const Confirm: Story = {
+export const Confirm = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Confirm',
@@ -101,9 +99,9 @@ export const Confirm: Story = {
       )}
     />
   ),
-}
+})
 
-export const Title: Story = {
+export const Title = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Title',
@@ -120,9 +118,9 @@ export const Title: Story = {
       </AlertDialog.Title>
     </AlertDialog>
   ),
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Description',
@@ -139,9 +137,9 @@ export const Description: Story = {
       </AlertDialog.Description>
     </AlertDialog>
   ),
-}
+})
 
-export const IconSet: Story = {
+export const IconSet = meta.story({
   name: 'Icon',
   parameters: {
     figma: {
@@ -157,7 +155,7 @@ export const IconSet: Story = {
       <Icon name="warning" aria-hidden="true" {...swap('icon')} />
     </AlertDialog.Icon>
   ),
-}
+})
 
 function Heading() {
   return (
@@ -179,7 +177,7 @@ function Heading() {
   )
 }
 
-export const Header: Story = {
+export const Header = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Header',
@@ -202,7 +200,7 @@ export const Header: Story = {
       </AlertDialog.Header>
     </AlertDialog>
   ),
-}
+})
 
 function Actions({ tone = 'brand' }: { tone?: string }) {
   return (
@@ -217,7 +215,7 @@ function Actions({ tone = 'brand' }: { tone?: string }) {
   )
 }
 
-export const Footer: Story = {
+export const Footer = meta.story({
   parameters: {
     figma: {
       component: 'Alert Dialog/Footer',
@@ -240,7 +238,7 @@ export const Footer: Story = {
       </AlertDialog.Footer>
     </AlertDialog>
   ),
-}
+})
 
 function Surface({ combo, index }: { combo: Combo; index: number }) {
   return (
@@ -296,7 +294,7 @@ const popup = {
     '<AlertDialog><AlertDialog.Trigger><Button>Delete</Button></AlertDialog.Trigger><AlertDialog.Popup tone="error"><AlertDialog.Header><AlertDialog.Title>Delete project?</AlertDialog.Title><AlertDialog.Description>This cannot be undone.</AlertDialog.Description></AlertDialog.Header><AlertDialog.Footer><AlertDialog.Close>Cancel</AlertDialog.Close><AlertDialog.Confirm>Delete</AlertDialog.Confirm></AlertDialog.Footer></AlertDialog.Popup></AlertDialog>',
 } satisfies Partial<FigmaSpec>
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       ...popup,
@@ -307,9 +305,9 @@ export const Popup: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(combo, index) => <Surface combo={combo} index={index} />} />,
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Alert Dialog',
   parameters: {
     figma: {
@@ -321,4 +319,4 @@ export const Root: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(combo, index) => <Surface combo={combo} index={index} />} />,
-}
+})

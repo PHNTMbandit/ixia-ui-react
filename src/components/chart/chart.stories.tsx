@@ -1,9 +1,9 @@
 import { TrendDownIcon, TrendUpIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { BarChart, Bar, CartesianGrid, XAxis, YAxis, LabelList, AreaChart, Area } from 'recharts'
 import { expect, waitFor } from 'storybook/test'
 
+import preview from '#.storybook/preview'
 import { TabsTab } from '@/components/tabs'
 
 import { Tabs, TabsIndicator, TabsList } from '../tabs'
@@ -50,7 +50,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export default {
+const meta = preview.meta({
   title: 'Components/Chart',
   component: ChartContainer,
   args: {
@@ -80,11 +80,9 @@ export default {
       await expect(getComputedStyle(series).fill).not.toBe('rgb(0, 0, 0)')
     })
   },
-} as Meta<typeof ChartContainer>
+})
 
-type Story = StoryObj<typeof ChartContainer>
-
-export const AreaChartStory: Story = {
+export const AreaChartStory = meta.story({
   name: 'Area / Default',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -122,9 +120,9 @@ export const AreaChartStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartLinearStory: Story = {
+export const AreaChartLinearStory = meta.story({
   name: 'Area / Linear',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -162,9 +160,9 @@ export const AreaChartLinearStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartStepStory: Story = {
+export const AreaChartStepStory = meta.story({
   name: 'Area / Step',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -202,9 +200,9 @@ export const AreaChartStepStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartStackedStory: Story = {
+export const AreaChartStackedStory = meta.story({
   name: 'Area / Stacked',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -252,9 +250,9 @@ export const AreaChartStackedStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartStackedExpandedStory: Story = {
+export const AreaChartStackedExpandedStory = meta.story({
   name: 'Area / Stacked Expanded',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -302,9 +300,9 @@ export const AreaChartStackedExpandedStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartGradientStory: Story = {
+export const AreaChartGradientStory = meta.story({
   name: 'Area / Gradient',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -359,9 +357,9 @@ export const AreaChartGradientStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const AreaChartIconsStory: Story = {
+export const AreaChartIconsStory = meta.story({
   name: 'Area / Icons',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -416,9 +414,9 @@ export const AreaChartIconsStory: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartStory: Story = {
+export const BarChartStory = meta.story({
   name: 'Bar / Default',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -449,9 +447,9 @@ export const BarChartStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartMultipleStory: Story = {
+export const BarChartMultipleStory = meta.story({
   name: 'Bar / Multiple',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -483,9 +481,9 @@ export const BarChartMultipleStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartHorizontalStory: Story = {
+export const BarChartHorizontalStory = meta.story({
   name: 'Bar / Horizontal',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -518,9 +516,9 @@ export const BarChartHorizontalStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartStackedStory: Story = {
+export const BarChartStackedStory = meta.story({
   name: 'Bar / Stacked',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -557,9 +555,9 @@ export const BarChartStackedStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartLabelStory: Story = {
+export const BarChartLabelStory = meta.story({
   name: 'Bar / Label',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -591,9 +589,9 @@ export const BarChartLabelStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartCustomLabelStory: Story = {
+export const BarChartCustomLabelStory = meta.story({
   name: 'Bar / Custom Label',
   render: (args) => (
     <ChartContainer {...args} className="min-h-[400px] w-full">
@@ -634,9 +632,9 @@ export const BarChartCustomLabelStory: Story = {
       </BarChart>
     </ChartContainer>
   ),
-}
+})
 
-export const BarChartDataSwitch: Story = {
+export const BarChartDataSwitch = meta.story({
   name: 'Bar / Data Switch',
   render: (args) => {
     const [activeChart, setActiveChart] = React.useState<keyof typeof chartConfig>('desktop')
@@ -685,4 +683,4 @@ export const BarChartDataSwitch: Story = {
       </div>
     )
   },
-}
+})

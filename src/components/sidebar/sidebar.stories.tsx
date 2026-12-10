@@ -12,9 +12,10 @@ import {
   SquareHalfIcon,
   UserIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor } from 'storybook/test'
 import { INITIAL_VIEWPORTS } from 'storybook/viewport'
+
+import preview from '#.storybook/preview'
 
 import { Avatar, AvatarFallback } from '../avatar'
 import { Profile, ProfileContent, ProfileName, ProfileSubname } from '../profile'
@@ -188,7 +189,7 @@ const APP_FRAME_CLASS = 'h-svh overflow-hidden rounded-2xl border border-border'
     </div>
   )
 
-export default {
+const meta = preview.meta({
   afterEach: async ({ canvasElement }) => {
     await waitFor(() => {
       const animations = canvasElement
@@ -247,11 +248,9 @@ export default {
     SidebarToggle: Sidebar.Toggle,
   },
   title: 'Components/Sidebar',
-} as Meta<typeof Sidebar>
+})
 
-type Story = StoryObj<typeof Sidebar>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -259,9 +258,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const CollapsibleIcon: Story = {
+export const CollapsibleIcon = meta.story({
   name: 'Behavior / Collapsible Icon',
   parameters: {
     docs: {
@@ -364,9 +363,9 @@ export const CollapsibleIcon: Story = {
       await page.viewport(originalViewport.width, originalViewport.height)
     }
   },
-}
+})
 
-export const CollapsibleOffcanvas: Story = {
+export const CollapsibleOffcanvas = meta.story({
   name: 'Behavior / Collapsible Offcanvas',
   render: (args) => (
     <div className={APP_FRAME_CLASS}>
@@ -427,16 +426,16 @@ export const CollapsibleOffcanvas: Story = {
       </Sidebar.Provider>
     </div>
   ),
-}
+})
 
-export const NonCollapsible: Story = {
+export const NonCollapsible = meta.story({
   name: 'Behavior / Non Collapsible',
   render: (args) => (
     <SidebarShell provider={{ collapsible: 'none' }} width={args.width as number} />
   ),
-}
+})
 
-export const ClosedOffcanvas: Story = {
+export const ClosedOffcanvas = meta.story({
   name: 'Behavior / Closed Offcanvas',
   parameters: {
     docs: {
@@ -483,14 +482,14 @@ export const ClosedOffcanvas: Story = {
     await expect(dashboard).not.toBeVisible()
     await expect(sidebar).toHaveAttribute('inert')
   },
-}
+})
 
-export const RightSide: Story = {
+export const RightSide = meta.story({
   name: 'Position / Right Side',
   render: (args) => <SidebarShell provider={{ side: 'right' }} width={args.width as number} />,
-}
+})
 
-export const MobileResponsive: Story = {
+export const MobileResponsive = meta.story({
   name: 'Behavior / Mobile Responsive',
   parameters: {
     docs: {
@@ -624,9 +623,9 @@ export const MobileResponsive: Story = {
       await page.viewport(originalViewport.width, originalViewport.height)
     }
   },
-}
+})
 
-export const FillScreenHeight: Story = {
+export const FillScreenHeight = meta.story({
   name: 'Layout / Fill Screen Height',
   parameters: {
     docs: {
@@ -664,9 +663,9 @@ export const FillScreenHeight: Story = {
       await expect(insetHeight).toBeGreaterThan(0)
     }
   },
-}
+})
 
-export const MobileSlideAnimation: Story = {
+export const MobileSlideAnimation = meta.story({
   name: 'Animation / Mobile Slide In/Out',
   parameters: {
     docs: {
@@ -811,4 +810,4 @@ export const MobileSlideAnimation: Story = {
       await page.viewport(originalViewport.width, originalViewport.height)
     }
   },
-}
+})

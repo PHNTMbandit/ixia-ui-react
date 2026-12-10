@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { measure } from './color-palette.contrast'
 import { ACHROMATIC_STEPS, PrimitivesView } from './color-palette.shared'
 
-export default {
+const meta = preview.meta({
   title: 'Color Palette/Core/Primitives',
   parameters: {
     layout: 'padded',
@@ -15,9 +16,9 @@ export default {
       },
     },
   },
-} satisfies Meta
+})
 
-export const Primitives: StoryObj = {
+export const Primitives = meta.story({
   render: () => <PrimitivesView />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
@@ -59,4 +60,4 @@ export const Primitives: StoryObj = {
       expect(theme.getPropertyValue(`--neutral-${step}`).trim()).toBe('')
     }
   },
-}
+})

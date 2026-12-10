@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Breadcrumb } from '../../../src/components/breadcrumb'
 import { Icon } from '../../../src/components/icon'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Breadcrumb',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const hover = {
   interactions: [{ from: { State: 'Default' }, to: { State: 'Hover' }, trigger: 'ON_HOVER' }],
@@ -19,7 +16,7 @@ const hover = {
   states: ['Default', 'Hover'],
 } satisfies Partial<FigmaSpec>
 
-export const Link: Story = {
+export const Link = meta.story({
   name: 'Breadcrumb / Link',
   parameters: {
     figma: {
@@ -43,9 +40,9 @@ export const Link: Story = {
       )}
     />
   ),
-}
+})
 
-export const Item: Story = {
+export const Item = meta.story({
   name: 'Breadcrumb / Item',
   parameters: {
     figma: {
@@ -68,9 +65,9 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
-export const Separator: Story = {
+export const Separator = meta.story({
   name: 'Breadcrumb / Separator',
   parameters: {
     figma: {
@@ -82,9 +79,9 @@ export const Separator: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(_combo, index) => <Breadcrumb.Separator {...target(index)} />} />,
-}
+})
 
-export const Ellipsis: Story = {
+export const Ellipsis = meta.story({
   name: 'Breadcrumb / Ellipsis',
   parameters: {
     figma: {
@@ -97,12 +94,12 @@ export const Ellipsis: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(_combo, index) => <Breadcrumb.Ellipsis {...target(index)} />} />,
-}
+})
 
 // Segments use each part's default variant.
 const segment = (name: string) => part(`Breadcrumb/${name}`, {})
 
-export const Trail: Story = {
+export const Trail = meta.story({
   name: 'Breadcrumb',
   parameters: {
     figma: {
@@ -150,4 +147,4 @@ export const Trail: Story = {
       )}
     />
   ),
-}
+})

@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Field } from '../../../src/components/field'
 import { Form, useAppForm } from '../../../src/components/form'
@@ -9,9 +10,7 @@ import { Label } from '../../../src/components/label'
 import { Matrix, part, show, slot, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Form' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Form' })
 const base = { group: 'Form' }
 const buttonCva = {
   file: 'src/components/button/button.types.ts',
@@ -49,7 +48,7 @@ function Email() {
   )
 }
 
-export const Legend: Story = {
+export const Legend = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -73,8 +72,8 @@ export const Legend: Story = {
       )}
     />
   ),
-}
-export const Submit: Story = {
+})
+export const Submit = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -109,8 +108,8 @@ export const Submit: Story = {
       )}
     />
   ),
-}
-export const Reset: Story = {
+})
+export const Reset = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -145,8 +144,8 @@ export const Reset: Story = {
       )}
     />
   ),
-}
-export const Errors: Story = {
+})
+export const Errors = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -169,8 +168,8 @@ export const Errors: Story = {
       )}
     />
   ),
-}
-export const Set: Story = {
+})
+export const Set = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -199,7 +198,7 @@ export const Set: Story = {
       )}
     />
   ),
-}
+})
 
 function ActionButtons() {
   return (
@@ -218,7 +217,7 @@ function ActionButtons() {
   )
 }
 
-export const Actions: Story = {
+export const Actions = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -251,8 +250,8 @@ export const Actions: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Form',
   parameters: {
     figma: {
@@ -307,4 +306,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

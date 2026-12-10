@@ -1,12 +1,13 @@
 import { BellIcon, ChartBarIcon, UserIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Avatar, AvatarImage } from '../avatar'
 import { Button } from '../button'
 import { Popover, popoverHandle } from './index'
 
-export default {
+const meta = preview.meta({
   component: Popover,
   parameters: {
     docs: {
@@ -46,12 +47,10 @@ export default {
     PopoverTrigger: Popover.Trigger,
   },
   title: 'Components/Popover',
-} satisfies Meta<typeof Popover>
+})
 
-type Story = StoryObj<typeof Popover>
-
-export const Default: Story = {}
-export const Animated: Story = {
+export const Default = meta.story()
+export const Animated = meta.story({
   render: (args) => (
     <div className="flex gap-2xs">
       <Popover.Trigger handle={popoverHandle} payload={NotificationsPanel}>
@@ -77,9 +76,9 @@ export const Animated: Story = {
       </Popover>
     </div>
   ),
-}
+})
 
-export const Elevations: Story = {
+export const Elevations = meta.story({
   render: (args) => (
     <div className="flex items-center gap-sm">
       <Popover {...args}>
@@ -153,7 +152,7 @@ export const Elevations: Story = {
       </Popover>
     </div>
   ),
-}
+})
 
 function NotificationsPanel() {
   return (

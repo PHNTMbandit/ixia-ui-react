@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { Select } from '../../../src/components/select'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Select',
-} satisfies Meta
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Trigger: Story = {
+export const Trigger = meta.story({
   name: 'Select',
   parameters: {
     figma: {
@@ -63,7 +60,7 @@ export const Trigger: Story = {
       )}
     />
   ),
-}
+})
 
 function ItemContent({ label }: { label: string }) {
   return (
@@ -82,7 +79,7 @@ function ItemContent({ label }: { label: string }) {
 const itemState = (combo: Combo) =>
   combo.State === 'Highlighted' ? { 'data-highlighted': '' } : {}
 
-export const Item: Story = {
+export const Item = meta.story({
   name: 'Select / Item',
   parameters: {
     figma: {
@@ -132,11 +129,11 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
 const options = ['Apple', 'Banana', 'Cherry']
 
-export const Popup: Story = {
+export const Popup = meta.story({
   name: 'Select / Popup',
   parameters: {
     figma: {
@@ -183,4 +180,4 @@ export const Popup: Story = {
       </Select>
     </div>
   ),
-}
+})

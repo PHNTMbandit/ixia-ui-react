@@ -1,9 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Input } from './input'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     disabled: {
       control: 'boolean',
@@ -56,11 +57,9 @@ export default {
   },
   render: (args: React.ComponentProps<typeof Input>) => <Input {...args} id="input" />,
   title: 'Components/Input',
-} satisfies Meta<typeof Input>
+})
 
-type Story = StoryObj<typeof Input>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -69,9 +68,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {
     variant: 'primary',
   },
@@ -83,9 +82,9 @@ export const Primary: Story = {
       },
     },
   },
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     variant: 'secondary',
   },
@@ -97,9 +96,9 @@ export const Secondary: Story = {
       },
     },
   },
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   args: {
     variant: 'ghost',
   },
@@ -125,9 +124,9 @@ export const Ghost: Story = {
       await expect(getComputedStyle(input).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     }
   },
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: {
     variant: 'outline',
   },
@@ -169,9 +168,9 @@ export const Outline: Story = {
       swatch.remove()
     }
   },
-}
+})
 
-export const Small: Story = {
+export const Small = meta.story({
   args: {
     size: 'small',
   },
@@ -183,9 +182,9 @@ export const Small: Story = {
       },
     },
   },
-}
+})
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     size: 'medium',
   },
@@ -197,9 +196,9 @@ export const Medium: Story = {
       },
     },
   },
-}
+})
 
-export const Large: Story = {
+export const Large = meta.story({
   args: {
     size: 'large',
   },
@@ -211,9 +210,9 @@ export const Large: Story = {
       },
     },
   },
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     placeholder: 'Disabled input',
@@ -227,9 +226,9 @@ export const Disabled: Story = {
       },
     },
   },
-}
+})
 
-export const Error: Story = {
+export const Error = meta.story({
   name: 'State / Invalid',
   parameters: {
     docs: {
@@ -251,9 +250,9 @@ export const Error: Story = {
       />
     </form>
   ),
-}
+})
 
-export const Color: Story = {
+export const Color = meta.story({
   args: {
     type: 'color',
   },
@@ -266,9 +265,9 @@ export const Color: Story = {
       },
     },
   },
-}
+})
 
-export const File: Story = {
+export const File = meta.story({
   name: 'Type / File',
   parameters: {
     docs: {
@@ -300,9 +299,9 @@ export const File: Story = {
       />
     </div>
   ),
-}
+})
 
-export const FormRow: Story = {
+export const FormRow = meta.story({
   name: 'Composition / Form Row',
   parameters: {
     docs: {
@@ -322,9 +321,9 @@ export const FormRow: Story = {
       </p>
     </div>
   ),
-}
+})
 
-export const SearchField: Story = {
+export const SearchField = meta.story({
   name: 'Composition / Search Field',
   parameters: {
     docs: {
@@ -338,9 +337,9 @@ export const SearchField: Story = {
       <Input placeholder="Search projects, users, or tags" type="search" variant="secondary" />
     </div>
   ),
-}
+})
 
-export const PasswordField: Story = {
+export const PasswordField = meta.story({
   name: 'Composition / Password Field',
   parameters: {
     docs: {
@@ -357,9 +356,9 @@ export const PasswordField: Story = {
       <Input id="password" placeholder="Enter your password" type="password" variant="primary" />
     </div>
   ),
-}
+})
 
-export const EmailField: Story = {
+export const EmailField = meta.story({
   name: 'Composition / Email Field',
   parameters: {
     docs: {
@@ -376,4 +375,4 @@ export const EmailField: Story = {
       <Input id="email" placeholder="Enter your email" type="email" variant="primary" />
     </div>
   ),
-}
+})

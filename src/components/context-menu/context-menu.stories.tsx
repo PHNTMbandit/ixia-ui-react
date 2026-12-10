@@ -6,7 +6,8 @@ import {
   ScissorsIcon,
   TrashIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Kbd } from '../kbd'
 import { KbdGroup } from '../kbd/kbd-group'
@@ -20,7 +21,7 @@ const TriggerSurface = ({ label = 'Right Click Me' }: { label?: string }) => (
   </ContextMenu.Trigger>
 )
 
-export default {
+const meta = preview.meta({
   component: ContextMenu,
   parameters: {
     docs: {
@@ -69,11 +70,9 @@ export default {
     ContextMenuTrigger: ContextMenu.Trigger,
   },
   title: 'Components/Context Menu',
-} satisfies Meta<typeof ContextMenu>
+})
 
-type Story = StoryObj<typeof ContextMenu>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -83,13 +82,13 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Composition / Action Surface',
-}
+})
 
-export const Icons: Story = {
+export const Icons = meta.story({
   name: 'Composition / Icons',
   parameters: {
     docs: {
@@ -121,9 +120,9 @@ export const Icons: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})
 
-export const Shortcuts: Story = {
+export const Shortcuts = meta.story({
   name: 'Composition / Shortcuts',
   parameters: {
     docs: {
@@ -196,9 +195,9 @@ export const Shortcuts: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})
 
-export const Groups: Story = {
+export const Groups = meta.story({
   name: 'Composition / Groups',
   parameters: {
     docs: {
@@ -225,9 +224,9 @@ export const Groups: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})
 
-export const RadioAndCheckboxItems: Story = {
+export const RadioAndCheckboxItems = meta.story({
   name: 'Composition / Radio and Checkbox Items',
   parameters: {
     docs: {
@@ -256,9 +255,9 @@ export const RadioAndCheckboxItems: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})
 
-export const Submenu: Story = {
+export const Submenu = meta.story({
   name: 'Composition / Submenu',
   parameters: {
     docs: {
@@ -284,4 +283,4 @@ export const Submenu: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})

@@ -5,7 +5,8 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Alert } from './index'
@@ -108,7 +109,7 @@ const SingleAlert = ({
     </div>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     tone: {
       control: 'select',
@@ -147,13 +148,11 @@ export default {
     AlertTitle: Alert.Title,
   },
   title: 'Components/Alert',
-} satisfies Meta<typeof Alert>
-
-type Story = StoryObj<typeof Alert>
+})
 
 // ─── Playground ──────────────────────────────────────────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -162,11 +161,11 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
 // ─── Tones ───────────────────────────────────────────────────────────────────
 
-export const Brand: Story = {
+export const Brand = meta.story({
   args: { tone: 'brand' },
   name: 'Tone / Brand',
   parameters: {
@@ -177,9 +176,9 @@ export const Brand: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="brand" />,
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: { tone: 'accent' },
   name: 'Tone / Accent',
   parameters: {
@@ -188,9 +187,9 @@ export const Accent: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="accent" />,
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   args: { tone: 'neutral' },
   name: 'Tone / Neutral',
   parameters: {
@@ -199,9 +198,9 @@ export const Neutral: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="neutral" />,
-}
+})
 
-export const Error: Story = {
+export const Error = meta.story({
   args: { tone: 'error' },
   name: 'Tone / Error',
   parameters: {
@@ -212,9 +211,9 @@ export const Error: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="error" withAction />,
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   args: { tone: 'info' },
   name: 'Tone / Info',
   parameters: {
@@ -223,9 +222,9 @@ export const Info: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="info" withAction />,
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   args: { tone: 'success' },
   name: 'Tone / Success',
   parameters: {
@@ -234,9 +233,9 @@ export const Success: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="success" withAction />,
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: { tone: 'warning' },
   name: 'Tone / Warning',
   parameters: {
@@ -245,11 +244,11 @@ export const Warning: Story = {
     },
   },
   render: (args) => <SingleAlert {...args} tone="warning" />,
-}
+})
 
 // ─── Behaviour ───────────────────────────────────────────────────────────────
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   name: 'Behaviour / With Action',
   parameters: {
     docs: {
@@ -266,9 +265,9 @@ export const WithAction: Story = {
       <SingleAlert tone="info" withAction />
     </div>
   ),
-}
+})
 
-export const WithoutAction: Story = {
+export const WithoutAction = meta.story({
   name: 'Behaviour / Without Action',
   parameters: {
     docs: {
@@ -284,11 +283,11 @@ export const WithoutAction: Story = {
       <SingleAlert tone="info" withAction={false} />
     </div>
   ),
-}
+})
 
 // ─── Composition ─────────────────────────────────────────────────────────────
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   name: 'Composition / All Tones',
   parameters: {
     docs: {
@@ -299,9 +298,9 @@ export const AllTones: Story = {
     },
   },
   render: () => <AllTonesAlerts withAction={false} />,
-}
+})
 
-export const AllTonesWithActions: Story = {
+export const AllTonesWithActions = meta.story({
   name: 'Composition / All Tones with Actions',
   parameters: {
     docs: {
@@ -312,9 +311,9 @@ export const AllTonesWithActions: Story = {
     },
   },
   render: () => <AllTonesAlerts withAction />,
-}
+})
 
-export const MultipleAlerts: Story = {
+export const MultipleAlerts = meta.story({
   name: 'Composition / Multiple Stacked',
   parameters: {
     docs: {
@@ -342,9 +341,9 @@ export const MultipleAlerts: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const WithoutDescription: Story = {
+export const WithoutDescription = meta.story({
   name: 'Composition / Without Description',
   parameters: {
     docs: {
@@ -363,9 +362,9 @@ export const WithoutDescription: Story = {
       </Alert>
     </div>
   ),
-}
+})
 
-export const ActionWithNoIcon: Story = {
+export const ActionWithNoIcon = meta.story({
   name: 'Composition / Action with No Icon',
   parameters: {
     docs: {
@@ -385,4 +384,4 @@ export const ActionWithNoIcon: Story = {
       </Alert>
     </div>
   ),
-}
+})

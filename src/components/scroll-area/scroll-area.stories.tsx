@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { ScrollArea } from './index'
 
@@ -96,7 +96,7 @@ const works: Artwork[] = [
     </div>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: { type: 'select' },
@@ -131,11 +131,9 @@ export default {
   },
   render: (args) => <VerticalTemplate orientation={args.orientation} variant={args.variant} />,
   title: 'Components/Scroll Area',
-} satisfies Meta<typeof ScrollArea>
+})
 
-type Story = StoryObj<typeof ScrollArea>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -143,21 +141,21 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const VerticalArticle: Story = {
+export const VerticalArticle = meta.story({
   name: 'Orientation / Vertical Article',
-}
+})
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     orientation: 'horizontal',
   },
   name: 'Orientation / Horizontal Gallery',
   render: (args) => <HorizontalTemplate orientation={args.orientation} variant={args.variant} />,
-}
+})
 
-export const ChatFeed: Story = {
+export const ChatFeed = meta.story({
   args: {
     orientation: 'vertical',
   },
@@ -181,25 +179,25 @@ export const ChatFeed: Story = {
       </div>
     </ScrollArea>
   ),
-}
+})
 
-export const DefaultVariant: Story = {
+export const DefaultVariant = meta.story({
   args: {
     variant: 'default',
   },
   name: 'Variant / Default',
-}
+})
 
-export const GhostVariant: Story = {
+export const GhostVariant = meta.story({
   args: {
     variant: 'ghost',
   },
   name: 'Variant / Ghost',
-}
+})
 
-export const OutlineVariant: Story = {
+export const OutlineVariant = meta.story({
   args: {
     variant: 'outline',
   },
   name: 'Variant / Outline',
-}
+})

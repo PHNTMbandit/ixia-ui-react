@@ -1,18 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { CSSProperties } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Accordion } from '../../../src/components/accordion'
 import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Accordion',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const titles = ['Shipping details', 'Billing address', 'Order notes']
 
@@ -64,7 +62,7 @@ function Item({
   )
 }
 
-export const AccordionItem: Story = {
+export const AccordionItem = meta.story({
   name: 'Accordion / Item',
   parameters: {
     figma: {
@@ -114,9 +112,9 @@ export const AccordionItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const AccordionSet: Story = {
+export const AccordionSet = meta.story({
   name: 'Accordion',
   parameters: {
     figma: {
@@ -166,4 +164,4 @@ export const AccordionSet: Story = {
       )}
     />
   ),
-}
+})

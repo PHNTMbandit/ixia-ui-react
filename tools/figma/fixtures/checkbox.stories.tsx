@@ -1,5 +1,6 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Checkbox } from '../../../src/components/checkbox'
 import { checkboxVariants } from '../../../src/components/checkbox/checkbox.types'
@@ -7,10 +8,9 @@ import type { CheckboxRootProps } from '../../../src/components/checkbox/checkbo
 import { Matrix, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-export default { title: 'Figma/Checkbox', tags: ['!dev', '!autodocs', '!test'] } satisfies Meta
-type Story = StoryObj
+const meta = preview.meta({ title: 'Figma/Checkbox', tags: ['!dev', '!autodocs', '!test'] })
 
-export const Indicator: Story = {
+export const Indicator = meta.story({
   parameters: {
     figma: {
       component: 'Checkbox/Indicator',
@@ -35,9 +35,9 @@ export const Indicator: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   parameters: {
     figma: {
       component: 'Checkbox',
@@ -75,4 +75,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

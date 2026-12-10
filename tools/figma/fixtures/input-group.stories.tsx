@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { InputGroup } from '../../../src/components/input-group'
@@ -6,9 +6,7 @@ import { Kbd } from '../../../src/components/kbd'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Input Group' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Input Group' })
 const base = { group: 'Input Group' }
 const cva = {
   file: 'src/components/input/input.types.tsx',
@@ -17,7 +15,7 @@ const cva = {
 }
 const states = ['Default', 'Invalid', 'Disabled']
 
-export const Addon: Story = {
+export const Addon = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -57,8 +55,8 @@ export const Addon: Story = {
       )}
     />
   ),
-}
-export const Input: Story = {
+})
+export const Input = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -92,8 +90,8 @@ export const Input: Story = {
       )}
     />
   ),
-}
-export const ColorInput: Story = {
+})
+export const ColorInput = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -124,8 +122,8 @@ export const ColorInput: Story = {
       )}
     />
   ),
-}
-export const Separator: Story = {
+})
+export const Separator = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -144,8 +142,8 @@ export const Separator: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Input Group',
   parameters: {
     figma: {
@@ -228,4 +226,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

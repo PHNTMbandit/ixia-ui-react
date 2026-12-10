@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -7,11 +7,9 @@ import { Tooltip } from '../../../src/components/tooltip'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Tooltip' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Tooltip' })
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Tooltip/Trigger',
@@ -46,7 +44,7 @@ export const Trigger: Story = {
       </div>
     </Tooltip>
   ),
-}
+})
 
 function Content() {
   return (
@@ -66,7 +64,7 @@ function Content() {
   )
 }
 
-export const ContentSet: Story = {
+export const ContentSet = meta.story({
   name: 'Content',
   parameters: {
     figma: {
@@ -96,9 +94,9 @@ export const ContentSet: Story = {
       </Tooltip>
     </div>
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Tooltip',
   parameters: {
     figma: {
@@ -136,4 +134,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

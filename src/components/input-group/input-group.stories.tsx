@@ -5,14 +5,15 @@ import {
   TagIcon,
   XIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Kbd } from '../kbd'
 import { InputGroup } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     'aria-invalid': {
       control: 'boolean',
@@ -48,11 +49,9 @@ export default {
     InputGroupInput: InputGroup.Input,
   },
   title: 'Components/Input Group',
-} satisfies Meta<typeof InputGroup>
+})
 
-type Story = StoryObj<typeof InputGroup>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -73,9 +72,9 @@ export const Playground: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {
     variant: 'primary',
   },
@@ -95,9 +94,9 @@ export const Primary: Story = {
       <InputGroup.Input placeholder="Campaign name" />
     </InputGroup>
   ),
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     variant: 'secondary',
   },
@@ -117,9 +116,9 @@ export const Secondary: Story = {
       <InputGroup.Input placeholder="Search by keyword" />
     </InputGroup>
   ),
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: {
     variant: 'outline',
   },
@@ -162,9 +161,9 @@ export const Outline: Story = {
       swatch.remove()
     }
   },
-}
+})
 
-export const IconAddons: Story = {
+export const IconAddons = meta.story({
   name: 'Addon / Icon',
   render: (args) => (
     <InputGroup {...args}>
@@ -177,9 +176,9 @@ export const IconAddons: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const TextAddons: Story = {
+export const TextAddons = meta.story({
   name: 'Addon / Text',
   render: (args) => (
     <InputGroup {...args}>
@@ -188,9 +187,9 @@ export const TextAddons: Story = {
       <InputGroup.Addon size="small">AUD</InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const ButtonAddon: Story = {
+export const ButtonAddon = meta.story({
   name: 'Addon / Button',
   render: (args) => (
     <InputGroup {...args}>
@@ -202,9 +201,9 @@ export const ButtonAddon: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const KeyboardHint: Story = {
+export const KeyboardHint = meta.story({
   name: 'Addon / Keyboard Hint',
   render: (args) => (
     <InputGroup {...args}>
@@ -214,9 +213,9 @@ export const KeyboardHint: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const LoadingState: Story = {
+export const LoadingState = meta.story({
   name: 'State / Loading',
   parameters: {
     docs: {
@@ -234,9 +233,9 @@ export const LoadingState: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const InvalidState: Story = {
+export const InvalidState = meta.story({
   name: 'State / Invalid',
   parameters: {
     docs: {
@@ -253,9 +252,9 @@ export const InvalidState: Story = {
       </InputGroup.Addon>
     </InputGroup>
   ),
-}
+})
 
-export const SearchBar: Story = {
+export const SearchBar = meta.story({
   name: 'Composition / Search Bar',
   parameters: {
     docs: {
@@ -277,9 +276,9 @@ export const SearchBar: Story = {
       </InputGroup>
     </div>
   ),
-}
+})
 
-export const CurrencyInput: Story = {
+export const CurrencyInput = meta.story({
   name: 'Composition / Currency Input',
   parameters: {
     docs: {
@@ -302,9 +301,9 @@ export const CurrencyInput: Story = {
       </InputGroup>
     </div>
   ),
-}
+})
 
-export const MultiInput: Story = {
+export const MultiInput = meta.story({
   name: 'Composition / Multi-Input',
   parameters: {
     docs: {
@@ -328,9 +327,9 @@ export const MultiInput: Story = {
       </InputGroup>
     </div>
   ),
-}
+})
 
-export const Color: Story = {
+export const Color = meta.story({
   name: 'Composition / Color Input',
   parameters: {
     docs: {
@@ -346,4 +345,4 @@ export const Color: Story = {
       </InputGroup>
     </div>
   ),
-}
+})

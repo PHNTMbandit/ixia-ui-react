@@ -1,13 +1,13 @@
 import { HeartIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
 
+import preview from '#.storybook/preview'
 import { measure } from '@/stories/color-palette.contrast'
 
 import { Toggle } from '../toggle/toggle'
 import { ToggleGroup } from './toggle-group'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     multiple: {
       control: 'boolean',
@@ -74,16 +74,14 @@ export default {
     </div>
   ),
   title: 'Components/Toggle Group',
-} satisfies Meta<typeof ToggleGroup>
-
-type Story = StoryObj<typeof ToggleGroup>
+})
 
 const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning'] as const,
   MODES = ['light', 'dark'] as const
 
-export const Playground: Story = {}
+export const Playground = meta.story()
 
-export const InteractionTokens: Story = {
+export const InteractionTokens = meta.story({
   render: () => (
     <div className="space-y-md">
       {MODES.map((mode) => (
@@ -148,21 +146,21 @@ export const InteractionTokens: Story = {
       await expect(measure({ background, color: highlight }).ratio).toBeGreaterThanOrEqual(1.15)
     }
   },
-}
+})
 
-export const BehaviorSingleSelection: Story = {
+export const BehaviorSingleSelection = meta.story({
   args: {
     multiple: false,
   },
-}
+})
 
-export const BehaviorMultipleSelection: Story = {
+export const BehaviorMultipleSelection = meta.story({
   args: {
     multiple: true,
   },
-}
+})
 
-export const CompositionFormattingToolbar: Story = {
+export const CompositionFormattingToolbar = meta.story({
   render: () => (
     <div className="w-[500px] space-y-sm rounded-lg border border-surface-3 bg-surface p-md">
       <p className="style-text-default--1 text-on-surface-variant">Formatting options</p>
@@ -194,9 +192,9 @@ export const CompositionFormattingToolbar: Story = {
       </ToggleGroup>
     </div>
   ),
-}
+})
 
-export const CompositionAutoSizing: Story = {
+export const CompositionAutoSizing = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg">
       <div className="space-y-xs">
@@ -283,9 +281,9 @@ export const CompositionAutoSizing: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const GhostVariant: Story = {
+export const GhostVariant = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg">
       <div className="space-y-xs">
@@ -372,4 +370,4 @@ export const GhostVariant: Story = {
       </div>
     </div>
   ),
-}
+})

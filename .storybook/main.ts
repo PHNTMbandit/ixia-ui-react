@@ -1,6 +1,5 @@
-import type { StorybookConfig } from '@storybook/react-vite'
-
-const config: StorybookConfig = {
+import { defineMain } from '@storybook/react-vite/node'
+export default defineMain({
   addons: [
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
@@ -21,5 +20,4 @@ const config: StorybookConfig = {
     '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../tools/figma/fixtures/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
-}
-export default config
+})

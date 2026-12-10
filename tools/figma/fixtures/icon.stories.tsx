@@ -1,19 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import type { IconName } from '../../../src/components/icon'
 import { defaultIcons } from '../../../src/components/icon/default-icons'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Icon',
-} satisfies Meta
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Icons: Story = {
+export const Icons = meta.story({
   parameters: {
     figma: {
       component: 'Icon',
@@ -32,4 +29,4 @@ export const Icons: Story = {
       ))}
     </div>
   ),
-}
+})

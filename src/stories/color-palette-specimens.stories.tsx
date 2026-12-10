@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import '@/styles/themes/hogarth.css'
 import '@/styles/themes/mabel.css'
@@ -307,7 +308,7 @@ function Specimens({ brand }: { brand: Brand }) {
   )
 }
 
-export default {
+const meta = preview.type<{ args: { brand: Brand } }>().meta({
   title: 'Color Palette/Contrast Specimens',
   args: { brand: 'maculata' },
   argTypes: { brand: { control: 'select', options: BRANDS } },
@@ -346,13 +347,11 @@ export default {
       }
     }
   },
-} satisfies Meta<{ brand: Brand }>
+})
 
-type Story = StoryObj<{ brand: Brand }>
-
-export const Maculata: Story = {}
-export const Mabel: Story = { args: { brand: 'mabel' } }
-export const Viridiflora: Story = { args: { brand: 'viridiflora' } }
-export const Hogarth: Story = { args: { brand: 'hogarth' } }
-export const Venus: Story = { args: { brand: 'venus' } }
-export const Monadelpha: Story = { args: { brand: 'monadelpha' } }
+export const Maculata = meta.story()
+export const Mabel = meta.story({ args: { brand: 'mabel' } })
+export const Viridiflora = meta.story({ args: { brand: 'viridiflora' } })
+export const Hogarth = meta.story({ args: { brand: 'hogarth' } })
+export const Venus = meta.story({ args: { brand: 'venus' } })
+export const Monadelpha = meta.story({ args: { brand: 'monadelpha' } })

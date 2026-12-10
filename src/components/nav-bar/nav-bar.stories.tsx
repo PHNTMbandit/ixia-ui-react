@@ -5,8 +5,9 @@ import {
   HouseIcon,
   MagnifyingGlassIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { NavBar } from './index'
 import type { NavBarItemProps } from './nav-bar.types'
@@ -96,7 +97,7 @@ const SIZES = ['small', 'medium', 'large'] as const,
     </>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     size: {
       control: { type: 'select' },
@@ -124,13 +125,11 @@ export default {
     },
   },
   title: 'Components/Nav Bar',
-} satisfies Meta<typeof NavBar>
-
-type Story = StoryObj<typeof NavBar>
+})
 
 // ─── Playground ───────────────────────────────────────────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <MobileShell
       navBar={
@@ -140,11 +139,11 @@ export const Playground: Story = {
       }
     />
   ),
-}
+})
 
 // ─── Sizes ────────────────────────────────────────────────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   play: async ({ canvasElement }) => {
     const items = canvasElement.querySelectorAll<HTMLButtonElement>('[data-nav-bar-item]')
 
@@ -196,11 +195,11 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-}
+})
 
 // ─── Variants ────────────────────────────────────────────────────────────────
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => (
     <div className="flex flex-wrap items-end justify-center gap-xl">
       {VARIANTS.map((variant) => (
@@ -217,11 +216,11 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-}
+})
 
 // ─── Tones ───────────────────────────────────────────────────────────────────
 
-export const Tones: Story = {
+export const Tones = meta.story({
   render: (args) => (
     <div className="flex flex-wrap items-end justify-center gap-xl">
       {TONES.map((tone) => (
@@ -255,9 +254,9 @@ export const Tones: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const HorizontalItems: Story = {
+export const HorizontalItems = meta.story({
   render: (args) => (
     <MobileShell
       navBar={
@@ -267,4 +266,4 @@ export const HorizontalItems: Story = {
       }
     />
   ),
-}
+})

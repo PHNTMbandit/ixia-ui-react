@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -9,9 +10,7 @@ import { Sidebar } from '../../../src/components/sidebar'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Sidebar' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Sidebar' })
 const base = { group: 'Sidebar' }
 const layouts = { Layout: ['Expanded', 'Collapsed'] }
 const expanded = (layout?: string) => layout !== 'Collapsed'
@@ -31,7 +30,7 @@ function Context({ children, layout = 'Expanded' }: { children: ReactNode; layou
 function ToggleContent() {
   return <Icon aria-hidden="true" name="layers" {...swap('icon')} />
 }
-export const GroupLabel: Story = {
+export const GroupLabel = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -52,8 +51,8 @@ export const GroupLabel: Story = {
       )}
     />
   ),
-}
-export const MenuBadge: Story = {
+})
+export const MenuBadge = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -85,8 +84,8 @@ export const MenuBadge: Story = {
       )}
     />
   ),
-}
-export const Toggle: Story = {
+})
+export const Toggle = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -110,8 +109,8 @@ export const Toggle: Story = {
       )}
     />
   ),
-}
-export const MenuButton: Story = {
+})
+export const MenuButton = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -146,7 +145,7 @@ export const MenuButton: Story = {
       )}
     />
   ),
-}
+})
 
 function Entry({
   layout = 'Expanded',
@@ -184,7 +183,7 @@ function Entry({
     </Sidebar.MenuItem>
   )
 }
-export const MenuItem: Story = {
+export const MenuItem = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -234,8 +233,8 @@ export const MenuItem: Story = {
       )}
     />
   ),
-}
-export const Menu: Story = {
+})
+export const Menu = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -265,8 +264,8 @@ export const Menu: Story = {
       )}
     />
   ),
-}
-export const GroupContent: Story = {
+})
+export const GroupContent = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -300,7 +299,7 @@ export const GroupContent: Story = {
       )}
     />
   ),
-}
+})
 function GroupParts({ layout = 'Expanded' }: { layout?: string }) {
   return (
     <>
@@ -326,7 +325,7 @@ function GroupParts({ layout = 'Expanded' }: { layout?: string }) {
     </>
   )
 }
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -355,8 +354,8 @@ export const Group: Story = {
       )}
     />
   ),
-}
-export const Header: Story = {
+})
+export const Header = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -392,8 +391,8 @@ export const Header: Story = {
       )}
     />
   ),
-}
-export const Footer: Story = {
+})
+export const Footer = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -424,7 +423,7 @@ export const Footer: Story = {
       )}
     />
   ),
-}
+})
 function FooterProfile({ expanded: isExpanded }: { expanded: boolean }) {
   return isExpanded ? (
     <Profile {...part('Profile', {})}>
@@ -453,7 +452,7 @@ function FooterProfile({ expanded: isExpanded }: { expanded: boolean }) {
     </Button>
   )
 }
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -480,8 +479,8 @@ export const Content: Story = {
       )}
     />
   ),
-}
-export const MenuCollapsibleTrigger: Story = {
+})
+export const MenuCollapsibleTrigger = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -511,8 +510,8 @@ export const MenuCollapsibleTrigger: Story = {
       )}
     />
   ),
-}
-export const MenuCollapsiblePanel: Story = {
+})
+export const MenuCollapsiblePanel = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -544,8 +543,8 @@ export const MenuCollapsiblePanel: Story = {
       )}
     />
   ),
-}
-export const MenuCollapsible: Story = {
+})
+export const MenuCollapsible = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -585,8 +584,8 @@ export const MenuCollapsible: Story = {
       )}
     />
   ),
-}
-export const Inset: Story = {
+})
+export const Inset = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -609,7 +608,7 @@ export const Inset: Story = {
       )}
     />
   ),
-}
+})
 
 function SidebarParts({ layout = 'Expanded' }: { layout?: string }) {
   return (
@@ -646,7 +645,7 @@ function SidebarParts({ layout = 'Expanded' }: { layout?: string }) {
     </>
   )
 }
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Sidebar',
   parameters: {
     figma: {
@@ -679,7 +678,6 @@ export const Root: Story = {
           <Sidebar
             {...target(index)}
             width={280}
-            tone={combo.tone as 'primary'}
             role="navigation"
             aria-label="Workspace navigation"
           >
@@ -691,8 +689,8 @@ export const Root: Story = {
       )}
     />
   ),
-}
-export const Provider: Story = {
+})
+export const Provider = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -744,4 +742,4 @@ export const Provider: Story = {
       )}
     />
   ),
-}
+})

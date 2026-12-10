@@ -1,9 +1,10 @@
 import { FileCssIcon, FileJsIcon, FileTsIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { codeToHtml } from 'shiki/bundle/web'
 import type { BundledLanguage } from 'shiki/bundle/web'
 import { expect, spyOn, waitFor } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import type { CodeBlockProps, CodeBlockValue } from './code-block.types'
@@ -122,7 +123,7 @@ async function fetchUserData(userId: string): Promise<User> {
   ),
 ]
 
-export default {
+const meta = preview.meta({
   argTypes: {
     defaultValue: {
       description: 'The ID of the initially selected item. Legacy item objects are also accepted.',
@@ -198,9 +199,7 @@ Highlighting belongs to the consumer: pass any highlighter's React output as \`c
     CodeBlockWindow: CodeBlock.Window,
   },
   title: 'Components/Code Block',
-} satisfies Meta<typeof CodeBlock>
-
-type Story = StoryObj<typeof CodeBlock>
+})
 
 const exampleCode = '<Button>Save changes</Button>\n'
 const presentationItems: CodeBlockValue[] = [
@@ -248,7 +247,7 @@ const presentationItems: CodeBlockValue[] = [
   { id: 'unnamed', label: 'No name', code: exampleCode },
 ]
 
-export const SourceAndPresentation: Story = {
+export const SourceAndPresentation = meta.story({
   name: 'Source and Presentation',
   args: {
     items: presentationItems,
@@ -371,11 +370,11 @@ export const SourceAndPresentation: Story = {
       click.mockRestore()
     }
   },
-}
+})
 
 // ─── Playground ──────────────────────────────────────────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -406,11 +405,11 @@ export const Playground: Story = {
     }
     await expect(getComputedStyle(icon).animationName).toBe('none')
   },
-}
+})
 
 // ─── Navigation Patterns ─────────────────────────────────────────────────────
 
-export const Select: Story = {
+export const Select = meta.story({
   name: 'Navigation / Select',
   parameters: {
     docs: {
@@ -434,9 +433,9 @@ export const Select: Story = {
       </CodeBlock.Window>
     </CodeBlock>
   ),
-}
+})
 
-export const Tabs: Story = {
+export const Tabs = meta.story({
   name: 'Navigation / Tabs',
   parameters: {
     docs: {
@@ -472,7 +471,7 @@ export const Tabs: Story = {
     await expect(cssTab).toHaveAttribute('aria-selected', 'true')
     await expect(canvas.getByText('styles.css')).toBeVisible()
   },
-}
+})
 
 // ─── Layout Variations ───────────────────────────────────────────────────────
 
@@ -509,7 +508,7 @@ function HeaderPaddingExample(args: CodeBlockProps) {
   )
 }
 
-export const HeaderPadding: Story = {
+export const HeaderPadding = meta.story({
   name: 'Layout / Header Padding',
   parameters: {
     docs: {
@@ -570,9 +569,9 @@ export const HeaderPadding: Story = {
     await expectPadding(defaultHeader, spacing, spacing)
     await expectPadding(customHeader, customSpacing, customSpacing)
   },
-}
+})
 
-export const NoHeader: Story = {
+export const NoHeader = meta.story({
   name: 'Layout / No Header',
   parameters: {
     docs: {
@@ -598,9 +597,9 @@ export const NoHeader: Story = {
     await expect(root).toBeTruthy()
     await expect(getComputedStyle(root as HTMLElement).borderTopWidth).toBe('0px')
   },
-}
+})
 
-export const NoSelect: Story = {
+export const NoSelect = meta.story({
   name: 'Layout / No Select',
   parameters: {
     docs: {
@@ -649,7 +648,7 @@ export const NoSelect: Story = {
       ).borderTopWidth,
     ).toBe('1px')
   },
-}
+})
 
 function ControlledSelectionExample() {
   const [value, setValue] = useState('javascript'),
@@ -674,7 +673,7 @@ function ControlledSelectionExample() {
   )
 }
 
-export const ControlledSelection: Story = {
+export const ControlledSelection = meta.story({
   name: 'State / Controlled Selection',
   args: {
     defaultValue: undefined,
@@ -688,7 +687,7 @@ export const ControlledSelection: Story = {
       'true',
     )
   },
-}
+})
 
 function DynamicItemsExample() {
   const [items, setItems] = useState<CodeBlockValue[]>([
@@ -713,7 +712,7 @@ function DynamicItemsExample() {
   )
 }
 
-export const DynamicItems: Story = {
+export const DynamicItems = meta.story({
   name: 'State / Updated Items',
   args: {
     defaultValue: undefined,
@@ -724,9 +723,9 @@ export const DynamicItems: Story = {
     await expect(canvas.getByText('After update')).toBeVisible()
     await expect(canvas.queryByText('Before update')).not.toBeInTheDocument()
   },
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   name: 'Variants',
   render: (args) => {
     const data: CodeBlockValue[] = [
@@ -767,4 +766,4 @@ export const Variants: Story = {
       </CodeBlock>
     )
   },
-}
+})

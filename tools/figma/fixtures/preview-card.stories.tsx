@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -6,11 +6,9 @@ import { PreviewCard } from '../../../src/components/preview-card'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Preview Card' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Preview Card' })
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Preview Card/Trigger',
@@ -30,7 +28,7 @@ export const Trigger: Story = {
       </PreviewCard.Trigger>
     </PreviewCard>
   ),
-}
+})
 
 function Content() {
   return (
@@ -53,7 +51,7 @@ function Content() {
   )
 }
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       annotate: [{ selector: '[data-preview-popup] > div', attrs: { target: '0' } }],
@@ -76,9 +74,9 @@ export const Popup: Story = {
       </PreviewCard>
     </div>
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Preview Card',
   parameters: {
     figma: {
@@ -124,4 +122,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

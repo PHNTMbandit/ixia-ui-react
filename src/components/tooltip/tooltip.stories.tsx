@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Tooltip } from './index'
 
-export default {
+const meta = preview.meta({
   component: Tooltip,
   parameters: {
     docs: {
@@ -17,11 +17,9 @@ export default {
   },
   subcomponents: { TooltipContent: Tooltip.Content, TooltipTrigger: Tooltip.Trigger },
   title: 'Components/Tooltip',
-} satisfies Meta<typeof Tooltip>
+})
 
-type Story = StoryObj<typeof Tooltip>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <div className="flex w-[500px] items-center justify-center py-xl">
       <Tooltip {...args}>
@@ -32,9 +30,9 @@ export const Playground: Story = {
       </Tooltip>
     </div>
   ),
-}
+})
 
-export const PositionTop: Story = {
+export const PositionTop = meta.story({
   render: (args) => (
     <div className="flex w-[500px] items-center justify-center py-xl">
       <Tooltip {...args}>
@@ -45,9 +43,9 @@ export const PositionTop: Story = {
       </Tooltip>
     </div>
   ),
-}
+})
 
-export const PositionRight: Story = {
+export const PositionRight = meta.story({
   render: (args) => (
     <div className="flex w-[500px] items-center justify-center py-xl">
       <Tooltip {...args}>
@@ -58,9 +56,9 @@ export const PositionRight: Story = {
       </Tooltip>
     </div>
   ),
-}
+})
 
-export const BehaviorWithOffset: Story = {
+export const BehaviorWithOffset = meta.story({
   render: (args) => (
     <div className="flex w-[500px] items-center justify-center py-xl">
       <Tooltip {...args}>
@@ -73,9 +71,9 @@ export const BehaviorWithOffset: Story = {
       </Tooltip>
     </div>
   ),
-}
+})
 
-export const CompositionIconButtonHelp: Story = {
+export const CompositionIconButtonHelp = meta.story({
   render: (args) => (
     <div className="w-[500px] rounded-lg border border-surface-3 bg-surface p-md">
       <div className="flex items-center justify-between">
@@ -91,4 +89,4 @@ export const CompositionIconButtonHelp: Story = {
       </div>
     </div>
   ),
-}
+})

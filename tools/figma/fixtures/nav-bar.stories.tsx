@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import type { IconName } from '../../../src/components/icon'
@@ -6,9 +6,7 @@ import { NavBar } from '../../../src/components/nav-bar'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Nav Bar' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Nav Bar' })
 const base = { group: 'Nav Bar' }
 const cva = { file: 'src/components/nav-bar/nav-bar.types.ts', name: 'navBarVariants' }
 const inherited = {
@@ -51,7 +49,7 @@ function ItemParts({
   )
 }
 
-export const ItemIcon: Story = {
+export const ItemIcon = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -82,8 +80,8 @@ export const ItemIcon: Story = {
       )}
     />
   ),
-}
-export const ItemLabel: Story = {
+})
+export const ItemLabel = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -110,8 +108,8 @@ export const ItemLabel: Story = {
       )}
     />
   ),
-}
-export const Item: Story = {
+})
+export const Item = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -156,8 +154,8 @@ export const Item: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Nav Bar',
   parameters: {
     figma: {
@@ -219,4 +217,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

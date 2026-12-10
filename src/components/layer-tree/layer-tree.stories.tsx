@@ -16,6 +16,8 @@ import { functionalUpdate } from '@tanstack/react-table'
 import type { ExpandedState } from '@tanstack/react-table'
 import React from 'react'
 
+import preview from '#.storybook/preview'
+
 import { Button } from '../button'
 import {
   ContextMenu,
@@ -28,7 +30,7 @@ import { Dialog, DialogHelper, DialogPopup, DialogTrigger } from '../dialog'
 import { createAppColumnHelper, useAppTable } from './layer-tree-table'
 import { moveLayerTreeNode, moveLayerTreeNodeToRoot } from './layer-tree-utils'
 
-export default {
+const meta = preview.meta({
   parameters: {
     docs: {
       description: {
@@ -45,7 +47,7 @@ The component is data-agnostic—you provide your own data structure with \`id\`
     },
   },
   title: 'Components/Layer Tree',
-}
+})
 
 /**
  * Your data type only needs `id` and optional `children`.
@@ -107,7 +109,7 @@ const layerIcons = [SquareIcon, CircleIcon, TriangleIcon, StarIcon, TextAaIcon, 
       children: node.children ? applyRowState(node.children, key, next) : node.children,
     }))
 
-export const Default = {
+export const Default = meta.story({
   name: 'Default',
   parameters: {
     docs: {
@@ -257,4 +259,4 @@ export const Default = {
       </table.AppTable>
     )
   },
-}
+})

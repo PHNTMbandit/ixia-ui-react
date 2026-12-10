@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Kbd } from '../../../src/components/kbd'
 import { Matrix, part, slot, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Kbd',
-} satisfies Meta
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const Key: Story = {
+export const Key = meta.story({
   name: 'Kbd',
   parameters: {
     figma: {
@@ -33,11 +30,11 @@ export const Key: Story = {
       )}
     />
   ),
-}
+})
 
 const keys = ['Ctrl', 'Shift', 'P']
 
-export const Group: Story = {
+export const Group = meta.story({
   name: 'Kbd / Group',
   parameters: {
     figma: {
@@ -66,4 +63,4 @@ export const Group: Story = {
       )}
     />
   ),
-}
+})

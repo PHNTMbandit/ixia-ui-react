@@ -1,11 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { IconContainer } from '../icon-container'
 import { BentoBox } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     size: {
       control: 'select',
@@ -54,21 +55,19 @@ export default {
     </div>
   ),
   title: 'Components/Bento Box',
-} satisfies Meta<typeof BentoBox>
-
-type Story = StoryObj<typeof BentoBox>
+})
 
 /**
  * The default composition: a header with a title, description, and action, followed by content.
  * Use the controls to experiment with the container props.
  */
-export const Playground: Story = {}
+export const Playground = meta.story()
 
 /**
  * The bento box is content-agnostic. When you only need to present a block of content you can
  * drop the header entirely and rely on `BentoBoxContent` for spacing and layout.
  */
-export const ContentOnly: Story = {
+export const ContentOnly = meta.story({
   name: 'Content Only',
   render: (args) => (
     <div className="w-[32rem]">
@@ -82,13 +81,13 @@ export const ContentOnly: Story = {
       </BentoBox>
     </div>
   ),
-}
+})
 
 /**
  * A common dashboard use case: a compact tile that surfaces a single key metric. The action slot
  * can hold a filter, a menu trigger, or a link to a detailed view.
  */
-export const StatCard: Story = {
+export const StatCard = meta.story({
   name: 'Stat / Metric Card',
   render: (args) => (
     <div className="w-[24rem]">
@@ -109,13 +108,13 @@ export const StatCard: Story = {
       </BentoBox>
     </div>
   ),
-}
+})
 
 /**
  * The content area grows to fill the available space, which makes the bento box a natural host for
  * charts, sparklines, or any data visualization.
  */
-export const WithVisualization: Story = {
+export const WithVisualization = meta.story({
   name: 'With Visualization',
   render: (args) => (
     <div className="h-[20rem] w-[32rem]">
@@ -156,13 +155,13 @@ export const WithVisualization: Story = {
       0,
     )
   },
-}
+})
 
 /**
  * A media-forward card. The rounded media sits inside the content area, pairing an image or
  * gradient with a caption below — ideal for galleries, product tiles, or marketing highlights.
  */
-export const MediaCard: Story = {
+export const MediaCard = meta.story({
   name: 'Media Card',
   render: (args) => (
     <div className="w-[28rem]">
@@ -185,13 +184,13 @@ export const MediaCard: Story = {
       </BentoBox>
     </div>
   ),
-}
+})
 
 /**
  * A feature highlight tile that pairs an icon, a heading, and a call to action. Ideal for landing
  * pages and onboarding flows.
  */
-export const FeatureHighlight: Story = {
+export const FeatureHighlight = meta.story({
   name: 'Feature Highlight',
   render: (args) => (
     <div className="w-[28rem]">
@@ -225,13 +224,13 @@ export const FeatureHighlight: Story = {
       </BentoBox>
     </div>
   ),
-}
+})
 
 /**
  * A list-style bento box that groups related actions or navigation items. Each row can be a link,
  * button, or any interactive element.
  */
-export const ActionList: Story = {
+export const ActionList = meta.story({
   name: 'Action List',
   render: (args) => (
     <div className="w-[24rem]">
@@ -259,13 +258,13 @@ export const ActionList: Story = {
       </BentoBox>
     </div>
   ),
-}
+})
 
 /**
  * A uniform, responsive grid of equally sized bento boxes. This is the go-to layout for a
  * collection of cards such as products, settings groups, or reports.
  */
-export const UniformGrid: Story = {
+export const UniformGrid = meta.story({
   name: 'Uniform Grid',
   render: (args) => {
     const cards = [
@@ -341,9 +340,9 @@ export const UniformGrid: Story = {
       boxes[0].style.minHeight = originalMinHeight
     }
   },
-}
+})
 
-export const DashboardGrid: Story = {
+export const DashboardGrid = meta.story({
   name: 'Responsive Bento Grid',
   render: (args) => (
     <BentoBox.Grid className="max-w-[42rem]" data-testid="bento-grid">
@@ -402,9 +401,9 @@ export const DashboardGrid: Story = {
     await expect(wide.hasAttribute('span')).toBe(false)
     grid.style.width = originalWidth
   },
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   name: 'Sizes',
   render: (args) => (
     <BentoBox.Grid className="max-w-[54rem]" data-testid="sizes-grid">
@@ -465,9 +464,9 @@ export const Sizes: Story = {
       grid.style.width = originalWidth
     }
   },
-}
+})
 
-export const Fill: Story = {
+export const Fill = meta.story({
   name: 'Fill',
   render: (args) => (
     <div className="grid h-[min(36rem,80vh)] w-[min(48rem,90vw)] grid-cols-2 grid-rows-2 gap-sm">
@@ -544,9 +543,9 @@ export const Fill: Story = {
       box.style.borderBottomRightRadius = originalRightRadius
     }
   },
-}
+})
 
-export const CompactFill: Story = {
+export const CompactFill = meta.story({
   name: 'Fill / Compact overlay',
   render: (args) => (
     <div className="w-[20rem]">
@@ -588,9 +587,9 @@ export const CompactFill: Story = {
     )
     box.style.width = originalWidth
   },
-}
+})
 
-export const Elevations: Story = {
+export const Elevations = meta.story({
   name: 'Elevations',
   render: (args) => (
     <div className="flex flex-col gap-lg">
@@ -640,4 +639,4 @@ export const Elevations: Story = {
       </BentoBox>
     </div>
   ),
-}
+})

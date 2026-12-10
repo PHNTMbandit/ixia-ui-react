@@ -1,12 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import chroma from 'chroma-js'
 import { useEffect, useState } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Separator } from '../separator'
 import { ColorPicker } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     defaultColor: {
       control: 'color',
@@ -65,11 +66,9 @@ export default {
     },
   },
   title: 'Components/Color Picker',
-} satisfies Meta<typeof ColorPicker>
+})
 
-type Story = StoryObj<typeof ColorPicker>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     paletteLimit: 26,
   },
@@ -98,9 +97,9 @@ export const Playground: Story = {
       </ColorPicker.Group>
     </ColorPicker>
   ),
-}
+})
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => (
     <div className="flex gap-md">
       <ColorPicker {...args} variant="elevated" className="w-[300px]">
@@ -138,9 +137,9 @@ export const Variants: Story = {
       </ColorPicker>
     </div>
   ),
-}
+})
 
-export const Minimal: Story = {
+export const Minimal = meta.story({
   render: (args) => (
     <ColorPicker {...args} className="w-[300px]">
       <ColorPicker.Group>
@@ -152,9 +151,9 @@ export const Minimal: Story = {
       </ColorPicker.Group>
     </ColorPicker>
   ),
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: function ControlledStory(args) {
     const initialColor = args.defaultColor ?? '#ff0000',
       [committedColor, setCommittedColor] = useState<string>(initialColor),
@@ -214,9 +213,9 @@ export const Controlled: Story = {
       </div>
     )
   },
-}
+})
 
-export const InputOnly: Story = {
+export const InputOnly = meta.story({
   render: (args) => (
     <ColorPicker {...args} className="w-[300px]" variant="ghost">
       <ColorPicker.Input variant="primary" showPopover showTransparencyField={false}>
@@ -229,9 +228,9 @@ export const InputOnly: Story = {
       </ColorPicker.Input>
     </ColorPicker>
   ),
-}
+})
 
-export const ControlledPalette: Story = {
+export const ControlledPalette = meta.story({
   render: function ControlledPaletteStory(args) {
     const [palette, setPalette] = useState<string[]>(['#ef4444', '#3b82f6', '#22c55e'])
 
@@ -282,4 +281,4 @@ export const ControlledPalette: Story = {
       </div>
     )
   },
-}
+})

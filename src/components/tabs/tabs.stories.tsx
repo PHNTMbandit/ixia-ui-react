@@ -1,12 +1,14 @@
 import { CodeIcon, EyeIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Tabs } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     fill: {
       control: 'boolean',
@@ -74,7 +76,7 @@ export default {
     TabsTab: Tabs.Tab,
   },
   title: 'Components/Tabs',
-} satisfies Meta<typeof Tabs>
+})
 
 type Story = StoryObj<typeof Tabs>
 
@@ -99,19 +101,19 @@ const BasicTemplate = (args: Story['args']) => (
   </div>
 )
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => BasicTemplate(args),
-}
+})
 
-export const VariantDefault: Story = {
+export const VariantDefault = meta.story({
   args: {
     fill: true,
     variant: 'default',
   },
   render: (args) => BasicTemplate(args),
-}
+})
 
-export const VariantUnderline: Story = {
+export const VariantUnderline = meta.story({
   args: {
     fill: true,
     variant: 'underline',
@@ -123,7 +125,7 @@ export const VariantUnderline: Story = {
     await expect(lastTab.right).toBeCloseTo(list.right, 0)
   },
   render: (args) => BasicTemplate(args),
-}
+})
 
 function UnderlineBorderExample() {
   const [showBorder, setShowBorder] = useState(false),
@@ -162,7 +164,7 @@ function UnderlineBorderExample() {
   )
 }
 
-export const UnderlineBorder: Story = {
+export const UnderlineBorder = meta.story({
   parameters: {
     docs: {
       description: {
@@ -204,25 +206,25 @@ export const UnderlineBorder: Story = {
     await expectBorders('0px')
     await expect(secondTab).toHaveAttribute('aria-selected', 'true')
   },
-}
+})
 
-export const VariantGhost: Story = {
+export const VariantGhost = meta.story({
   args: {
     fill: true,
     variant: 'ghost',
   },
   render: (args) => BasicTemplate(args),
-}
+})
 
-export const BehaviorFitContent: Story = {
+export const BehaviorFitContent = meta.story({
   args: {
     fill: false,
     variant: 'default',
   },
   render: (args) => BasicTemplate(args),
-}
+})
 
-export const CompositionPreviewCode: Story = {
+export const CompositionPreviewCode = meta.story({
   args: {
     fill: false,
     variant: 'default',
@@ -257,9 +259,9 @@ export const CompositionPreviewCode: Story = {
       </Tabs>
     </div>
   ),
-}
+})
 
-export const CompositionSettingsPage: Story = {
+export const CompositionSettingsPage = meta.story({
   args: {
     fill: false,
     variant: 'underline',
@@ -307,9 +309,9 @@ export const CompositionSettingsPage: Story = {
       </Tabs>
     </div>
   ),
-}
+})
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   args: {
     variant: 'default',
   },
@@ -347,4 +349,4 @@ export const AllSizes: Story = {
       ))}
     </div>
   ),
-}
+})

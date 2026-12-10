@@ -1,19 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentProps } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { Progress } from '../../../src/components/progress'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Progress' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Progress' })
 const base = { group: 'Progress' }
 const states = ['Upcoming', 'Current', 'Completed']
 const stage = (state?: string) => (state === 'Completed' ? 2 : state === 'Current' ? 1 : 0)
 
-export const Label: Story = {
+export const Label = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -38,8 +37,8 @@ export const Label: Story = {
       )}
     />
   ),
-}
-export const Title: Story = {
+})
+export const Title = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -59,8 +58,8 @@ export const Title: Story = {
       )}
     />
   ),
-}
-export const Description: Story = {
+})
+export const Description = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -79,7 +78,7 @@ export const Description: Story = {
       )}
     />
   ),
-}
+})
 
 // Indicator forwards props to its circle, while its outer wrapper also owns the metadata.
 function Step({
@@ -126,7 +125,7 @@ function Step({
   )
 }
 
-export const Indicator: Story = {
+export const Indicator = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -159,8 +158,8 @@ export const Indicator: Story = {
       )}
     />
   ),
-}
-export const Bar: Story = {
+})
+export const Bar = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -183,8 +182,8 @@ export const Bar: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Progress',
   parameters: {
     figma: {
@@ -268,4 +267,4 @@ export const Root: Story = {
       }}
     />
   ),
-}
+})

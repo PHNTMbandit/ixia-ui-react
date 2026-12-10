@@ -1,13 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { InputOTP } from '../../../src/components/input-otp'
 import { Matrix, part, slot, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-export default { title: 'Figma/Input OTP', tags: ['!dev', '!autodocs', '!test'] } satisfies Meta
-type Story = StoryObj
+const meta = preview.meta({ title: 'Figma/Input OTP', tags: ['!dev', '!autodocs', '!test'] })
 
-export const Character: Story = {
+export const Character = meta.story({
   parameters: {
     figma: {
       component: 'Input OTP/Slot',
@@ -32,9 +31,9 @@ export const Character: Story = {
       )}
     />
   ),
-}
+})
 
-export const Separator: Story = {
+export const Separator = meta.story({
   parameters: {
     figma: {
       component: 'Input OTP/Separator',
@@ -44,9 +43,9 @@ export const Separator: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(_combo, index) => <InputOTP.Separator {...target(index)} />} />,
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   parameters: {
     figma: {
       component: 'Input OTP',
@@ -94,4 +93,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

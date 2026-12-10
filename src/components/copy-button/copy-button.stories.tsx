@@ -1,10 +1,11 @@
 import { CheckIcon, CopyIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, spyOn, waitFor } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { CopyButton } from './copy-button'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     children: {
       control: false,
@@ -38,11 +39,9 @@ export default {
     },
   },
   title: 'Components/Copy Button',
-} satisfies Meta<typeof CopyButton>
+})
 
-type Story = StoryObj<typeof CopyButton>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -66,9 +65,9 @@ export const Playground: Story = {
       }
     </CopyButton>
   ),
-}
+})
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   args: {
     'aria-label': 'Copy page URL',
   },
@@ -85,10 +84,10 @@ export const IconOnly: Story = {
       {(copied) => (copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />)}
     </CopyButton>
   ),
-}
+})
 
-export const FeedbackAnimation: Story = {
-  ...IconOnly,
+export const FeedbackAnimation = meta.story({
+  ...IconOnly.input,
   args: {
     'aria-label': 'Copy page URL',
     timeout: 500,
@@ -140,4 +139,4 @@ export const FeedbackAnimation: Story = {
       writeText.mockRestore()
     }
   },
-}
+})
