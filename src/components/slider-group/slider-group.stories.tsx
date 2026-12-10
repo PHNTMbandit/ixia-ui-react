@@ -1,5 +1,6 @@
 import { SpeakerHighIcon, SpeakerLowIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Slider } from '../slider'
 import { SliderGroup } from './index'
@@ -9,7 +10,7 @@ const RANGES = {
   single: 50,
 }
 
-export default {
+const meta = preview.meta({
   component: SliderGroup,
   parameters: {
     docs: {
@@ -21,11 +22,9 @@ export default {
     },
   },
   title: 'Components/Slider Group',
-} satisfies Meta<typeof SliderGroup>
+})
 
-type Story = StoryObj<typeof SliderGroup>
-
-export const VerticalOrientation: Story = {
+export const VerticalOrientation = meta.story({
   render: () => (
     <SliderGroup className="h-[240px] w-fit">
       <SliderGroup.Label>Vertical Slider</SliderGroup.Label>
@@ -40,12 +39,12 @@ export const VerticalOrientation: Story = {
       <SliderGroup.Description>This slider is oriented vertically.</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
 /**
  * Range slider allows selection of both minimum and maximum values.
  */
-export const RangeValue: Story = {
+export const RangeValue = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]">
       <SliderGroup.Label>Price Range</SliderGroup.Label>
@@ -53,12 +52,12 @@ export const RangeValue: Story = {
       <SliderGroup.Description>Select your budget range</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
 /**
  * Behavior: Slider with min/max labels visible.
  */
-export const BehaviorWithLabels: Story = {
+export const BehaviorWithLabels = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]">
       <SliderGroup.Label>Temperature</SliderGroup.Label>
@@ -66,12 +65,12 @@ export const BehaviorWithLabels: Story = {
       <SliderGroup.Description>Adjust the temperature in Celsius</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
 /**
  * Behavior: Discrete slider with larger step increments.
  */
-export const BehaviorDiscreteSteps: Story = {
+export const BehaviorDiscreteSteps = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]">
       <SliderGroup.Label>Priority Level</SliderGroup.Label>
@@ -79,12 +78,12 @@ export const BehaviorDiscreteSteps: Story = {
       <SliderGroup.Description>Select priority from 1 to 10</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
 /**
  * Composition: Volume slider with leading and trailing speaker icons.
  */
-export const CompositionVolumeControl: Story = {
+export const CompositionVolumeControl = meta.story({
   render: () => (
     <SliderGroup className="w-[200px]">
       <SliderGroup.Label>Volume</SliderGroup.Label>
@@ -98,12 +97,12 @@ export const CompositionVolumeControl: Story = {
       <SliderGroup.Description>Adjust the volume level</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
 /**
  * Composition: Brightness and contrast adjustment sliders stacked.
  */
-export const CompositionImageSettings: Story = {
+export const CompositionImageSettings = meta.story({
   render: () => (
     <div className="w-full max-w-md space-y-lg rounded-lg border border-surface-3 p-md">
       <h3 className="style-text-strong-1">Image Settings</h3>
@@ -121,9 +120,9 @@ export const CompositionImageSettings: Story = {
       </SliderGroup>
     </div>
   ),
-}
+})
 
-export const Tones: Story = {
+export const Tones = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg">
       <h3 className="style-text-strong-1">Slider Tones</h3>
@@ -157,9 +156,9 @@ export const Tones: Story = {
       </SliderGroup>
     </div>
   ),
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg">
       <h3 className="style-text-strong-1">Slider Sizes</h3>
@@ -177,9 +176,9 @@ export const Sizes: Story = {
       </SliderGroup>
     </div>
   ),
-}
+})
 
-export const HideThumb: Story = {
+export const HideThumb = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]">
       <SliderGroup.Label>Hidden Thumb</SliderGroup.Label>
@@ -187,9 +186,9 @@ export const HideThumb: Story = {
       <SliderGroup.Description>The thumb is hidden until hover</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
-export const HideTrack: Story = {
+export const HideTrack = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]">
       <SliderGroup.Label>Hidden Track</SliderGroup.Label>
@@ -197,9 +196,9 @@ export const HideTrack: Story = {
       <SliderGroup.Description>The track is hidden</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
-export const ShowValue: Story = {
+export const ShowValue = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]" defaultValue={50}>
       <SliderGroup.Label>Show Value</SliderGroup.Label>
@@ -208,9 +207,9 @@ export const ShowValue: Story = {
       <SliderGroup.Description>The current value is displayed</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
-export const WithInput: Story = {
+export const WithInput = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]" defaultValue={50}>
       <SliderGroup.Label>Volume</SliderGroup.Label>
@@ -219,9 +218,9 @@ export const WithInput: Story = {
       <SliderGroup.Description>Drag the slider or type a value</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})
 
-export const Everything: Story = {
+export const Everything = meta.story({
   render: () => (
     <SliderGroup className="w-[320px]" defaultValue={50}>
       <SliderGroup.Label>Everything</SliderGroup.Label>
@@ -237,4 +236,4 @@ export const Everything: Story = {
       <SliderGroup.Description>All features combined</SliderGroup.Description>
     </SliderGroup>
   ),
-}
+})

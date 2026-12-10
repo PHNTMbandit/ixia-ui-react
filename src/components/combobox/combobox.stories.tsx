@@ -1,7 +1,8 @@
 import { SpinnerGapIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { Virtualizer } from '@tanstack/react-virtual'
 import React from 'react'
+
+import preview from '#.storybook/preview'
 
 import { useFilter } from './combobox.types'
 import { Combobox } from './index'
@@ -475,7 +476,7 @@ const countries: Country[] = [
   { code: 'zw', continent: 'Africa', label: 'Zimbabwe', value: 'zimbabwe' },
 ]
 
-export default {
+const meta = preview.meta({
   args: {
     items: fruits,
   },
@@ -512,11 +513,8 @@ export default {
     Popup: Combobox.Popup,
   },
   title: 'Components/Combobox',
-} as Meta<typeof Combobox>
-
-type Story = StoryObj<typeof Combobox>
+})
 type ComboboxInputVariant = NonNullable<React.ComponentProps<typeof Combobox.Input>['variant']>
-type VariantStory = StoryObj<{ variant: ComboboxInputVariant }>
 
 function VariantExample({ variant }: { variant: ComboboxInputVariant }) {
   return (
@@ -536,9 +534,9 @@ function VariantExample({ variant }: { variant: ComboboxInputVariant }) {
   )
 }
 
-export const Default: Story = {}
+export const Default = meta.story()
 
-export const VariantPlayground: VariantStory = {
+export const VariantPlayground = meta.type<{ args: { variant: ComboboxInputVariant } }>().story({
   args: {
     variant: 'primary',
   },
@@ -554,29 +552,29 @@ export const VariantPlayground: VariantStory = {
   },
   name: 'Variant / Playground',
   render: ({ variant }) => <VariantExample variant={variant} />,
-}
+})
 
-export const Primary: Story = {
+export const Primary = meta.story({
   name: 'Variant / Primary',
   render: () => <VariantExample variant="primary" />,
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   name: 'Variant / Secondary',
   render: () => <VariantExample variant="secondary" />,
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   name: 'Variant / Ghost',
   render: () => <VariantExample variant="ghost" />,
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   name: 'Variant / Outline',
   render: () => <VariantExample variant="outline" />,
-}
+})
 
-export const MultipleSelection: Story = {
+export const MultipleSelection = meta.story({
   args: {
     items: langs,
     multiple: true,
@@ -610,9 +608,9 @@ export const MultipleSelection: Story = {
       </Combobox.Popup>
     </Combobox>
   ),
-}
+})
 
-export const InputInsidePopup: Story = {
+export const InputInsidePopup = meta.story({
   args: {
     items: countries,
   },
@@ -632,7 +630,7 @@ export const InputInsidePopup: Story = {
       </Combobox.Popup>
     </Combobox>
   ),
-}
+})
 
 interface Produce {
   id: string
@@ -678,7 +676,7 @@ function groupProduce(items: Produce[]): ProduceGroup[] {
 
 const groupedProduce: ProduceGroup[] = groupProduce(produceData)
 
-export const GroupedOptions: Story = {
+export const GroupedOptions = meta.story({
   args: {
     items: groupedProduce,
   },
@@ -704,7 +702,7 @@ export const GroupedOptions: Story = {
       </Combobox.Popup>
     </Combobox>
   ),
-}
+})
 
 interface DirectoryUser {
   id: string
@@ -832,7 +830,7 @@ async function searchUsers(
   }
 }
 
-export const AsyncLoading: Story = {
+export const AsyncLoading = meta.story({
   render: (args) => {
     const [searchResults, setSearchResults] = React.useState<DirectoryUser[]>([]),
       [selectedValue, setSelectedValue] = React.useState<DirectoryUser | null>(null),
@@ -953,9 +951,9 @@ export const AsyncLoading: Story = {
       </Combobox>
     )
   },
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <div className="flex flex-col items-start gap-xs">
       <Combobox {...args}>
@@ -999,9 +997,9 @@ export const Sizes: Story = {
       </Combobox>
     </div>
   ),
-}
+})
 
-export const Virtualized: Story = {
+export const Virtualized = meta.story({
   args: {
     items: countries,
   },
@@ -1044,4 +1042,4 @@ export const Virtualized: Story = {
       </Combobox>
     )
   },
-}
+})

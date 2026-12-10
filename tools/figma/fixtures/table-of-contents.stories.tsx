@@ -1,24 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { TableOfContents } from '../../../src/components/table-of-contents'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Table Of Contents',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const cva = {
   file: 'src/components/table-of-contents/table-of-contents.types.ts',
   name: 'tableOfContentsItemVariants',
 }
 
-export const Item: Story = {
+export const Item = meta.story({
   name: 'Table Of Contents / Item',
   parameters: {
     figma: {
@@ -55,9 +52,9 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
-export const Title: Story = {
+export const Title = meta.story({
   name: 'Table Of Contents / Title',
   parameters: {
     figma: {
@@ -80,11 +77,11 @@ export const Title: Story = {
       )}
     />
   ),
-}
+})
 
 const item = part('Table Of Contents/Item', { State: 'Default', depth: '1' })
 
-export const List: Story = {
+export const List = meta.story({
   name: 'Table Of Contents / List',
   parameters: {
     figma: {
@@ -127,9 +124,9 @@ export const List: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Table Of Contents',
   parameters: {
     figma: {
@@ -176,4 +173,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

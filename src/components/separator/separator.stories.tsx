@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Separator } from './separator'
 
@@ -24,7 +24,7 @@ const ORIENTATIONS = ['horizontal', 'vertical'] as const,
     </div>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: { type: 'select' },
@@ -81,11 +81,9 @@ export default {
     </PreviewFrame>
   ),
   title: 'Components/Separator',
-} satisfies Meta<typeof Separator>
+})
 
-type Story = StoryObj<typeof Separator>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -93,62 +91,62 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Variant / Default',
-}
+})
 
-export const Strong: Story = {
+export const Strong = meta.story({
   args: {
     variant: 'strong',
   },
   name: 'Variant / Strong',
-}
+})
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     orientation: 'horizontal',
   },
   name: 'Orientation / Horizontal',
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     orientation: 'vertical',
   },
   name: 'Orientation / Vertical',
-}
+})
 
-export const Thinnest: Story = {
+export const Thinnest = meta.story({
   args: {
     weight: 'thinnest',
   },
   name: 'Weight / Thinnest',
-}
+})
 
-export const Thin: Story = {
+export const Thin = meta.story({
   args: {
     weight: 'thin',
   },
   name: 'Weight / Thin',
-}
+})
 
-export const Medium: Story = {
+export const Medium = meta.story({
   args: {
     weight: 'medium',
   },
   name: 'Weight / Medium',
-}
+})
 
-export const Thick: Story = {
+export const Thick = meta.story({
   args: {
     weight: 'thick',
   },
   name: 'Weight / Thick',
-}
+})
 
-export const BetweenContent: Story = {
+export const BetweenContent = meta.story({
   args: {
     orientation: 'horizontal',
     variant: 'default',
@@ -177,9 +175,9 @@ export const BetweenContent: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const VerticalMenuDivider: Story = {
+export const VerticalMenuDivider = meta.story({
   args: {
     orientation: 'vertical',
     style: 'square',
@@ -203,9 +201,9 @@ export const VerticalMenuDivider: Story = {
       <button className="px-sm style-text-default--1 text-on-surface">Billing</button>
     </div>
   ),
-}
+})
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   args: {
     orientation: 'horizontal',
     style: 'rounded',
@@ -237,4 +235,4 @@ export const WithLabel: Story = {
       </Separator>
     </div>
   ),
-}
+})

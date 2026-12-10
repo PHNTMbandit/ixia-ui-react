@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -8,11 +9,9 @@ import { Popover } from '../../../src/components/popover'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Popover' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Popover' })
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Popover/Trigger',
@@ -38,9 +37,9 @@ export const Trigger: Story = {
       </div>
     </Popover>
   ),
-}
+})
 
-export const ButtonSet: Story = {
+export const ButtonSet = meta.story({
   name: 'Button',
   parameters: {
     figma: {
@@ -75,9 +74,9 @@ export const ButtonSet: Story = {
       )}
     />
   ),
-}
+})
 
-export const Title: Story = {
+export const Title = meta.story({
   parameters: {
     figma: {
       component: 'Popover/Title',
@@ -96,9 +95,9 @@ export const Title: Story = {
       </Popover.Title>
     </Popover>
   ),
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     figma: {
       component: 'Popover/Description',
@@ -115,7 +114,7 @@ export const Description: Story = {
       </Popover.Description>
     </Popover>
   ),
-}
+})
 
 function Heading() {
   return (
@@ -130,7 +129,7 @@ function Heading() {
   )
 }
 
-export const Header: Story = {
+export const Header = meta.story({
   parameters: {
     figma: {
       component: 'Popover/Header',
@@ -152,7 +151,7 @@ export const Header: Story = {
       </Popover.Header>
     </Popover>
   ),
-}
+})
 
 function Body() {
   return (
@@ -183,7 +182,7 @@ function Body() {
   )
 }
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       component: 'Popover/Content',
@@ -206,7 +205,7 @@ export const Content: Story = {
       </Popover.Content>
     </Popover>
   ),
-}
+})
 
 function Open({
   children,
@@ -253,7 +252,7 @@ const surface = {
     '<Popover><Popover.Trigger><Button>Details</Button></Popover.Trigger><Popover.Panel elevation="medium"><Popover.Content><Popover.Header><Popover.Title>Details</Popover.Title><Popover.Description>Project information.</Popover.Description></Popover.Header></Popover.Content></Popover.Panel></Popover>',
 } satisfies Partial<FigmaSpec>
 
-export const Panel: Story = {
+export const Panel = meta.story({
   parameters: {
     figma: {
       ...surface,
@@ -276,9 +275,9 @@ export const Panel: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Popover',
   parameters: {
     figma: {
@@ -302,4 +301,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

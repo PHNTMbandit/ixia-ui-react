@@ -1,14 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { CodeBlock } from '../../../src/components/code-block'
 import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Code Block' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Code Block' })
 const base = { group: 'Code Block' }
 const states = ['Default', 'Disabled']
 const button = (state = 'Default') => ({
@@ -48,7 +47,7 @@ const actionIcons = [
   { selector: '[data-figma-part="Button/Icon only"] svg', attrs: { swap: 'icon' } },
 ]
 
-export const Copy: Story = {
+export const Copy = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -75,8 +74,8 @@ export const Copy: Story = {
       )}
     />
   ),
-}
-export const Download: Story = {
+})
+export const Download = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -102,8 +101,8 @@ export const Download: Story = {
       )}
     />
   ),
-}
-export const Name: Story = {
+})
+export const Name = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -122,8 +121,8 @@ export const Name: Story = {
       )}
     />
   ),
-}
-export const Select: Story = {
+})
+export const Select = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -156,8 +155,8 @@ export const Select: Story = {
       )}
     />
   ),
-}
-export const Tabs: Story = {
+})
+export const Tabs = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -215,7 +214,7 @@ export const Tabs: Story = {
       )}
     />
   ),
-}
+})
 
 function ActionsContent() {
   return (
@@ -234,7 +233,7 @@ function ActionsContent() {
   )
 }
 
-export const Actions: Story = {
+export const Actions = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -266,8 +265,8 @@ export const Actions: Story = {
       )}
     />
   ),
-}
-export const Header: Story = {
+})
+export const Header = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -298,8 +297,8 @@ export const Header: Story = {
       )}
     />
   ),
-}
-export const Window: Story = {
+})
+export const Window = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -332,8 +331,8 @@ export const Window: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Code Block',
   parameters: {
     figma: {
@@ -385,4 +384,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

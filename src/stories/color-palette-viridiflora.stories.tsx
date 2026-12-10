@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import '@/styles/themes/viridiflora.css'
 
@@ -8,7 +8,7 @@ import {
   SemanticTokensView,
 } from './color-palette.shared'
 
-export default {
+const meta = preview.meta({
   title: 'Color Palette/Themes/Viridiflora',
   parameters: {
     layout: 'padded',
@@ -19,15 +19,13 @@ export default {
       },
     },
   },
-} satisfies Meta
+})
 
-type Story = StoryObj
-
-export const SemanticTokens: Story = {
+export const SemanticTokens = meta.story({
   render: () => <SemanticTokensView brand="viridiflora" />,
-}
+})
 
-export const AccessibilityMatrix: Story = {
+export const AccessibilityMatrix = meta.story({
   parameters: matrixParameters,
   render: () => <AccessibilityMatrixView brand="viridiflora" />,
-}
+})

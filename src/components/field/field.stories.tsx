@@ -1,7 +1,8 @@
 import { CaretUpDownIcon, EnvelopeSimpleIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor } from 'storybook/test'
 import { z } from 'zod'
+
+import preview from '#.storybook/preview'
 
 import { Checkbox } from '../checkbox'
 import { CheckboxGroup } from '../checkbox-group'
@@ -24,7 +25,7 @@ type Orientation = 'horizontal' | 'vertical' | 'responsive'
 
 const PIXEL_TOLERANCE = 1
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: 'inline-radio',
@@ -66,9 +67,7 @@ To align all labels in horizontal mode, set \`--ixia-field-label-width\` on a sh
     },
   },
   title: 'Components/Field',
-} satisfies Meta<typeof Field>
-
-type Story = StoryObj<typeof Field>
+})
 
 function EmailField({ orientation }: { orientation?: Orientation | null }) {
   const form = useAppForm({
@@ -94,7 +93,7 @@ function EmailField({ orientation }: { orientation?: Orientation | null }) {
   )
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -122,9 +121,9 @@ export const Playground: Story = {
     })
   },
   render: ({ orientation }) => <EmailField orientation={orientation} />,
-}
+})
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   name: 'Composition / Anatomy',
   parameters: {
     docs: {
@@ -158,9 +157,9 @@ export const Anatomy: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   name: 'Orientation / Vertical',
   parameters: {
@@ -179,9 +178,9 @@ export const Vertical: Story = {
     await expect(Math.abs(label.left - input.left)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
   },
   render: ({ orientation }) => <EmailField orientation={orientation} />,
-}
+})
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   name: 'Orientation / Horizontal',
   parameters: {
@@ -222,9 +221,9 @@ export const Horizontal: Story = {
     })
   },
   render: ({ orientation }) => <EmailField orientation={orientation} />,
-}
+})
 
-export const AlignedLabels: Story = {
+export const AlignedLabels = meta.story({
   name: 'Orientation / Aligned Labels',
   parameters: {
     docs: {
@@ -283,9 +282,9 @@ export const AlignedLabels: Story = {
       </Form>
     )
   },
-}
+})
 
-export const TextArea: Story = {
+export const TextArea = meta.story({
   name: 'Control / Text Area',
   parameters: {
     docs: {
@@ -315,9 +314,9 @@ export const TextArea: Story = {
       </Form>
     )
   },
-}
+})
 
-export const InputGroup: Story = {
+export const InputGroup = meta.story({
   name: 'Control / Input Group',
   parameters: {
     docs: {
@@ -351,9 +350,9 @@ export const InputGroup: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Select: Story = {
+export const Select = meta.story({
   name: 'Control / Select',
   parameters: {
     docs: {
@@ -406,9 +405,9 @@ export const Select: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Slider: Story = {
+export const Slider = meta.story({
   name: 'Control / Slider',
   parameters: {
     docs: {
@@ -438,9 +437,9 @@ export const Slider: Story = {
       </Form>
     )
   },
-}
+})
 
-export const RadioGroupControl: Story = {
+export const RadioGroupControl = meta.story({
   name: 'Control / Radio Group',
   parameters: {
     docs: {
@@ -483,9 +482,9 @@ export const RadioGroupControl: Story = {
       </Form>
     )
   },
-}
+})
 
-export const CheckboxGroupControl: Story = {
+export const CheckboxGroupControl = meta.story({
   name: 'Control / Checkbox Group',
   parameters: {
     docs: {
@@ -533,9 +532,9 @@ export const CheckboxGroupControl: Story = {
       </Form>
     )
   },
-}
+})
 
-export const CheckboxControl: Story = {
+export const CheckboxControl = meta.story({
   name: 'Control / Checkbox',
   parameters: {
     docs: {
@@ -584,9 +583,9 @@ export const CheckboxControl: Story = {
       </Form>
     )
   },
-}
+})
 
-export const SwitchControl: Story = {
+export const SwitchControl = meta.story({
   name: 'Control / Switch',
   parameters: {
     docs: {
@@ -615,9 +614,9 @@ export const SwitchControl: Story = {
       </Form>
     )
   },
-}
+})
 
-export const ResponsiveOrientation: Story = {
+export const ResponsiveOrientation = meta.story({
   name: 'Orientation / Responsive',
   parameters: {
     docs: {
@@ -669,9 +668,9 @@ export const ResponsiveOrientation: Story = {
       </Form>
     )
   },
-}
+})
 
-export const LabelAlignment: Story = {
+export const LabelAlignment = meta.story({
   name: 'Layout / Label Alignment',
   parameters: {
     docs: {
@@ -765,9 +764,9 @@ export const LabelAlignment: Story = {
       </Form>
     )
   },
-}
+})
 
-export const NestedFieldGroups: Story = {
+export const NestedFieldGroups = meta.story({
   name: 'Composition / Nested Groups',
   parameters: {
     docs: {
@@ -872,9 +871,9 @@ export const NestedFieldGroups: Story = {
       </Form>
     )
   },
-}
+})
 
-export const CheckboxFieldLayout: Story = {
+export const CheckboxFieldLayout = meta.story({
   name: 'Pattern / Checkbox Field',
   parameters: {
     docs: {
@@ -928,4 +927,4 @@ export const CheckboxFieldLayout: Story = {
       </Form>
     )
   },
-}
+})

@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { NumberField } from './index'
 
 const SIZES = ['small', 'medium', 'large'] as const
 
-export default {
+const meta = preview.meta({
   argTypes: {
     'aria-invalid': {
       control: 'boolean',
@@ -68,11 +68,9 @@ export default {
   },
   render: (args) => <NumberField {...args} id="number-field" className={'w-[200px]'} />,
   title: 'Components/Number Field',
-} satisfies Meta<typeof NumberField>
+})
 
-type Story = StoryObj<typeof NumberField>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -81,47 +79,47 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Primary: Story = {
+export const Primary = meta.story({
   args: {
     variant: 'primary',
   },
   name: 'State / Primary',
-}
+})
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     variant: 'secondary',
   },
   name: 'State / Secondary',
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   args: {
     variant: 'ghost',
   },
   name: 'State / Ghost',
-}
+})
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   args: {
     defaultValue: 10,
     label: 'Quantity',
   },
   name: 'State / With Label',
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     defaultValue: 10,
     disabled: true,
     label: 'Quantity',
   },
   name: 'State / Disabled',
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: {
     defaultValue: 50,
   },
@@ -133,9 +131,9 @@ export const Sizes: Story = {
       <NumberField {...args} size="large" id="number-field-large" className={'w-[300px]'} />
     </div>
   ),
-}
+})
 
-export const WithMinMax: Story = {
+export const WithMinMax = meta.story({
   args: {
     defaultValue: 5,
     label: 'Quantity',
@@ -143,18 +141,18 @@ export const WithMinMax: Story = {
     min: 0,
   },
   name: 'Behavior / Min and Max',
-}
+})
 
-export const WithStep: Story = {
+export const WithStep = meta.story({
   args: {
     defaultValue: 0,
     label: 'Quantity',
     step: 5,
   },
   name: 'Behavior / Step',
-}
+})
 
-export const WithFormatting: Story = {
+export const WithFormatting = meta.story({
   args: {
     defaultValue: 1000,
     format: { currency: 'USD', style: 'currency' },
@@ -162,9 +160,9 @@ export const WithFormatting: Story = {
     step: 100,
   },
   name: 'Behavior / Formatting',
-}
+})
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: {
     defaultValue: -5,
     label: 'Quantity',
@@ -180,9 +178,9 @@ export const Invalid: Story = {
       },
     },
   },
-}
+})
 
-export const DisableKeyboard: Story = {
+export const DisableKeyboard = meta.story({
   args: {
     defaultValue: 5,
     disableInput: true,
@@ -197,9 +195,9 @@ export const DisableKeyboard: Story = {
       },
     },
   },
-}
+})
 
-export const Suffix: Story = {
+export const Suffix = meta.story({
   args: {
     defaultValue: 60,
     label: 'Duration',
@@ -211,4 +209,4 @@ export const Suffix: Story = {
       rem
     </NumberField>
   ),
-}
+})

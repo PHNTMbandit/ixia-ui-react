@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Slider } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     className: {
       table: { disable: true },
@@ -41,18 +41,16 @@ export default {
     },
   },
   title: 'Components/Slider',
-} satisfies Meta<typeof Slider>
+})
 
-type Story = StoryObj<typeof Slider>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => <Slider className="w-[200px]" {...args} />,
-}
+})
 
 /**
  * Composition: Price range selector for filtering products.
  */
-export const CompositionPriceRange: Story = {
+export const CompositionPriceRange = meta.story({
   render: () => (
     <div className="w-full max-w-md space-y-md">
       <div>
@@ -68,4 +66,4 @@ export const CompositionPriceRange: Story = {
       </div>
     </div>
   ),
-}
+})

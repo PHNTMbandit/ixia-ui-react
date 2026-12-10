@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ChangeEvent, ComponentProps, ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Dropzone } from '../../../src/components/dropzone'
 import { useDropzone } from '../../../src/components/dropzone/dropzone.utils'
@@ -8,9 +9,7 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Dropzone' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Dropzone' })
 const base = { group: 'Dropzone' }
 const button = (kind: 'Trigger' | 'Clear' | 'Confirm', state = 'Default') => ({
   size: 'medium',
@@ -66,7 +65,7 @@ function Context({
   )
 }
 
-export const Heading: Story = {
+export const Heading = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -85,8 +84,8 @@ export const Heading: Story = {
       )}
     />
   ),
-}
-export const Subtitle: Story = {
+})
+export const Subtitle = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -105,8 +104,8 @@ export const Subtitle: Story = {
       )}
     />
   ),
-}
-export const IconPart: Story = {
+})
+export const IconPart = meta.story({
   name: 'Icon',
   parameters: {
     figma: {
@@ -126,8 +125,8 @@ export const IconPart: Story = {
       )}
     />
   ),
-}
-export const Formats: Story = {
+})
+export const Formats = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -146,8 +145,8 @@ export const Formats: Story = {
       )}
     />
   ),
-}
-export const FileSizeLimit: Story = {
+})
+export const FileSizeLimit = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -168,8 +167,8 @@ export const FileSizeLimit: Story = {
       )}
     />
   ),
-}
-export const FileLimit: Story = {
+})
+export const FileLimit = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -189,8 +188,8 @@ export const FileLimit: Story = {
       )}
     />
   ),
-}
-export const Error: Story = {
+})
+export const Error = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -212,8 +211,8 @@ export const Error: Story = {
       )}
     />
   ),
-}
-export const Trigger: Story = {
+})
+export const Trigger = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -244,8 +243,8 @@ export const Trigger: Story = {
       )}
     />
   ),
-}
-export const Clear: Story = {
+})
+export const Clear = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -269,8 +268,8 @@ export const Clear: Story = {
       )}
     />
   ),
-}
-export const Confirm: Story = {
+})
+export const Confirm = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -297,7 +296,7 @@ export const Confirm: Story = {
       )}
     />
   ),
-}
+})
 
 function InfoParts() {
   return (
@@ -327,7 +326,7 @@ function InfoParts() {
     </>
   )
 }
-export const Info: Story = {
+export const Info = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -360,8 +359,8 @@ export const Info: Story = {
       )}
     />
   ),
-}
-export const Actions: Story = {
+})
+export const Actions = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -390,7 +389,7 @@ export const Actions: Story = {
       )}
     />
   ),
-}
+})
 function ActionParts({ state = 'Default' }: { state?: string }) {
   return (
     <>
@@ -407,7 +406,7 @@ function ActionParts({ state = 'Default' }: { state?: string }) {
     </>
   )
 }
-export const FilesTitle: Story = {
+export const FilesTitle = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -426,8 +425,8 @@ export const FilesTitle: Story = {
       )}
     />
   ),
-}
-export const FilesHeader: Story = {
+})
+export const FilesHeader = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -458,7 +457,7 @@ export const FilesHeader: Story = {
       )}
     />
   ),
-}
+})
 
 const fileAnnotations: FigmaSpec['annotate'] = [
   {
@@ -497,7 +496,7 @@ function FileList(props: ComponentProps<typeof Dropzone.FilesList>) {
   }, [files])
   return <Dropzone.FilesList ref={ref} data-fixture-files="" {...slot('files')} {...props} />
 }
-export const FilesList: Story = {
+export const FilesList = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -524,8 +523,8 @@ export const FilesList: Story = {
       )}
     />
   ),
-}
-export const Files: Story = {
+})
+export const Files = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -554,7 +553,7 @@ export const Files: Story = {
       )}
     />
   ),
-}
+})
 function FilesParts() {
   return (
     <>
@@ -572,7 +571,7 @@ function FilesParts() {
     </>
   )
 }
-export const Container: Story = {
+export const Container = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -602,7 +601,7 @@ export const Container: Story = {
       )}
     />
   ),
-}
+})
 function ContainerParts() {
   return (
     <>
@@ -617,7 +616,7 @@ function ContainerParts() {
     </>
   )
 }
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Dropzone',
   parameters: {
     figma: {
@@ -701,4 +700,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

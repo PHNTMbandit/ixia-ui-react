@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { ColorChannelSlider } from './color-channel-slider'
 import {
@@ -8,7 +8,7 @@ import {
   getLightnessTrack,
 } from './color-channel-slider.utils'
 
-export default {
+const meta = preview.meta({
   title: 'Components/Color Channel Slider',
   argTypes: {
     size: {
@@ -18,6 +18,7 @@ export default {
   },
   args: {
     size: 'medium',
+    trackStyle: getHueTrack(),
   },
   component: ColorChannelSlider,
   parameters: {
@@ -29,11 +30,9 @@ export default {
       subtitle: 'A slider for adjusting one channel of a color.',
     },
   },
-} satisfies Meta<typeof ColorChannelSlider>
+})
 
-type Story = StoryObj<typeof ColorChannelSlider>
-
-export const Hue: Story = {
+export const Hue = meta.story({
   name: 'Hue',
   render: (args) => (
     <ColorChannelSlider
@@ -44,9 +43,9 @@ export const Hue: Story = {
       className={'w-[500px]'}
     />
   ),
-}
+})
 
-export const Transparency: Story = {
+export const Transparency = meta.story({
   name: 'Transparency',
   render: (args) => (
     <ColorChannelSlider
@@ -57,9 +56,9 @@ export const Transparency: Story = {
       className={'w-[500px]'}
     />
   ),
-}
+})
 
-export const Saturation: Story = {
+export const Saturation = meta.story({
   name: 'Saturation',
   render: (args) => (
     <ColorChannelSlider
@@ -70,9 +69,9 @@ export const Saturation: Story = {
       className={'w-[500px]'}
     />
   ),
-}
+})
 
-export const Lightness: Story = {
+export const Lightness = meta.story({
   name: 'Lightness',
   render: (args) => (
     <ColorChannelSlider
@@ -83,4 +82,4 @@ export const Lightness: Story = {
       className={'w-[500px]'}
     />
   ),
-}
+})

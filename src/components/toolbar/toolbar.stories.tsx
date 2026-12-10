@@ -6,13 +6,14 @@ import {
   TextBIcon,
   TextItalicIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { ToggleGroup } from '../toggle-group'
 import { Toolbar } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: 'select',
@@ -87,13 +88,11 @@ export default {
     </Toolbar>
   ),
   title: 'Components/Toolbar',
-} satisfies Meta<typeof Toolbar>
+})
 
-type Story = StoryObj<typeof Toolbar>
+export const Playground = meta.story()
 
-export const Playground: Story = {}
-
-export const HoverOnSurface: Story = {
+export const HoverOnSurface = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
       toolbar = canvas.getByRole('toolbar'),
@@ -112,9 +111,9 @@ export const HoverOnSurface: Story = {
       await userEvent.unhover(toggle)
     }
   },
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     orientation: 'vertical',
     variant: 'elevated',
@@ -126,9 +125,9 @@ export const Vertical: Story = {
     await expect(Number.parseFloat(getComputedStyle(toolbar).paddingTop)).toBeGreaterThan(0)
     await expect(getComputedStyle(group).padding).toBe('0px')
   },
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   args: {
     variant: 'ghost',
   },
@@ -142,9 +141,9 @@ export const Ghost: Story = {
       'hover:not-disabled:bg-neutral-container',
     )
   },
-}
+})
 
-export const KeyboardNavigation: Story = {
+export const KeyboardNavigation = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
       bold = canvas.getByRole('button', { name: 'Bold' }),
@@ -154,4 +153,4 @@ export const KeyboardNavigation: Story = {
     await userEvent.keyboard('{ArrowRight}')
     await expect(italic).toHaveFocus()
   },
-}
+})

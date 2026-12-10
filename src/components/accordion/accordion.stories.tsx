@@ -6,8 +6,9 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import {
   Accordion,
@@ -97,7 +98,7 @@ const SingleItem = ({ tone = 'brand' }: { tone?: Tone }) => {
     </>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     disabled: {
       control: 'boolean',
@@ -160,55 +161,53 @@ export default {
     AccordionIcon,
   },
   title: 'Components/Accordion',
-} satisfies Meta<typeof AccordionItem>
+})
 
-type Story = StoryObj<typeof AccordionItem>
-
-export const Brand: Story = {
+export const Brand = meta.story({
   args: { tone: 'brand' },
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: { tone: 'accent' },
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   args: { tone: 'neutral' },
-}
+})
 
-export const Error: Story = {
+export const Error = meta.story({
   args: { tone: 'error' },
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   args: { tone: 'info' },
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   args: { tone: 'success' },
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: { tone: 'warning' },
-}
+})
 
-export const Surface: Story = {
+export const Surface = meta.story({
   render: () => (
     <Accordion className="w-[520px]" variant="surface">
       <AllTonesItems />
     </Accordion>
   ),
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   render: () => (
     <Accordion className="w-[520px]" variant="ghost">
       <AllTonesItems />
     </Accordion>
   ),
-}
+})
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   render: () => (
     <Accordion className="w-[520px]" multiple>
       <SingleItem tone="brand" />
@@ -216,9 +215,9 @@ export const Multiple: Story = {
       <SingleItem tone="success" />
     </Accordion>
   ),
-}
+})
 
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => (
     <Accordion className="w-[520px]">
       <Accordion.Item tone="brand">
@@ -261,13 +260,13 @@ export const Nested: Story = {
       </Accordion.Item>
     </Accordion>
   ),
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-}
+})
 
-export const WithoutSubtitle: Story = {
+export const WithoutSubtitle = meta.story({
   render: () => (
     <Accordion className="w-[520px]">
       {TONES.map((tone) => (
@@ -286,25 +285,25 @@ export const WithoutSubtitle: Story = {
       ))}
     </Accordion>
   ),
-}
+})
 
-export const WithoutSeparators: Story = {
+export const WithoutSeparators = meta.story({
   render: () => (
     <Accordion className="w-[520px]" withSeparator={false}>
       <AllTonesItems />
     </Accordion>
   ),
-}
+})
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   render: () => (
     <Accordion className="w-[520px]">
       <AllTonesItems />
     </Accordion>
   ),
-}
+})
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   render: () => (
     <Accordion className="w-[520px]">
       <Accordion.Item size="small" tone="brand">
@@ -348,9 +347,9 @@ export const AllSizes: Story = {
       </Accordion.Item>
     </Accordion>
   ),
-}
+})
 
-export const NoIcon: Story = {
+export const NoIcon = meta.story({
   render: () => (
     <Accordion className="w-[520px]">
       <Accordion.Item tone="brand">
@@ -367,9 +366,9 @@ export const NoIcon: Story = {
       </Accordion.Item>
     </Accordion>
   ),
-}
+})
 
-export const IconSizing: Story = {
+export const IconSizing = meta.story({
   name: 'Icon / Sizing and Override',
   render: () => (
     <Accordion className="w-[520px]">
@@ -441,4 +440,4 @@ export const IconSizing: Story = {
       await expect(expand.top + expand.height / 2).toBeCloseTo(headerCenter, 0)
     }
   },
-}
+})

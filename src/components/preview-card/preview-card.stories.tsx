@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { PreviewCard } from './index'
 
-export default {
+const meta = preview.meta({
   component: PreviewCard,
   parameters: {
     docs: {
@@ -37,8 +37,6 @@ export default {
     </PreviewCard>
   ),
   title: 'Components/Preview Card',
-} satisfies Meta<typeof PreviewCard>
+})
 
-type Story = StoryObj<typeof PreviewCard>
-
-export const Playground: Story = {}
+export const Playground = meta.story()

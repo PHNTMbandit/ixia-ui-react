@@ -1,9 +1,10 @@
 import { FileArrowUpIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Dropzone } from './index'
 
-export default {
+const meta = preview.meta({
   args: {
     accept: '.jpg,.png,.pdf',
     maxFileSize: 200000000,
@@ -54,27 +55,25 @@ export default {
     </Dropzone>
   ),
   title: 'Components/Dropzone',
-} as Meta<typeof Dropzone>
+})
 
-type Story = StoryObj<typeof Dropzone>
-
-export const Playground: Story = {}
-export const SingleFile: Story = {
+export const Playground = meta.story()
+export const SingleFile = meta.story({
   args: {
     maxFiles: 1,
     multiple: false,
   },
-}
+})
 
-export const CustomErrorMessages: Story = {
+export const CustomErrorMessages = meta.story({
   args: {
     maxFileSizeErrorLabel: (fileName, maxFileSize) =>
       `The file "${fileName}" exceeds the maximum size of ${maxFileSize}.`,
     maxFilesErrorLabel: (maxFiles) => `You can only upload up to ${maxFiles} files.`,
   },
-}
+})
 
-export const UploadProgress: Story = {
+export const UploadProgress = meta.story({
   args: {
     onUpload: (_file, onProgress) => {
       let percent = 0
@@ -88,4 +87,4 @@ export const UploadProgress: Story = {
       }, 300)
     },
   },
-}
+})

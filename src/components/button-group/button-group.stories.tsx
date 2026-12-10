@@ -1,6 +1,7 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Input } from '../input'
@@ -12,7 +13,7 @@ const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warnin
   SIZES = ['large', 'medium', 'small', 'extraSmall'] as const,
   disabledActivation = fn()
 
-export default {
+const meta = preview.meta({
   argTypes: {
     orientation: {
       control: 'radio',
@@ -46,11 +47,9 @@ export default {
     </ButtonGroup>
   ),
   title: 'Components/Button Group',
-} satisfies Meta<typeof ButtonGroup>
+})
 
-type Story = StoryObj<typeof ButtonGroup>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   play: async ({ canvas, userEvent: interaction }) => {
     const group = canvas.getByRole('group', { name: 'Related actions' }),
       buttons = canvas.getAllByRole('button'),
@@ -78,7 +77,7 @@ export const Playground: Story = {
       )
       await expect(divider.opacity).toBe('1')
       await expect(divider.borderRadius).toBe('0px')
-      await expect(divider.backgroundColor).toContain('/ 0.15)')
+      await expect(divider.backgroundColor).toContain('/ 0.3)')
     }
     await expect(buttons[1].getBoundingClientRect().left).toBeCloseTo(
       buttons[0].getBoundingClientRect().right - 1,
@@ -103,9 +102,9 @@ export const Playground: Story = {
     await interaction.tab()
     await expect(buttons[2]).toHaveFocus()
   },
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <ButtonGroup {...args}>
@@ -137,18 +136,18 @@ export const Vertical: Story = {
       1,
     )
   },
-}
+})
 
-export const WithoutSeparator: Story = {
+export const WithoutSeparator = meta.story({
   args: { separator: false },
   play: async ({ canvas }) => {
     for (const button of canvas.getAllByRole('button')) {
       await expect(getComputedStyle(button, '::before').content).toBe('none')
     }
   },
-}
+})
 
-export const TonesAndVariants: Story = {
+export const TonesAndVariants = meta.story({
   name: 'Style / Tones and Variants',
   render: () => (
     <div className="flex flex-wrap gap-lg">
@@ -168,9 +167,9 @@ export const TonesAndVariants: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const SizeParity: Story = {
+export const SizeParity = meta.story({
   name: 'Size / Button Parity',
   render: () => (
     <div className="flex flex-col gap-md">
@@ -237,9 +236,9 @@ export const SizeParity: Story = {
       }
     }
   },
-}
+})
 
-export const Nested: Story = {
+export const Nested = meta.story({
   name: 'Composition / Nested',
   render: (args) => (
     <ButtonGroup {...args}>
@@ -264,9 +263,9 @@ export const Nested: Story = {
     await expect(getComputedStyle(redo).borderTopRightRadius).not.toBe('0px')
     await expect(getComputedStyle(save).borderTopLeftRadius).not.toBe('0px')
   },
-}
+})
 
-export const Split: Story = {
+export const Split = meta.story({
   name: 'Composition / Split',
   render: (args) => (
     <div className="flex items-start gap-md">
@@ -301,9 +300,9 @@ export const Split: Story = {
       increase.getBoundingClientRect().width,
     )
   },
-}
+})
 
-export const InputWithButton: Story = {
+export const InputWithButton = meta.story({
   name: 'Composition / Input with Button',
   args: {
     separator: false,
@@ -326,9 +325,9 @@ export const InputWithButton: Story = {
     await expect(getComputedStyle(button).borderTopLeftRadius).toBe('0px')
     await expect(input.parentElement).toHaveStyle({ overflow: 'visible' })
   },
-}
+})
 
-export const WithInputGroup: Story = {
+export const WithInputGroup = meta.story({
   name: 'Composition / Input Group',
   render: (args) => (
     <ButtonGroup {...args} className="w-[320px]">
@@ -372,9 +371,9 @@ export const WithInputGroup: Story = {
       await browser.userEvent.unhover(wrapper)
     }
   },
-}
+})
 
-export const Text: Story = {
+export const Text = meta.story({
   name: 'Composition / Text and Custom Label',
   args: { separator: false },
   render: (args) => (
@@ -397,9 +396,9 @@ export const Text: Story = {
     await userEvent.click(label)
     await expect(input).toHaveFocus()
   },
-}
+})
 
-export const IndependentStyles: Story = {
+export const IndependentStyles = meta.story({
   name: 'Composition / Independent Styles',
   render: (args) => (
     <div className="flex items-start gap-md">
@@ -423,9 +422,9 @@ export const IndependentStyles: Story = {
       await expect(actual[property]).toBe(expected[property])
     }
   },
-}
+})
 
-export const LinkButtons: Story = {
+export const LinkButtons = meta.story({
   name: 'Composition / Links and Disabled Actions',
   render: (args) => (
     <ButtonGroup {...args}>
@@ -472,9 +471,9 @@ export const LinkButtons: Story = {
     await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
     await expect(disabledNative).toBeDisabled()
   },
-}
+})
 
-export const RTL: Story = {
+export const RTL = meta.story({
   args: { dir: 'rtl' },
   name: 'Orientation / RTL',
   play: async ({ canvas }) => {
@@ -492,4 +491,4 @@ export const RTL: Story = {
       middle.getBoundingClientRect().right - parseFloat(getComputedStyle(middle, '::before').right),
     ).toBeCloseTo(first.getBoundingClientRect().left + 1, 1)
   },
-}
+})

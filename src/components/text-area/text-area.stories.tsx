@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { TextArea } from './text-area'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     disabled: {
       control: 'boolean',
@@ -61,66 +61,64 @@ export default {
     },
   },
   title: 'Components/Text Area',
-} satisfies Meta<typeof TextArea>
+})
 
-type Story = StoryObj<typeof TextArea>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <div className="w-[500px]">
       <TextArea {...args} />
     </div>
   ),
-}
+})
 
-export const StatePrimary: Story = {
+export const StatePrimary = meta.story({
   args: {
     maxLength: 120,
     placeholder: 'Write a short note...',
     variant: 'primary',
   },
-}
+})
 
-export const StateSecondary: Story = {
+export const StateSecondary = meta.story({
   args: {
     maxLength: 180,
     placeholder: 'Describe your request...',
     variant: 'secondary',
   },
-}
+})
 
-export const StateGhost: Story = {
+export const StateGhost = meta.story({
   args: {
     maxLength: 180,
     placeholder: 'Describe your request...',
     variant: 'ghost',
   },
-}
+})
 
-export const StateOutline: Story = {
+export const StateOutline = meta.story({
   args: {
     maxLength: 180,
     placeholder: 'Describe your request...',
     variant: 'outline',
   },
-}
+})
 
-export const BehaviorDisabled: Story = {
+export const BehaviorDisabled = meta.story({
   args: {
     disabled: true,
     maxLength: 120,
     placeholder: 'This field is disabled',
   },
-}
+})
 
-export const BehaviorNoCounter: Story = {
+export const BehaviorNoCounter = meta.story({
   args: {
     maxLength: undefined,
     placeholder: 'No character counter because maxLength is not set',
   },
-}
+})
 
-export const CompositionFeedbackForm: Story = {
+export const CompositionFeedbackForm = meta.story({
   render: () => (
     <div className="w-[500px] space-y-md rounded-lg bg-surface p-md shadow-2xs">
       <header className="space-y-xs">
@@ -137,4 +135,4 @@ export const CompositionFeedbackForm: Story = {
       />
     </div>
   ),
-}
+})

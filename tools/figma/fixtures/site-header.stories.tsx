@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
@@ -6,12 +6,10 @@ import { SiteHeader } from '../../../src/components/site-header'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Site Header' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Site Header' })
 const base = { group: 'Site Header' }
 
-export const Title: Story = {
+export const Title = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -30,8 +28,8 @@ export const Title: Story = {
       )}
     />
   ),
-}
-export const Separator: Story = {
+})
+export const Separator = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -41,8 +39,8 @@ export const Separator: Story = {
     } satisfies FigmaSpec,
   },
   render: () => <Matrix render={(_combo, index) => <SiteHeader.Separator {...target(index)} />} />,
-}
-export const Group: Story = {
+})
+export const Group = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -79,8 +77,8 @@ export const Group: Story = {
       )}
     />
   ),
-}
-export const Root: Story = {
+})
+export const Root = meta.story({
   name: 'Site Header',
   parameters: {
     figma: {
@@ -163,4 +161,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

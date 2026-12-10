@@ -1,10 +1,11 @@
 import { HeartIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { ToggleGroup } from '../toggle-group/toggle-group'
 import { Toggle } from './toggle'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     disabled: {
       control: 'boolean',
@@ -67,85 +68,83 @@ export default {
     </div>
   ),
   title: 'Components/Toggle',
-} satisfies Meta<typeof Toggle>
+})
 
-type Story = StoryObj<typeof Toggle>
+export const Playground = meta.story()
 
-export const Playground: Story = {}
-
-export const ToneAccent: Story = {
+export const ToneAccent = meta.story({
   args: {
     tone: 'accent',
   },
-}
+})
 
-export const ToneNeutral: Story = {
+export const ToneNeutral = meta.story({
   args: {
     tone: 'neutral',
   },
-}
+})
 
-export const ToneError: Story = {
+export const ToneError = meta.story({
   args: {
     tone: 'error',
   },
-}
+})
 
-export const ToneInfo: Story = {
+export const ToneInfo = meta.story({
   args: {
     tone: 'info',
   },
-}
+})
 
-export const ToneSuccess: Story = {
+export const ToneSuccess = meta.story({
   args: {
     tone: 'success',
   },
-}
+})
 
-export const ToneWarning: Story = {
+export const ToneWarning = meta.story({
   args: {
     tone: 'warning',
   },
-}
+})
 
-export const VariantGhost: Story = {
+export const VariantGhost = meta.story({
   args: {
     variant: 'ghost',
   },
-}
+})
 
-export const VariantFill: Story = {
+export const VariantFill = meta.story({
   args: {
     variant: 'fill',
   },
-}
+})
 
-export const BehaviorDisabled: Story = {
+export const BehaviorDisabled = meta.story({
   args: {
     disabled: true,
   },
-}
+})
 
-export const SizeSmall: Story = {
+export const SizeSmall = meta.story({
   args: {
     size: 'small',
   },
-}
+})
 
-export const SizeMedium: Story = {
+export const SizeMedium = meta.story({
   args: {
     size: 'medium',
   },
-}
+})
 
-export const SizeLarge: Story = {
+export const SizeLarge = meta.story({
   args: {
     size: 'large',
   },
-}
+})
 
-export const CompositionReactionToolbar: Story = {
+export const CompositionReactionToolbar = meta.story({
   render: () => (
     <div className="w-[500px] rounded-lg border border-surface-3 bg-surface p-md">
       <div className="flex items-center gap-xs">
@@ -176,9 +175,9 @@ export const CompositionReactionToolbar: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const CompositionInheritedSize: Story = {
+export const CompositionInheritedSize = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg">
       <div className="space-y-xs">
@@ -230,4 +229,4 @@ export const CompositionInheritedSize: Story = {
       </div>
     </div>
   ),
-}
+})

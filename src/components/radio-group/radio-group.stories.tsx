@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { RadioGroup } from './index'
 
@@ -8,7 +8,7 @@ const OPTIONS = [
   { label: 'Option 3', value: 'option3' },
 ] as const
 
-export default {
+const meta = preview.meta({
   argTypes: {
     defaultValue: {
       control: { type: 'select' },
@@ -63,11 +63,9 @@ export default {
   ),
   subcomponents: { Radio: RadioGroup.Radio },
   title: 'Components/Radio Group',
-} satisfies Meta<typeof RadioGroup>
+})
 
-type Story = StoryObj<typeof RadioGroup>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -75,28 +73,28 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'State / Default',
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
   name: 'State / Disabled',
-}
+})
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     name: 'shippingSpeed',
     required: true,
   },
   name: 'State / Required',
-}
+})
 
-export const ElevatedVariant: Story = {
+export const ElevatedVariant = meta.story({
   name: 'Variant / Elevated',
   parameters: {
     docs: {
@@ -114,9 +112,9 @@ export const ElevatedVariant: Story = {
       ))}
     </RadioGroup>
   ),
-}
+})
 
-export const InSurfaceVariant: Story = {
+export const InSurfaceVariant = meta.story({
   name: 'Variant / In Surface',
   parameters: {
     docs: {
@@ -136,9 +134,9 @@ export const InSurfaceVariant: Story = {
       </RadioGroup>
     </div>
   ),
-}
+})
 
-export const PaymentMethodExample: Story = {
+export const PaymentMethodExample = meta.story({
   args: {
     defaultValue: 'card',
   },
@@ -157,4 +155,4 @@ export const PaymentMethodExample: Story = {
       <RadioGroup.Radio value="wallet">Digital Wallet</RadioGroup.Radio>
     </RadioGroup>
   ),
-}
+})

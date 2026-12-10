@@ -1,5 +1,6 @@
 import { Slider as BaseSlider } from '@base-ui/react/slider'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Slider } from '../../../src/components/slider'
 import type { SliderProps } from '../../../src/components/slider'
@@ -7,13 +8,12 @@ import { sliderVariants } from '../../../src/components/slider/slider.types'
 import { Matrix, target } from './figma'
 import type { FigmaSpec } from './figma'
 
-export default { title: 'Figma/Slider', tags: ['!dev', '!autodocs', '!test'] } satisfies Meta
-type Story = StoryObj
+const meta = preview.meta({ title: 'Figma/Slider', tags: ['!dev', '!autodocs', '!test'] })
 const cva = { file: 'src/components/slider/slider.types.ts', name: 'sliderVariants' }
 const tones = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning']
 const sizes = ['small', 'medium', 'large']
 
-export const Thumb: Story = {
+export const Thumb = meta.story({
   parameters: {
     figma: {
       component: 'Slider/Thumb',
@@ -43,9 +43,9 @@ export const Thumb: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   parameters: {
     figma: {
       component: 'Slider',
@@ -89,4 +89,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

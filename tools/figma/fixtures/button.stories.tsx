@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Icon } from '../../../src/components/icon'
 import { Matrix, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Button',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const cva = {
   axes: ['tone', 'variant', 'size'],
@@ -32,7 +29,7 @@ const buttonProps = (combo: Combo) => ({
   variant: combo.variant as 'fill',
 })
 
-export const ButtonSet: Story = {
+export const ButtonSet = meta.story({
   name: 'Button',
   parameters: {
     figma: {
@@ -65,9 +62,9 @@ export const ButtonSet: Story = {
       )}
     />
   ),
-}
+})
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
   name: 'Button / Icon only',
   parameters: {
     figma: {
@@ -94,4 +91,4 @@ export const IconOnly: Story = {
       )}
     />
   ),
-}
+})

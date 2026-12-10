@@ -1,14 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Combobox } from '../../../src/components/combobox'
 import { Icon } from '../../../src/components/icon'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Combobox' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Combobox' })
 
 const options = ['Apple', 'Banana', 'Cherry']
 const inputCva = {
@@ -38,7 +37,7 @@ function Open({
   )
 }
 
-export const Value: Story = {
+export const Value = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Value',
@@ -70,9 +69,9 @@ export const Value: Story = {
       )}
     />
   ),
-}
+})
 
-export const Chip: Story = {
+export const Chip = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Chip',
@@ -105,9 +104,9 @@ export const Chip: Story = {
       <Combobox.Input aria-label="Choose fruit" />
     </Combobox>
   ),
-}
+})
 
-export const Item: Story = {
+export const Item = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Item',
@@ -139,9 +138,9 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
-export const GroupLabel: Story = {
+export const GroupLabel = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Group Label',
@@ -162,9 +161,9 @@ export const GroupLabel: Story = {
       </Combobox.List>
     </Open>
   ),
-}
+})
 
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Empty',
@@ -182,9 +181,9 @@ export const Empty: Story = {
       <Combobox.List />
     </Open>
   ),
-}
+})
 
-export const Status: Story = {
+export const Status = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Status',
@@ -204,7 +203,7 @@ export const Status: Story = {
       <Combobox.List />
     </Open>
   ),
-}
+})
 
 function ChipsContent() {
   return (
@@ -222,7 +221,7 @@ function ChipsContent() {
   )
 }
 
-export const Chips: Story = {
+export const Chips = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Chips',
@@ -243,9 +242,9 @@ export const Chips: Story = {
       <Combobox.Input aria-label="Choose fruit" />
     </Combobox>
   ),
-}
+})
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Trigger',
@@ -286,7 +285,7 @@ export const Trigger: Story = {
       )}
     />
   ),
-}
+})
 
 const inputButtons: FigmaSpec['annotate'] = [
   {
@@ -324,7 +323,7 @@ function markInput(
   }
 }
 
-export const Input: Story = {
+export const Input = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Input',
@@ -370,9 +369,9 @@ export const Input: Story = {
       )}
     />
   ),
-}
+})
 
-export const InlineInput: Story = {
+export const InlineInput = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Inline Input',
@@ -401,7 +400,7 @@ export const InlineInput: Story = {
       )}
     />
   ),
-}
+})
 
 function Options() {
   return (
@@ -415,7 +414,7 @@ function Options() {
   )
 }
 
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Group',
@@ -446,9 +445,9 @@ export const Group: Story = {
       </Combobox.List>
     </Open>
   ),
-}
+})
 
-export const List: Story = {
+export const List = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/List',
@@ -471,9 +470,9 @@ export const List: Story = {
       </Combobox.List>
     </Open>
   ),
-}
+})
 
-export const VirtualizedList: Story = {
+export const VirtualizedList = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Virtualized List',
@@ -518,7 +517,7 @@ export const VirtualizedList: Story = {
       </Combobox.Popup>
     </Combobox>
   ),
-}
+})
 
 function Results({ state }: { state?: string }) {
   return (
@@ -540,7 +539,7 @@ function Results({ state }: { state?: string }) {
   )
 }
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       component: 'Combobox/Popup',
@@ -581,9 +580,9 @@ export const Popup: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Combobox',
   parameters: {
     figma: {
@@ -639,4 +638,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

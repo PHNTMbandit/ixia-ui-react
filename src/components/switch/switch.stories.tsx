@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Switch } from './switch'
 
@@ -10,7 +11,7 @@ const SETTINGS = [
   { description: 'Help us improve with usage data', id: 'analytics', label: 'Analytics' },
 ]
 
-export default {
+const meta = preview.meta({
   argTypes: {
     checked: {
       control: 'boolean',
@@ -59,11 +60,9 @@ export default {
     },
   },
   title: 'Components/Switch',
-} satisfies Meta<typeof Switch>
+})
 
-type Story = StoryObj<typeof Switch>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   play: async ({ canvas, userEvent }) => {
     const control = canvas.getByRole('switch', { name: 'Switch label' }),
       label = canvas.getByText('Switch label'),
@@ -86,37 +85,37 @@ export const Playground: Story = {
     await expect(control).not.toBeChecked()
   },
   render: (args) => <Switch {...args}>Switch label</Switch>,
-}
+})
 
-export const StateUnchecked: Story = {
+export const StateUnchecked = meta.story({
   render: () => (
     <Switch id="state-unchecked" defaultChecked={false}>
       Unchecked State
     </Switch>
   ),
-}
+})
 
-export const StateChecked: Story = {
+export const StateChecked = meta.story({
   render: () => <Switch id="state-checked">Checked State</Switch>,
-}
+})
 
-export const BehaviorDisabledUnchecked: Story = {
+export const BehaviorDisabledUnchecked = meta.story({
   render: () => (
     <Switch id="behavior-disabled-unchecked" disabled defaultChecked={false}>
       Disabled Unchecked State
     </Switch>
   ),
-}
+})
 
-export const BehaviorDisabledChecked: Story = {
+export const BehaviorDisabledChecked = meta.story({
   render: () => (
     <Switch id="behavior-disabled-checked" disabled defaultChecked>
       Disabled Checked State
     </Switch>
   ),
-}
+})
 
-export const CompositionSettingsForm: Story = {
+export const CompositionSettingsForm = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg rounded-lg border border-surface-3 bg-surface p-md">
       <div>
@@ -140,9 +139,9 @@ export const CompositionSettingsForm: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const CompositionFeatureFlags: Story = {
+export const CompositionFeatureFlags = meta.story({
   render: () => (
     <div className="w-[500px] space-y-md">
       <div className="rounded-lg border border-surface-3 bg-surface p-md">
@@ -183,9 +182,9 @@ export const CompositionFeatureFlags: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const CompositionPrivacyToggles: Story = {
+export const CompositionPrivacyToggles = meta.story({
   render: () => (
     <div className="w-[500px] space-y-lg rounded-lg border border-surface-3 bg-surface p-md">
       <div>
@@ -225,4 +224,4 @@ export const CompositionPrivacyToggles: Story = {
       </div>
     </div>
   ),
-}
+})

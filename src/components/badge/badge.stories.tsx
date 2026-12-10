@@ -6,8 +6,9 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Badge } from './badge'
 
@@ -64,7 +65,7 @@ const TONE_ICONS: Record<Tone, React.ReactNode> = {
     </div>
   )
 
-export default {
+const meta = preview.meta({
   argTypes: {
     size: {
       control: 'radio',
@@ -110,11 +111,9 @@ export default {
     </Badge>
   ),
   title: 'Components/Badge',
-} satisfies Meta<typeof Badge>
+})
 
-type Story = StoryObj<typeof Badge>
-
-export const Sizes: Story = {
+export const Sizes = meta.story({
   name: 'Size / Text and Icon',
   render: () => (
     <div className="flex flex-col gap-sm">
@@ -181,11 +180,11 @@ export const Sizes: Story = {
       }
     }
   },
-}
+})
 
 // ─── Playground ──────────────────────────────────────────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -216,62 +215,62 @@ export const Playground: Story = {
       1,
     )
   },
-}
+})
 
 // ─── Tones ───────────────────────────────────────────────────────────────────
 
-export const Brand: Story = {
+export const Brand = meta.story({
   args: { tone: 'brand' },
   name: 'Tone / Brand',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.brand } } },
   render: () => <SingleBadge tone="brand" />,
-}
+})
 
-export const Accent: Story = {
+export const Accent = meta.story({
   args: { tone: 'accent' },
   name: 'Tone / Accent',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.accent } } },
   render: () => <SingleBadge tone="accent" />,
-}
+})
 
-export const Neutral: Story = {
+export const Neutral = meta.story({
   args: { tone: 'neutral' },
   name: 'Tone / Neutral',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.neutral } } },
   render: () => <SingleBadge tone="neutral" />,
-}
+})
 
-export const Error: Story = {
+export const Error = meta.story({
   args: { tone: 'error' },
   name: 'Tone / Error',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.error } } },
   render: () => <SingleBadge tone="error" />,
-}
+})
 
-export const Info: Story = {
+export const Info = meta.story({
   args: { tone: 'info' },
   name: 'Tone / Info',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.info } } },
   render: () => <SingleBadge tone="info" />,
-}
+})
 
-export const Success: Story = {
+export const Success = meta.story({
   args: { tone: 'success' },
   name: 'Tone / Success',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.success } } },
   render: () => <SingleBadge tone="success" />,
-}
+})
 
-export const Warning: Story = {
+export const Warning = meta.story({
   args: { tone: 'warning' },
   name: 'Tone / Warning',
   parameters: { docs: { description: { story: TONE_DESCRIPTIONS.warning } } },
   render: () => <SingleBadge tone="warning" />,
-}
+})
 
 // ─── Variants ────────────────────────────────────────────────────────────────
 
-export const Fill: Story = {
+export const Fill = meta.story({
   args: { variant: 'fill' },
   name: 'Variant / Fill',
   parameters: {
@@ -283,9 +282,9 @@ export const Fill: Story = {
     },
   },
   render: () => <AllTonesGrid variant="fill" />,
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: { variant: 'outline' },
   name: 'Variant / Outline',
   parameters: {
@@ -297,9 +296,9 @@ export const Outline: Story = {
     },
   },
   render: () => <AllTonesGrid variant="outline" />,
-}
+})
 
-export const Soft: Story = {
+export const Soft = meta.story({
   args: { variant: 'soft' },
   name: 'Variant / Soft',
   parameters: {
@@ -311,11 +310,11 @@ export const Soft: Story = {
     },
   },
   render: () => <AllTonesGrid variant="soft" />,
-}
+})
 
 // ─── Composition ─────────────────────────────────────────────────────────────
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   name: 'Composition / All Tones',
   parameters: {
     docs: {
@@ -325,9 +324,9 @@ export const AllTones: Story = {
     },
   },
   render: () => <AllTonesGrid variant="fill" />,
-}
+})
 
-export const AllVariants: Story = {
+export const AllVariants = meta.story({
   name: 'Composition / All Variants',
   parameters: {
     docs: {
@@ -338,9 +337,9 @@ export const AllVariants: Story = {
     },
   },
   render: () => <AllVariantsGrid tone="brand" />,
-}
+})
 
-export const StatusBadges: Story = {
+export const StatusBadges = meta.story({
   name: 'Composition / Status Badges',
   parameters: {
     docs: {
@@ -382,9 +381,9 @@ export const StatusBadges: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const DenseLayout: Story = {
+export const DenseLayout = meta.story({
   name: 'Composition / Dense Layout',
   parameters: {
     docs: {
@@ -415,9 +414,9 @@ export const DenseLayout: Story = {
       </Badge>
     </div>
   ),
-}
+})
 
-export const CountIndicator: Story = {
+export const CountIndicator = meta.story({
   name: 'Composition / Count Indicator',
   parameters: {
     docs: {
@@ -448,4 +447,4 @@ export const CountIndicator: Story = {
       </div>
     </div>
   ),
-}
+})

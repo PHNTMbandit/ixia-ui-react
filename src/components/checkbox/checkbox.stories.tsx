@@ -1,12 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Field } from '../field'
 import { Form, useAppForm } from '../form'
 import { Label } from '../label'
 import { Checkbox } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     checked: {
       control: 'boolean',
@@ -51,11 +52,9 @@ export default {
   },
   render: (args) => <Checkbox {...args} id="checkbox"></Checkbox>,
   title: 'Components/Checkbox',
-} satisfies Meta<typeof Checkbox>
+})
 
-type Story = StoryObj<typeof Checkbox>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -80,9 +79,9 @@ export const Playground: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'State / Unchecked',
   parameters: {
     docs: {
@@ -126,9 +125,9 @@ export const Default: Story = {
       </Form>
     )
   },
-}
+})
 
-export const ElevatedVariant: Story = {
+export const ElevatedVariant = meta.story({
   name: 'Variant / Elevated',
   parameters: {
     docs: {
@@ -153,9 +152,9 @@ export const ElevatedVariant: Story = {
       </Form>
     )
   },
-}
+})
 
-export const InSurfaceVariant: Story = {
+export const InSurfaceVariant = meta.story({
   name: 'Variant / In Surface',
   parameters: {
     docs: {
@@ -180,9 +179,9 @@ export const InSurfaceVariant: Story = {
       </Form>
     )
   },
-}
+})
 
-export const OutlineVariant: Story = {
+export const OutlineVariant = meta.story({
   name: 'Variant / Outline',
   parameters: {
     docs: {
@@ -207,9 +206,9 @@ export const OutlineVariant: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Checked: Story = {
+export const Checked = meta.story({
   name: 'State / Checked',
   parameters: {
     docs: {
@@ -237,9 +236,9 @@ export const Checked: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   name: 'State / Indeterminate',
   parameters: {
     docs: {
@@ -258,9 +257,9 @@ export const Indeterminate: Story = {
       <Label htmlFor="indeterminate-demo">Select all projects</Label>
     </div>
   ),
-}
+})
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   name: 'State / Disabled',
   parameters: {
     docs: {
@@ -279,9 +278,9 @@ export const Disabled: Story = {
       <Label htmlFor="disabled-demo">Managed by administrator</Label>
     </div>
   ),
-}
+})
 
-export const Comparison: Story = {
+export const Comparison = meta.story({
   name: 'Composition / States Comparison',
   parameters: {
     docs: {
@@ -310,9 +309,9 @@ export const Comparison: Story = {
       </div>
     </div>
   ),
-}
+})
 
-export const VariantComparison: Story = {
+export const VariantComparison = meta.story({
   name: 'Composition / Variant Comparison',
   parameters: {
     docs: {
@@ -356,4 +355,4 @@ export const VariantComparison: Story = {
       </div>
     </div>
   ),
-}
+})

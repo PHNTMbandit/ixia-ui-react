@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { CSSProperties } from 'react'
 import { expect, fireEvent, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import '@/styles/themes/hogarth.css'
 import '@/styles/themes/mabel.css'
@@ -29,7 +30,7 @@ import {
   SemanticTokensView,
 } from './color-palette.shared'
 
-export default {
+const meta = preview.meta({
   title: 'Color Palette/Core/Semantics',
   parameters: {
     layout: 'padded',
@@ -40,9 +41,7 @@ export default {
       },
     },
   },
-} satisfies Meta
-
-type Story = StoryObj
+})
 
 const BRANDS = ['maculata', 'mabel', 'viridiflora', 'hogarth', 'venus', 'monadelpha'] as const,
   MODES = ['light', 'dark'] as const,
@@ -69,16 +68,16 @@ const CUSTOM_THEME: CSSProperties & Record<`--${string}`, string> = {
   '--color-neutral-border-strong': 'var(--color-border-strong)',
 }
 
-export const Tokens: Story = {
+export const Tokens = meta.story({
   render: () => <SemanticTokensView brand="maculata" />,
-}
+})
 
-export const AccessibilityMatrix: Story = {
+export const AccessibilityMatrix = meta.story({
   parameters: matrixParameters,
   render: () => <AccessibilityMatrixView brand="maculata" />,
-}
+})
 
-export const InteractionStates: Story = {
+export const InteractionStates = meta.story({
   render: () => (
     <div className="grid gap-md lg:grid-cols-2">
       {BRANDS.flatMap((brand) =>
@@ -293,9 +292,9 @@ export const InteractionStates: Story = {
       }
     }
   },
-}
+})
 
-export const CustomTheme: Story = {
+export const CustomTheme = meta.story({
   parameters: {
     docs: {
       description: {
@@ -410,9 +409,9 @@ export const CustomTheme: Story = {
     }
     expect(resolvedContainers[0]).not.toBe(resolvedContainers[1])
   },
-}
+})
 
-export const MenuHighlights: Story = {
+export const MenuHighlights = meta.story({
   render: () => (
     <div className="grid gap-md lg:grid-cols-2">
       {MODES.map((mode) => (
@@ -512,4 +511,4 @@ export const MenuHighlights: Story = {
       await userEvent.keyboard('{Escape}')
     }
   },
-}
+})

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Avatar } from '../../../src/components/avatar'
 import type { AvatarProps, AvatarBadgeProps } from '../../../src/components/avatar'
@@ -6,11 +6,10 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-export default { title: 'Figma/Avatar', tags: ['!dev', '!autodocs', '!test'] } satisfies Meta
-type Story = StoryObj
+const meta = preview.meta({ title: 'Figma/Avatar', tags: ['!dev', '!autodocs', '!test'] })
 const cva = { file: 'src/components/avatar/avatar.types.ts', name: 'avatarVariants' }
 
-export const Fallback: Story = {
+export const Fallback = meta.story({
   parameters: {
     figma: {
       component: 'Avatar/Fallback',
@@ -32,9 +31,9 @@ export const Fallback: Story = {
       )}
     />
   ),
-}
+})
 
-export const Image: Story = {
+export const Image = meta.story({
   parameters: {
     figma: {
       component: 'Avatar/Image',
@@ -54,9 +53,9 @@ export const Image: Story = {
       )}
     />
   ),
-}
+})
 
-export const Badge: Story = {
+export const Badge = meta.story({
   parameters: {
     figma: {
       component: 'Avatar/Badge',
@@ -79,9 +78,9 @@ export const Badge: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   parameters: {
     figma: {
       component: 'Avatar',
@@ -122,4 +121,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

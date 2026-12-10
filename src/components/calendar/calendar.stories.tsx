@@ -6,9 +6,10 @@ import {
   CaretRightIcon,
   ClockIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { CalendarFooter } from '.'
 import { Button } from '../button'
@@ -97,7 +98,7 @@ const customIcons: IconOverrides = {
     PreviousMonthButton: ExamplePreviousMonthButton,
   }
 
-export default {
+const meta = preview.type<{ args: { variant: 'elevated' | 'ghost' | 'outline' } }>().meta({
   title: 'Components/Calendar',
   component: CalendarPicker,
   parameters: {
@@ -125,18 +126,16 @@ export default {
       options: ['elevated', 'ghost', 'outline'],
     },
   },
-  render: (args) => (
+  render: ({ variant, ...args }) => (
     <Calendar>
-      <CalendarPanel>
+      <CalendarPanel variant={variant}>
         <CalendarPicker {...args} />
       </CalendarPanel>
     </Calendar>
   ),
-} as Meta<typeof CalendarPicker>
+})
 
-type Story = StoryObj<typeof CalendarPicker>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     defaultMonth: new Date(2026, 7, 1),
   },
@@ -177,9 +176,9 @@ export const Playground: Story = {
     await expect(canvas.getByRole('grid', { name: 'August 2026' })).toBeVisible()
     await waitFor(() => expect(canvas.getAllByRole('grid', { hidden: true })).toHaveLength(1))
   },
-}
+})
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
   name: 'Variant / Ghost',
   render: (args) => (
     <Calendar>
@@ -188,9 +187,9 @@ export const Ghost: Story = {
       </CalendarPanel>
     </Calendar>
   ),
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   name: 'Variant / Outline',
   render: (args) => (
     <Calendar>
@@ -199,27 +198,27 @@ export const Outline: Story = {
       </CalendarPanel>
     </Calendar>
   ),
-}
+})
 
-export const Range: Story = {
+export const Range = meta.story({
   name: 'Mode / Range',
   args: {
     mode: 'range',
     numberOfMonths: 2,
     showOutsideDays: false,
   },
-}
+})
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   name: 'Mode / Multiple',
   args: {
     mode: 'multiple',
     numberOfMonths: 2,
     showOutsideDays: false,
   },
-}
+})
 
-export const Dropdown: Story = {
+export const Dropdown = meta.story({
   name: 'Composition / Dropdown',
   args: {
     captionLayout: 'dropdown',
@@ -247,9 +246,9 @@ export const Dropdown: Story = {
     await expect(canvas.getByRole('grid', { name: 'September 2027' })).toBeVisible()
     await waitFor(() => expect(canvas.getAllByRole('grid', { hidden: true })).toHaveLength(1))
   },
-}
+})
 
-export const CustomIconPack: Story = {
+export const CustomIconPack = meta.story({
   name: 'Icons / Custom Pack',
   render: (args) => (
     <IconProvider icons={customIcons}>
@@ -260,9 +259,9 @@ export const CustomIconPack: Story = {
       </Calendar>
     </IconProvider>
   ),
-}
+})
 
-export const ComposedIcons: Story = {
+export const ComposedIcons = meta.story({
   name: 'Icons / Composed',
   args: {
     captionLayout: 'dropdown',
@@ -271,9 +270,9 @@ export const ComposedIcons: Story = {
     endMonth: new Date(2027, 11, 1),
     startMonth: new Date(2025, 0, 1),
   },
-}
+})
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   name: 'Composition / Controlled',
   render: (args) => {
     const [selectedDates, setSelectedDates] = React.useState<CalendarSelected | undefined>(
@@ -295,9 +294,9 @@ export const Controlled: Story = {
       </Calendar>
     )
   },
-}
+})
 
-export const Summary: Story = {
+export const Summary = meta.story({
   name: 'Composition / Summary',
   render: (args) => (
     <Calendar>
@@ -309,9 +308,9 @@ export const Summary: Story = {
       </CalendarPanel>
     </Calendar>
   ),
-}
+})
 
-export const Presets: Story = {
+export const Presets = meta.story({
   name: 'Composition / Presets',
   render: (args) => {
     const [currentDate, setCurrentDate] = React.useState<CalendarSelected | undefined>(
@@ -357,9 +356,9 @@ export const Presets: Story = {
       </Calendar>
     )
   },
-}
+})
 
-export const DateTimePicker: Story = {
+export const DateTimePicker = meta.story({
   name: 'Composition / Date Time Picker',
   render: (args) => {
     return (
@@ -382,9 +381,9 @@ export const DateTimePicker: Story = {
       </Calendar>
     )
   },
-}
+})
 
-export const BookedDates: Story = {
+export const BookedDates = meta.story({
   name: 'Composition / Booked Dates',
   render: (args) => {
     const today = new Date(),
@@ -410,16 +409,16 @@ export const BookedDates: Story = {
       </Calendar>
     )
   },
-}
+})
 
-export const Localized: Story = {
+export const Localized = meta.story({
   name: 'Composition / Localized',
   args: {
     locale: ja,
   },
-}
+})
 
-export const AsPopup: Story = {
+export const AsPopup = meta.story({
   name: 'Composition / As Popup',
   render: (args) => {
     const [selectedDates, setSelectedDates] = React.useState<CalendarSelected | undefined>(
@@ -448,4 +447,4 @@ export const AsPopup: Story = {
       </Popover>
     )
   },
-}
+})

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Field } from '../../../src/components/field'
 import { fieldContext } from '../../../src/components/form/form-contexts'
@@ -6,13 +6,10 @@ import { Input } from '../../../src/components/input'
 import { Matrix, part, show, slot, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Field',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 // Field parts read their state from a TanStack Form field; a static stand-in is enough to render.
 const fieldState = (invalid: boolean) =>
@@ -28,7 +25,7 @@ const fieldState = (invalid: boolean) =>
     },
   }) as unknown as Parameters<typeof fieldContext.Provider>[0]['value']
 
-export const FieldSet: Story = {
+export const FieldSet = meta.story({
   name: 'Field',
   parameters: {
     figma: {
@@ -102,4 +99,4 @@ export const FieldSet: Story = {
       }}
     />
   ),
-}
+})

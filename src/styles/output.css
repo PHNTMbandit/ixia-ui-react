@@ -339,6 +339,9 @@
   }
 }
 @layer utilities {
+  .\@container {
+    container-type: inline-size;
+  }
   .pointer-events-none {
     pointer-events: none;
   }
@@ -1252,8 +1255,14 @@
   .flex-1 {
     flex: 1;
   }
+  .flex-shrink {
+    flex-shrink: 1;
+  }
   .shrink-0 {
     flex-shrink: 0;
+  }
+  .flex-grow {
+    flex-grow: 1;
   }
   .grow {
     flex-grow: 1;
@@ -1263,6 +1272,9 @@
   }
   .border-collapse {
     border-collapse: collapse;
+  }
+  .border-separate {
+    border-collapse: separate;
   }
   .border-separate\! {
     border-collapse: separate !important;
@@ -1891,6 +1903,9 @@
   .bg-warning-default {
     background-color: var(--color-warning-default);
   }
+  .bg-white {
+    background-color: var(--color-white);
+  }
   .bg-white\/10 {
     background-color: var(--color-white);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2280,6 +2295,9 @@
   .text-pretty {
     text-wrap: pretty;
   }
+  .text-wrap {
+    text-wrap: wrap;
+  }
   .wrap-anywhere {
     overflow-wrap: anywhere;
   }
@@ -2502,6 +2520,9 @@
   .shadow-xs {
     box-shadow: var(--shadow-xs) var(--ixia-shadow);
   }
+  .ring-brand-border-strong {
+    --tw-ring-color: var(--color-brand-border-strong);
+  }
   .ring-brand-border-strong\/20 {
     --tw-ring-color: var(--color-brand-border-strong);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2564,6 +2585,10 @@
   }
   .backdrop-blur-md {
     --tw-backdrop-blur: blur(var(--blur-md));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+  }
+  .backdrop-filter {
     -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
     backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
   }
@@ -6595,6 +6620,13 @@
     background-color: currentColor;
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in srgb,currentColor 15%,transparent);
+    }
+  }
+  .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:bg-\[color-mix\(in_srgb\,currentColor_30\%\,transparent\)\] > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {
+    content: var(--tw-content);
+    background-color: currentColor;
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in srgb,currentColor 30%,transparent);
     }
   }
   .\[\&\>\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\+\*\:not\(\[data-slot\=button-group\]\)\:not\(\[data-slot\=button-group-separator\]\)\]\:before\:content-\[\'\'\] > :not([data-slot=button-group]):not([data-slot=button-group-separator]) + :not([data-slot=button-group]):not([data-slot=button-group-separator])::before {

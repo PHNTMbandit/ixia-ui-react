@@ -1,11 +1,12 @@
 import { CommandIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../input-group'
 import { Kbd } from './index'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     children: {
       control: 'text',
@@ -31,11 +32,9 @@ export default {
   render: (args) => <Kbd {...args} />,
   subcomponents: { KbdGroup: Kbd.Group },
   title: 'Components/Kbd',
-} satisfies Meta<typeof Kbd>
+})
 
-type Story = StoryObj<typeof Kbd>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -44,9 +43,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Text: Story = {
+export const Text = meta.story({
   args: {
     children: 'Ctrl + K',
   },
@@ -58,9 +57,9 @@ export const Text: Story = {
       },
     },
   },
-}
+})
 
-export const Icon: Story = {
+export const Icon = meta.story({
   args: {
     children: undefined,
   },
@@ -77,9 +76,9 @@ export const Icon: Story = {
       <CommandIcon />
     </Kbd>
   ),
-}
+})
 
-export const ShortcutGroup: Story = {
+export const ShortcutGroup = meta.story({
   name: 'Composition / Shortcut Group',
   parameters: {
     docs: {
@@ -95,9 +94,9 @@ export const ShortcutGroup: Story = {
       <Kbd {...args}>P</Kbd>
     </Kbd.Group>
   ),
-}
+})
 
-export const WithButton: Story = {
+export const WithButton = meta.story({
   args: {
     children: 'Enter',
   },
@@ -117,9 +116,9 @@ export const WithButton: Story = {
       </Kbd>
     </Button>
   ),
-}
+})
 
-export const WithInput: Story = {
+export const WithInput = meta.story({
   args: {
     children: 'Ctrl + F',
   },
@@ -141,4 +140,4 @@ export const WithInput: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-}
+})

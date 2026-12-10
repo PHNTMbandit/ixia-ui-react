@@ -1,7 +1,7 @@
 import { CopyIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 
+import preview from '#.storybook/preview'
 import { cn } from '@/utils/cn'
 
 import { anchoredToastManager, stackToastManager, Toast } from '.'
@@ -100,7 +100,7 @@ const AnchoredTriggerButton = ({ tone = 'brand' }: { tone?: Tone }) => {
   )
 }
 
-export default {
+const meta = preview.meta({
   component: Toast,
   parameters: {
     docs: {
@@ -112,11 +112,9 @@ export default {
     },
   },
   title: 'Components/Toast',
-} satisfies Meta<typeof Toast>
+})
 
-type Story = StoryObj<typeof Toast>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => (
     <Toast>
       <div className="flex w-[500px] flex-wrap items-center gap-sm">
@@ -126,9 +124,9 @@ export const Playground: Story = {
       </div>
     </Toast>
   ),
-}
+})
 
-export const ToneAllVariants: Story = {
+export const ToneAllVariants = meta.story({
   render: () => (
     <Toast>
       <div className="grid w-[500px] grid-cols-2 gap-sm">
@@ -142,9 +140,9 @@ export const ToneAllVariants: Story = {
       </div>
     </Toast>
   ),
-}
+})
 
-export const BehaviorWithAction: Story = {
+export const BehaviorWithAction = meta.story({
   render: () => (
     <Toast>
       <div className="w-[500px]">
@@ -154,9 +152,9 @@ export const BehaviorWithAction: Story = {
       </div>
     </Toast>
   ),
-}
+})
 
-export const BehaviorWithoutAction: Story = {
+export const BehaviorWithoutAction = meta.story({
   render: () => (
     <Toast>
       <div className="w-[500px]">
@@ -166,9 +164,9 @@ export const BehaviorWithoutAction: Story = {
       </div>
     </Toast>
   ),
-}
+})
 
-export const BehaviorCustomIcon: Story = {
+export const BehaviorCustomIcon = meta.story({
   render: () => (
     <Toast>
       <div className="w-[500px]">
@@ -178,9 +176,9 @@ export const BehaviorCustomIcon: Story = {
       </div>
     </Toast>
   ),
-}
+})
 
-export const CompositionAnchoredToast: Story = {
+export const CompositionAnchoredToast = meta.story({
   render: () => (
     <Toast>
       <div className="w-[500px] space-y-sm rounded-lg border border-surface-3 bg-surface p-md">
@@ -192,4 +190,4 @@ export const CompositionAnchoredToast: Story = {
       </div>
     </Toast>
   ),
-}
+})

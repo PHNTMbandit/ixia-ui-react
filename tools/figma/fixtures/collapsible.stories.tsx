@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { Collapsible } from '../../../src/components/collapsible'
@@ -6,16 +6,14 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Collapsible' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Collapsible' })
 
 const disclosure = {
   axes: { open: ['false', 'true'] },
   defaults: { open: 'true' },
 } satisfies Partial<FigmaSpec>
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       ...disclosure,
@@ -52,7 +50,7 @@ export const Trigger: Story = {
       )}
     />
   ),
-}
+})
 
 function Entries() {
   return (
@@ -72,7 +70,7 @@ function Entries() {
   )
 }
 
-export const Panel: Story = {
+export const Panel = meta.story({
   parameters: {
     figma: {
       component: 'Collapsible/Panel',
@@ -92,9 +90,9 @@ export const Panel: Story = {
       </Collapsible.Panel>
     </Collapsible>
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Collapsible',
   parameters: {
     figma: {
@@ -132,4 +130,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

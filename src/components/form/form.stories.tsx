@@ -5,10 +5,11 @@ import {
   SignInIcon,
   UserIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useId, useState } from 'react'
 import { expect, waitFor, within } from 'storybook/test'
 import { z } from 'zod'
+
+import preview from '#.storybook/preview'
 
 import { AlertTitle } from '../alert/alert-title'
 import { Field } from '../field'
@@ -29,7 +30,7 @@ import { Form } from './index'
 
 const PIXEL_TOLERANCE = 1
 
-export default {
+const meta = preview.meta({
   parameters: {
     docs: {
       description: {
@@ -106,11 +107,9 @@ For horizontal fields, align all labels by setting \`--ixia-field-label-width\` 
     },
   },
   title: 'Components/Form',
-} satisfies Meta<typeof Form>
+})
 
-type Story = StoryObj<typeof Form>
-
-export const Basic: Story = {
+export const Basic = meta.story({
   name: 'Composition / Basic',
   parameters: {
     docs: {
@@ -158,9 +157,9 @@ export const Basic: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Sections: Story = {
+export const Sections = meta.story({
   name: 'Composition / Sections',
   parameters: {
     docs: {
@@ -285,9 +284,9 @@ export const Sections: Story = {
       </Form>
     )
   },
-}
+})
 
-export const HorizontalLayout: Story = {
+export const HorizontalLayout = meta.story({
   name: 'Layout / Horizontal Fields',
   parameters: {
     docs: {
@@ -366,9 +365,9 @@ export const HorizontalLayout: Story = {
       </Form>
     )
   },
-}
+})
 
-export const CustomErrors: Story = {
+export const CustomErrors = meta.story({
   name: 'Validation / On Change',
   parameters: {
     docs: {
@@ -441,9 +440,9 @@ export const CustomErrors: Story = {
       </Form>
     )
   },
-}
+})
 
-export const SubmitError: Story = {
+export const SubmitError = meta.story({
   name: 'Validation / On Submit',
   parameters: {
     docs: {
@@ -527,9 +526,9 @@ export const SubmitError: Story = {
       </Form>
     )
   },
-}
+})
 
-export const SubmitHandlerError: Story = {
+export const SubmitHandlerError = meta.story({
   name: 'Validation / Server Error',
   parameters: {
     docs: {
@@ -629,9 +628,9 @@ export const SubmitHandlerError: Story = {
       </Form>
     )
   },
-}
+})
 
-export const FooterOrientation: Story = {
+export const FooterOrientation = meta.story({
   name: 'Layout / Footer',
   parameters: {
     docs: {
@@ -666,9 +665,9 @@ export const FooterOrientation: Story = {
       </div>
     )
   },
-}
+})
 
-export const WorkspaceConfiguration: Story = {
+export const WorkspaceConfiguration = meta.story({
   name: 'Examples / Workspace Settings',
   parameters: {
     docs: {
@@ -829,9 +828,9 @@ export const WorkspaceConfiguration: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Login: Story = {
+export const Login = meta.story({
   name: 'Examples / Login',
   parameters: {
     docs: {
@@ -968,9 +967,9 @@ export const Login: Story = {
       </Form>
     )
   },
-}
+})
 
-export const Minimal: Story = {
+export const Minimal = meta.story({
   name: 'Examples / Minimal',
   render: () => {
     const form = useAppForm({
@@ -1018,4 +1017,4 @@ export const Minimal: Story = {
       </Form>
     )
   },
-}
+})

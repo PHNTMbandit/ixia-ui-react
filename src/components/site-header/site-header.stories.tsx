@@ -1,11 +1,12 @@
 import { MoonIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { SiteHeader } from '.'
 import { Button } from '../button'
 import { Input } from '../input'
 
-export default {
+const meta = preview.meta({
   title: 'Components/Site Header',
   component: SiteHeader,
   parameters: {
@@ -58,18 +59,16 @@ export default {
       </main>
     </div>
   ),
-} as Meta<typeof SiteHeader>
+})
 
-type Story = StoryObj<typeof SiteHeader>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     sticky: false,
   },
-}
+})
 
-export const Sticky: Story = {
+export const Sticky = meta.story({
   args: {
     sticky: true,
   },
-}
+})

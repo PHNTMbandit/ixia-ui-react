@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Collapsible } from './index'
 
-export default {
+const meta = preview.meta({
   component: Collapsible,
   parameters: {
     docs: {
@@ -28,13 +28,11 @@ export default {
     CollapsibleTrigger: Collapsible.Trigger,
   },
   title: 'Components/Collapsible',
-} satisfies Meta<typeof Collapsible>
+})
 
-type Story = StoryObj<typeof Collapsible>
+export const Playground = meta.story()
 
-export const Playground: Story = {}
-
-export const Ghost: Story = {
+export const Ghost = meta.story({
   name: 'Tone / Ghost',
   render: (args) => (
     <Collapsible {...args}>
@@ -46,9 +44,9 @@ export const Ghost: Story = {
       </Collapsible.Panel>
     </Collapsible>
   ),
-}
+})
 
-export const Elevated: Story = {
+export const Elevated = meta.story({
   name: 'Tone / Elevated',
   render: (args) => (
     <Collapsible {...args}>
@@ -60,9 +58,9 @@ export const Elevated: Story = {
       </Collapsible.Panel>
     </Collapsible>
   ),
-}
+})
 
-export const Outline: Story = {
+export const Outline = meta.story({
   name: 'Tone / Outlined',
   render: (args) => (
     <Collapsible {...args}>
@@ -74,4 +72,4 @@ export const Outline: Story = {
       </Collapsible.Panel>
     </Collapsible>
   ),
-}
+})

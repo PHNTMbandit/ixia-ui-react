@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { Select } from '../select'
 import { Icon } from './icon'
@@ -54,7 +55,7 @@ function SquareIcon(props: IconProps) {
   )
 }
 
-export default {
+const meta = preview.meta({
   title: 'Components/Icon',
   component: Icon,
   parameters: {
@@ -66,11 +67,9 @@ export default {
       subtitle: 'The shared set of system icons used by Ixia UI components.',
     },
   },
-} as Meta<typeof Icon>
+})
 
-type Story = StoryObj<typeof Icon>
-
-export const Registry: Story = {
+export const Registry = meta.story({
   name: 'Default Icons',
   render: () => (
     <ul className="grid grid-cols-4 gap-md">
@@ -85,9 +84,9 @@ export const Registry: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('svg')).toHaveLength(ICON_NAMES.length)
   },
-}
+})
 
-export const CustomPack: Story = {
+export const CustomPack = meta.story({
   name: 'Custom Icon Pack',
   render: () => (
     <IconProvider icons={{ chevronsUpDown: SquareIcon }}>
@@ -111,9 +110,9 @@ export const CustomPack: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId('custom-icon')).toBeVisible()
   },
-}
+})
 
-export const Weight: Story = {
+export const Weight = meta.story({
   name: 'Weight',
   render: () => (
     <div className="flex flex-col gap-md">
@@ -141,9 +140,9 @@ export const Weight: Story = {
     await expect(bold).not.toBe(fill)
     await expect(canvas.getByTestId('custom-icon')).not.toHaveAttribute('weight')
   },
-}
+})
 
-export const NestedProviders: Story = {
+export const NestedProviders = meta.story({
   name: 'Nested Providers',
   render: () => (
     <IconProvider icons={{ add: SquareIcon }}>
@@ -160,4 +159,4 @@ export const NestedProviders: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByTestId('custom-icon')).toHaveLength(3)
   },
-}
+})

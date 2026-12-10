@@ -1,14 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { RadioGroup } from '../../../src/components/radio-group'
 import type { RadioProps } from '../../../src/components/radio-group'
 import { Matrix, part, slot, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-export default { title: 'Figma/Radio Group', tags: ['!dev', '!autodocs', '!test'] } satisfies Meta
-type Story = StoryObj
+const meta = preview.meta({ title: 'Figma/Radio Group', tags: ['!dev', '!autodocs', '!test'] })
 
-export const Radio: Story = {
+export const Radio = meta.story({
   parameters: {
     figma: {
       component: 'Radio Group/Radio',
@@ -40,9 +39,9 @@ export const Radio: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   parameters: {
     figma: {
       component: 'Radio Group',
@@ -74,4 +73,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

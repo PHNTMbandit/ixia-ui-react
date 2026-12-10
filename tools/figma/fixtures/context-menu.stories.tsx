@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../../../src/components/button'
 import { ContextMenu } from '../../../src/components/context-menu'
@@ -8,9 +9,7 @@ import { Kbd } from '../../../src/components/kbd'
 import { Matrix, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Context Menu' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Context Menu' })
 
 function Open({ children }: { children: ReactNode }) {
   return (
@@ -29,7 +28,7 @@ const highlighted = (combo: Combo) =>
   combo.State === 'Highlighted' ? { 'data-highlighted': '' } : {}
 const highlight = { states: ['Default', 'Highlighted'] } satisfies Partial<FigmaSpec>
 
-export const Trigger: Story = {
+export const Trigger = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Trigger',
@@ -58,9 +57,9 @@ export const Trigger: Story = {
       </ContextMenu.Trigger>
     </ContextMenu>
   ),
-}
+})
 
-export const Shortcut: Story = {
+export const Shortcut = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Shortcut',
@@ -77,7 +76,7 @@ export const Shortcut: Story = {
       </div>
     </ContextMenu.Shortcut>
   ),
-}
+})
 
 function Keys() {
   return (
@@ -94,7 +93,7 @@ function Keys() {
   )
 }
 
-export const Item: Story = {
+export const Item = meta.story({
   parameters: {
     figma: {
       ...highlight,
@@ -142,9 +141,9 @@ export const Item: Story = {
       )}
     />
   ),
-}
+})
 
-export const CheckboxItem: Story = {
+export const CheckboxItem = meta.story({
   parameters: {
     figma: {
       ...highlight,
@@ -180,9 +179,9 @@ export const CheckboxItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const RadioItem: Story = {
+export const RadioItem = meta.story({
   parameters: {
     figma: {
       ...highlight,
@@ -219,9 +218,9 @@ export const RadioItem: Story = {
       )}
     />
   ),
-}
+})
 
-export const GroupLabel: Story = {
+export const GroupLabel = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Group Label',
@@ -243,9 +242,9 @@ export const GroupLabel: Story = {
       </ContextMenu.Group>
     </Open>
   ),
-}
+})
 
-export const Separator: Story = {
+export const Separator = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Separator',
@@ -266,9 +265,9 @@ export const Separator: Story = {
       </div>
     </Open>
   ),
-}
+})
 
-export const SubmenuTrigger: Story = {
+export const SubmenuTrigger = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Submenu Trigger',
@@ -312,7 +311,7 @@ export const SubmenuTrigger: Story = {
       )}
     />
   ),
-}
+})
 
 function Actions() {
   return (
@@ -334,7 +333,7 @@ function Actions() {
   )
 }
 
-export const Group: Story = {
+export const Group = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Group',
@@ -368,9 +367,9 @@ export const Group: Story = {
       </ContextMenu.Group>
     </Open>
   ),
-}
+})
 
-export const RadioGroup: Story = {
+export const RadioGroup = meta.story({
   parameters: {
     figma: {
       component: 'Context Menu/Radio Group',
@@ -404,7 +403,7 @@ export const RadioGroup: Story = {
       </ContextMenu.RadioGroup>
     </Open>
   ),
-}
+})
 
 function PopupContent() {
   return (
@@ -465,7 +464,7 @@ const popup = {
     '<ContextMenu><ContextMenu.Trigger>…</ContextMenu.Trigger><ContextMenu.Popup><ContextMenu.Item>Copy</ContextMenu.Item><ContextMenu.Separator /><ContextMenu.Item tone="error">Delete</ContextMenu.Item></ContextMenu.Popup></ContextMenu>',
 } satisfies Partial<FigmaSpec>
 
-export const Popup: Story = {
+export const Popup = meta.story({
   parameters: {
     figma: {
       ...popup,
@@ -483,9 +482,9 @@ export const Popup: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Context Menu',
   parameters: {
     figma: {
@@ -504,4 +503,4 @@ export const Root: Story = {
       </ContextMenu.Popup>
     </ContextMenu>
   ),
-}
+})

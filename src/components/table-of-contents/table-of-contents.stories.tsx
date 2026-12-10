@@ -1,12 +1,12 @@
 import { ListIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor } from 'storybook/test'
 
+import preview from '#.storybook/preview'
 import { cn } from '@/utils'
 
 import { TableOfContents } from '.'
 
-export default {
+const meta = preview.meta({
   title: 'Components/Table Of Contents',
   component: TableOfContents,
   args: {
@@ -16,7 +16,7 @@ export default {
     docs: {
       description: {
         component:
-          'A table of contents that lists the headings of a long article and highlights the section currently in view. Each `TableOfContents.Item` targets an element by `targetId` and scrolls to it on click. Items set `data-in-view="true"` while any part of their target is visible; `visibilityThreshold` (0 to 1) sets the fraction that must be visible. Use `depth` (1 to 5) to indent nested sections. The shared indicator inside `TableOfContents.List` tracks the first and last visible items.',
+          'A table of contents that lists the headings of a long article and highlights the section currently in view. Each `TableOfContents.Item` targets an element by `targetId` and scrolls to it on click. Items set `data-in-view="true"` while any part of their section is on screen; a section runs from its target to the next target (the last one to the end of its parent), so it stays highlighted while its content is read after the heading has scrolled away. Use `depth` (1 to 5) to indent nested sections. The shared indicator inside `TableOfContents.List` spans the first through last visible items.',
       },
     },
     subtitle: 'A navigation aid that tracks the visible section of an article',
@@ -248,11 +248,9 @@ export default {
       </TableOfContents>
     </article>
   ),
-} as Meta<typeof TableOfContents>
+})
 
-type Story = StoryObj<typeof TableOfContents>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   // Smooth scrolling is interrupted in the test browser; the other stories keep it.
   args: { scrollOptions: { behavior: 'instant', block: 'start', inline: 'nearest' } },
   play: async ({ canvas, userEvent }) => {
@@ -300,16 +298,20 @@ export const Playground: Story = {
       heading.scrollIntoView({ behavior: 'instant', block: 'start' })
       view?.scrollBy({ top: heading.getBoundingClientRect().height + 1, behavior: 'instant' })
       await expect(heading.getBoundingClientRect().bottom).toBeLessThan(0)
-      await waitFor(() => expect(item).toHaveAttribute('data-in-view', 'false'))
-      heading.scrollIntoView({ behavior: 'instant', block: 'start' })
+      await expect(item).toHaveAttribute('data-in-view', 'true')
+      const nextHeading = canvas.getAllByRole('heading', { level: 2 })[1],
+        nextItem = canvas.getByRole('button', { name: nextHeading.textContent ?? '' })
+      nextHeading.scrollIntoView({ behavior: 'instant', block: 'start' })
+      await waitFor(() => expect(nextItem).toHaveAttribute('data-in-view', 'true'))
+      view?.scrollTo({ top: 0, behavior: 'instant' })
       await waitFor(() => expect(item).toHaveAttribute('data-in-view', 'true'))
     } finally {
       view?.scrollTo({ top: 0, behavior: 'instant' })
     }
   },
-}
+})
 
-export const Simple: Story = {
+export const Simple = meta.story({
   parameters: {
     docs: {
       description: {
@@ -460,9 +462,9 @@ export const Simple: Story = {
       </TableOfContents>
     </article>
   ),
-}
+})
 
-export const Nested: Story = {
+export const Nested = meta.story({
   parameters: {
     docs: {
       description: {
@@ -637,4 +639,4 @@ export const Nested: Story = {
       </TableOfContents>
     </article>
   ),
-}
+})

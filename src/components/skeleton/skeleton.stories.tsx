@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Skeleton } from './skeleton'
 
-export default {
+const meta = preview.meta({
   argTypes: {
     children: {
       description: 'Nested content (rarely used for basic skeletons)',
@@ -34,28 +34,26 @@ export default {
     },
   },
   title: 'Components/Skeleton',
-} satisfies Meta<typeof Skeleton>
-
-type Story = StoryObj<typeof Skeleton>
+})
 
 /**
  * The Playground story demonstrates a basic rectangular skeleton with customizable styling.
  */
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => <Skeleton {...args} />,
-}
+})
 
 /**
  * Rectangle shapes are the most common skeleton pattern for loading cards and images.
  */
-export const ShapeRectangle: Story = {
+export const ShapeRectangle = meta.story({
   render: () => <Skeleton className="h-2xl w-3xl rounded-lg" />,
-}
+})
 
 /**
  * Text lines with varying widths create a natural-looking paragraph skeleton.
  */
-export const ShapeTextLines: Story = {
+export const ShapeTextLines = meta.story({
   render: () => (
     <div className="w-[448px] max-w-full space-y-xs">
       <Skeleton className="h-2xs w-full rounded-sm" />
@@ -63,12 +61,12 @@ export const ShapeTextLines: Story = {
       <Skeleton className="h-2xs w-5/6 rounded-sm" />
     </div>
   ),
-}
+})
 
 /**
  * Composition: Profile skeleton shows a typical user profile loading state.
  */
-export const CompositionProfile: Story = {
+export const CompositionProfile = meta.story({
   render: () => (
     <div className="w-full max-w-sm space-y-md">
       <div className="flex items-center gap-md">
@@ -84,4 +82,4 @@ export const CompositionProfile: Story = {
       </div>
     </div>
   ),
-}
+})

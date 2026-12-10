@@ -1,18 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Input } from '../../../src/components/input'
 import { Matrix, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Input',
-} satisfies Meta
+})
 
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const InputSet: Story = {
+export const InputSet = meta.story({
   name: 'Input',
   parameters: {
     figma: {
@@ -52,4 +49,4 @@ export const InputSet: Story = {
       )}
     />
   ),
-}
+})

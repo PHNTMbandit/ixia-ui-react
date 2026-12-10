@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { BentoBox } from '../../../src/components/bento-box'
 import { Button } from '../../../src/components/button'
@@ -6,9 +6,7 @@ import { Icon } from '../../../src/components/icon'
 import { Matrix, flag, part, show, slot, swap, target, text } from './figma'
 import type { Combo, FigmaSpec } from './figma'
 
-const meta = { tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Bento Box' } satisfies Meta
-export default meta
-type Story = StoryObj<typeof meta>
+const meta = preview.meta({ tags: ['!dev', '!autodocs', '!test'], title: 'Figma/Bento Box' })
 
 const base = { group: 'Bento Box' }
 const size = {
@@ -19,7 +17,7 @@ const size = {
 const button = { State: 'Default', size: 'medium', tone: 'neutral', variant: 'ghost' }
 const sized = (combo: Combo) => ({ size: combo.size ?? 'medium' })
 
-export const Title: Story = {
+export const Title = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -41,9 +39,9 @@ export const Title: Story = {
       )}
     />
   ),
-}
+})
 
-export const Description: Story = {
+export const Description = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -65,9 +63,9 @@ export const Description: Story = {
       )}
     />
   ),
-}
+})
 
-export const HeaderAside: Story = {
+export const HeaderAside = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -97,7 +95,7 @@ export const HeaderAside: Story = {
       )}
     />
   ),
-}
+})
 
 function HeaderParts({ combo }: { combo: Combo }) {
   return (
@@ -128,7 +126,7 @@ function HeaderParts({ combo }: { combo: Combo }) {
   )
 }
 
-export const Header: Story = {
+export const Header = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -157,9 +155,9 @@ export const Header: Story = {
       )}
     />
   ),
-}
+})
 
-export const Content: Story = {
+export const Content = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -182,9 +180,9 @@ export const Content: Story = {
       )}
     />
   ),
-}
+})
 
-export const Footer: Story = {
+export const Footer = meta.story({
   parameters: {
     figma: {
       ...base,
@@ -213,9 +211,9 @@ export const Footer: Story = {
       )}
     />
   ),
-}
+})
 
-export const Root: Story = {
+export const Root = meta.story({
   name: 'Bento Box',
   parameters: {
     figma: {
@@ -273,4 +271,4 @@ export const Root: Story = {
       )}
     />
   ),
-}
+})

@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import preview from '#.storybook/preview'
 
 import { Icon } from '../../../src/components/icon'
 import { Tabs } from '../../../src/components/tabs'
 import { Matrix, part, slot, swap, target, text } from './figma'
 import type { FigmaSpec } from './figma'
 
-const meta = {
+const meta = preview.meta({
   tags: ['!dev', '!autodocs', '!test'],
   title: 'Figma/Tabs',
-} satisfies Meta
-
-export default meta
-type Story = StoryObj<typeof meta>
+})
 
 const cva = { file: 'src/components/tabs/tabs.types.ts', name: 'tabsVariants' }
 
@@ -25,7 +22,7 @@ function TabContent({ label }: { label: string }) {
   )
 }
 
-export const Tab: Story = {
+export const Tab = meta.story({
   name: 'Tabs / Tab',
   parameters: {
     figma: {
@@ -70,11 +67,11 @@ export const Tab: Story = {
       )}
     />
   ),
-}
+})
 
 const labels = ['Overview', 'Activity', 'Settings']
 
-export const TabsSet: Story = {
+export const TabsSet = meta.story({
   name: 'Tabs',
   parameters: {
     figma: {
@@ -138,4 +135,4 @@ export const TabsSet: Story = {
       )}
     />
   ),
-}
+})

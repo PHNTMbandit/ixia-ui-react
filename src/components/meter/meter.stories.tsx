@@ -1,5 +1,6 @@
 import { SpinnerGapIcon, XIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Button } from '../button'
 import { Meter } from './index'
@@ -8,7 +9,7 @@ const ORIENTATIONS = ['vertical', 'horizontal'] as const,
   SIZES = ['small', 'medium', 'large'] as const,
   TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warning'] as const
 
-export default {
+const meta = preview.meta({
   argTypes: {
     max: {
       control: { type: 'number' },
@@ -98,11 +99,9 @@ export default {
     MeterValue: Meter.Value,
   },
   title: 'Components/Meter',
-} satisfies Meta<typeof Meter>
+})
 
-type Story = StoryObj<typeof Meter>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -111,9 +110,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     orientation: 'vertical',
   },
@@ -125,9 +124,9 @@ export const Vertical: Story = {
       },
     },
   },
-}
+})
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: {
     orientation: 'horizontal',
   },
@@ -158,9 +157,9 @@ export const Horizontal: Story = {
       </Button>
     </div>
   ),
-}
+})
 
-export const Downloading: Story = {
+export const Downloading = meta.story({
   name: 'Composition / Downloading',
   parameters: {
     docs: {
@@ -191,9 +190,9 @@ export const Downloading: Story = {
       </Button>
     </div>
   ),
-}
+})
 
-export const AllSizes: Story = {
+export const AllSizes = meta.story({
   name: 'Composition / All Sizes',
   parameters: {
     docs: {
@@ -219,9 +218,9 @@ export const AllSizes: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   name: 'Composition / All Tones',
   parameters: {
     docs: {
@@ -248,4 +247,4 @@ export const AllTones: Story = {
       ))}
     </div>
   ),
-}
+})

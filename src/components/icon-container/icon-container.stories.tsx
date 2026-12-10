@@ -7,8 +7,9 @@ import {
   WarningIcon,
   XCircleIcon,
 } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
+
+import preview from '#.storybook/preview'
 
 import { IconContainer } from './icon-container'
 
@@ -62,7 +63,7 @@ const TONES = ['brand', 'accent', 'neutral', 'error', 'info', 'success', 'warnin
     },
   ] as const
 
-export default {
+const meta = preview.meta({
   title: 'Components/Icon Container',
   component: IconContainer,
   args: {
@@ -120,11 +121,9 @@ export default {
       <ShieldCheckIcon aria-hidden="true" weight="bold" />
     </IconContainer>
   ),
-} satisfies Meta<typeof IconContainer>
+})
 
-type Story = StoryObj<typeof IconContainer>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: {
     docs: {
       description: {
@@ -133,9 +132,9 @@ export const Playground: Story = {
       },
     },
   },
-}
+})
 
-export const AllTones: Story = {
+export const AllTones = meta.story({
   parameters: {
     docs: {
       description: {
@@ -160,9 +159,9 @@ export const AllTones: Story = {
       })}
     </div>
   ),
-}
+})
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: {
     docs: {
       description: {
@@ -202,9 +201,9 @@ export const Sizes: Story = {
       previousIconSize = iconSize.width
     }
   },
-}
+})
 
-export const Shapes: Story = {
+export const Shapes = meta.story({
   parameters: {
     docs: {
       description: {
@@ -225,9 +224,9 @@ export const Shapes: Story = {
       ))}
     </div>
   ),
-}
+})
 
-export const StatusMessages: Story = {
+export const StatusMessages = meta.story({
   parameters: {
     docs: {
       description: {
@@ -255,9 +254,9 @@ export const StatusMessages: Story = {
       })}
     </div>
   ),
-}
+})
 
-export const StandaloneIcon: Story = {
+export const StandaloneIcon = meta.story({
   args: { tone: 'success' },
   parameters: {
     docs: {
@@ -278,4 +277,4 @@ export const StandaloneIcon: Story = {
     await expect(images).toHaveLength(1)
     await expect(images[0]).toHaveAccessibleName('Changes saved')
   },
-}
+})

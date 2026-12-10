@@ -1,5 +1,6 @@
 import { BookIcon, CaretRightIcon, DotsThreeIcon, HouseIcon } from '@phosphor-icons/react'
-import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import preview from '#.storybook/preview'
 
 import { Breadcrumb } from './index'
 
@@ -23,7 +24,7 @@ const DefaultTrail = () => (
   </Breadcrumb>
 )
 
-export default {
+const meta = preview.meta({
   component: Breadcrumb,
   parameters: {
     docs: {
@@ -41,11 +42,9 @@ export default {
     BreadcrumbSeparator: Breadcrumb.Separator,
   },
   title: 'Components/Breadcrumb',
-} satisfies Meta<typeof Breadcrumb>
+})
 
-type Story = StoryObj<typeof Breadcrumb>
-
-export const Playground: Story = {
+export const Playground = meta.story({
   name: 'Playground',
   parameters: {
     docs: {
@@ -56,9 +55,9 @@ export const Playground: Story = {
     },
   },
   render: () => <DefaultTrail />,
-}
+})
 
-export const Default: Story = {
+export const Default = meta.story({
   name: 'Composition / Default Trail',
   parameters: {
     docs: {
@@ -82,9 +81,9 @@ export const Default: Story = {
       <Breadcrumb.Item>Buttons</Breadcrumb.Item>
     </Breadcrumb>
   ),
-}
+})
 
-export const CollapsedPath: Story = {
+export const CollapsedPath = meta.story({
   name: 'Composition / Collapsed Path',
   parameters: {
     docs: {
@@ -115,9 +114,9 @@ export const CollapsedPath: Story = {
       <Breadcrumb.Item>Button Group</Breadcrumb.Item>
     </Breadcrumb>
   ),
-}
+})
 
-export const IconFirstLink: Story = {
+export const IconFirstLink = meta.story({
   name: 'Composition / Icon First Link',
   parameters: {
     docs: {
@@ -145,9 +144,9 @@ export const IconFirstLink: Story = {
       <Breadcrumb.Item>Breadcrumb</Breadcrumb.Item>
     </Breadcrumb>
   ),
-}
+})
 
-export const Item: Story = {
+export const Item = meta.story({
   name: 'Primitive / Current Item',
   parameters: {
     docs: {
@@ -163,9 +162,9 @@ export const Item: Story = {
       Home
     </Breadcrumb.Item>
   ),
-}
+})
 
-export const Link: Story = {
+export const Link = meta.story({
   name: 'Primitive / Link',
   parameters: {
     docs: {
@@ -180,9 +179,9 @@ export const Link: Story = {
       Documentation
     </Breadcrumb.Link>
   ),
-}
+})
 
-export const Ellipsis: Story = {
+export const Ellipsis = meta.story({
   name: 'Primitive / Ellipsis',
   parameters: {
     docs: {
@@ -196,9 +195,9 @@ export const Ellipsis: Story = {
       <DotsThreeIcon weight="bold" />
     </Breadcrumb.Ellipsis>
   ),
-}
+})
 
-export const Separator: Story = {
+export const Separator = meta.story({
   name: 'Primitive / Separator',
   parameters: {
     docs: {
@@ -212,4 +211,4 @@ export const Separator: Story = {
       <CaretRightIcon weight="bold" />
     </Breadcrumb.Separator>
   ),
-}
+})
