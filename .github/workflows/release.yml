@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.ref }}
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
           cache: true
@@ -73,7 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
           cache: true
@@ -100,7 +100,7 @@ jobs:
           ref: ${{ github.ref }}
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
           cache: true
